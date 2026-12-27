@@ -45,7 +45,7 @@ function criarDemo(){
  const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(b))}catch{}};
  if(!b){
   const f1=DS.sample('F1'),f2=DS.sample('F2');
-  Object.assign(f1,{sur:'EJEMPLO ROJAS',giv:'DIEGO',sex:'MALE',nat:'CO',bcountry:'CO',bcity:'BOGOTA',mail:'diego@exemplo.com',post:'OTHER',postx:'BOGOTA, COLOMBIA',ref:'YES',refx:'Me negaron la visa B2 en 2023, en Bogotá.',payer:'OTHER PERSON',pysur:'EJEMPLO',pygiv:'ROSA',pyrel:'PARENT',xeng:'BASIC',_q:{sev:true}});
+  Object.assign(f1,{sur:'EJEMPLO ROJAS',giv:'DIEGO',native:'DIEGO EJEMPLO ROJAS',bstate:'CUNDINAMARCA',sex:'MALE',nat:'CO',bcountry:'CO',bcity:'BOGOTA',mail:'diego@exemplo.com',post:'OTHER',postx:'BOGOTA, COLOMBIA',ref:'YES',refx:'Me negaron la visa B2 en 2023, en Bogotá.',payer:'OTHER PERSON',pysur:'EJEMPLO',pygiv:'ROSA',pyrel:'PARENT',xeng:'BASIC',_q:{sev:true}});
   for(const k of['sev','sch','crs','scst1','sccity','scstate','sczip','pexp','piss','pemp','ac','pytel','xties','xdocs','edus'])delete f1[k];delete f1.pysame;
   const f3={visa:'F2',f2rel:f2.f2rel,sur:'EXEMPLO COSTA',giv:'JULIANA',post:'SAO PAULO, BRAZIL',marital:'MARRIED'};
   const u=(nome,email,papel,idioma='pt')=>({id:id(),nome,email,papel,idioma,senha:'saes-demo'});

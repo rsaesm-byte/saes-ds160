@@ -31,8 +31,11 @@ Um token entregue ao navegador pode ser copiado por qualquer cliente. Como seria
 
 O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilhado.
 
+## PDF
+*Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
+
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=3` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=5` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |

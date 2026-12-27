@@ -1,5 +1,7 @@
 /* Espanhol: "texto em português": "texto en español". Para corrigir uma tradução, edite só o lado direito. */
 window.ES={
+"Gerar PDF com as respostas": "Generar PDF con las respuestas",
+"Rascunho para uso da Saes Professional Services. Não é o DS-160 oficial.": "Borrador para uso de Saes Professional Services. No es el DS-160 oficial.",
 "Arquivo JSON": "Archivo JSON",
 "Nenhum arquivo conectado.": "Ningún archivo conectado.",
 "Baixe uma cópia quando quiser.": "Descargue una copia cuando quiera.",
