@@ -3,8 +3,8 @@
 window.Espera=(()=>{
 'use strict';
 let es=false;try{es=localStorage.getItem('saes_idioma')==='es'}catch{}
-const TX={pt:['Preparando o seu voo','Brasil','Estados Unidos',['Tudo o que você escreve é salvo sozinho.','Pode parar e continuar depois, no celular ou no computador.','Deixe o passaporte por perto. Ele ajuda em várias perguntas.','A nossa equipe usa o seu rascunho para preencher o DS-160 oficial.']],
- es:['Preparando su vuelo','Brasil','Estados Unidos',['Todo lo que escribe se guarda solo.','Puede parar y continuar después, en el celular o en la computadora.','Tenga el pasaporte cerca. Ayuda en varias preguntas.','Nuestro equipo usa su borrador para llenar el DS-160 oficial.']]};
+const TX={pt:['Preparando o seu voo','São Paulo','Estados Unidos',['Tudo o que você escreve é salvo sozinho.','Pode parar e continuar depois, no celular ou no computador.','Deixe o passaporte por perto. Ele ajuda em várias perguntas.','A nossa equipe usa o seu rascunho para preencher o DS-160 oficial.']],
+ es:['Preparando su vuelo','São Paulo','Estados Unidos',['Todo lo que escribe se guarda solo.','Puede parar y continuar después, en el celular o en la computadora.','Tenga el pasaporte cerca. Ayuda en varias preguntas.','Nuestro equipo usa su borrador para llenar el DS-160 oficial.']]};
 let el=null,p=0,meta=0,tm=0;
 const nuv=(n,y,s,o)=>`<i class="nv" style="--y:${y}%;--s:${s};--d:${n}s;--o:${o}"></i>`;
 const pinta=()=>{if(!el)return;const x=TX[es?'es':'pt'];el.querySelector('h1').textContent=x[0];const r=el.querySelectorAll('.rota b');r[0].textContent=x[1];r[1].textContent=x[2];el.querySelectorAll('.dicas span').forEach((e,i)=>e.textContent=x[3][i])};
