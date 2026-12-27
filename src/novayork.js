@@ -23,7 +23,7 @@ export function novayork(R){
  for(let z=-98;z<172;z+=5.1)for(let x=58;x<118;x+=5.6){if(!dentro(x,z)||marc.some(m=>Math.hypot(m[0]-x,m[1]-z)<5.2)||(z>92&&z<128&&x>74&&x<90))continue;const b=(x-58)/60,h=(2.6+a()*3+pk(z)*(.28+a()*.85))*(1-.35*b)*(x<63?.62:1);C.predio(L,D,a,x+a()*.7,z+a()*.6,3.3+a()*1.1,3+a()*1.1,h,cor[a()*8|0])}
  const lu={value:.2},fa=C.fachada(lu,{sol,loja:0});
  {const p=(o,x,z,e)=>{o.G.position.set(x,.3,z);o.G.scale.setScalar(e);S.add(o.G)};p(empire(fa),78,58,1);p(chrysler(fa),74,26,1);p(torreUm(),73,-44,1)}
- S.add(C.caixas(L,fa),C.caixas(D,mat('#fff',{roughness:.8})));
+ for(const g of[C.quadras(L,fa,30),C.quadras(D,mat('#fff',{roughness:.8}),30,false)]){g.traverse(o=>o.castShadow=false);S.add(g)}
  // caixas d'água nos telhados baixos
  {const w=L.filter((b,i)=>b.h<7&&i%7===0).slice(0,46),o=new T.InstancedMesh(caixaDagua(),new T.MeshStandardMaterial({vertexColors:true}),w.length),M=new T.Matrix4();w.forEach((b,i)=>o.setMatrixAt(i,M.makeTranslation(b.x-.7,b.y+b.h,b.z+.6)));o.frustumCulled=false;S.add(o)}
  // ponte pênsil com cabos

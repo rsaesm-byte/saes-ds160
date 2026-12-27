@@ -208,14 +208,27 @@ const PAGES=[
  T('sevp','Principal Applicant SEVIS ID','Número SEVIS do titular F1',{kind:'sevis',w:(r,d)=>isF2(d)}),
  YN('study','Do you intend to study in the U.S.?','Pretende estudar nos EUA?',{w:(r,d)=>isF2(d),tip:'Filhos F2 podem frequentar a escola básica. Cônjuge F2 só pode estudar em tempo parcial; para tempo integral, precisa de status próprio, como F1.'}),
  ...when((r,d)=>isF1(d)||r.study==='YES',[T('sch','Name of School','Nome da escola'),T('crs','Course of Study','Curso',{tip:'Copie do I-20, no campo Major.'}),...usAddr('sc',null,1)])]},
+{id:'hist',t:'Family history (not part of the DS-160)',pt:'Filhos e casamentos anteriores',extra:1,note:'O DS-160 não pergunta tudo sobre a sua família, mas o oficial pode perguntar na entrevista. Estas respostas ficam só com a nossa equipe.',f:[
+ YN('xkid','Do you have children?','Você tem filhos?',{tip:'Conte todos, inclusive maiores de idade, enteados e adotivos.'}),
+ R('xkids','Children','Filhos',[T('n','Full name','Nome completo',NAME),DT('d','Date of birth','Data de nascimento',past),S('l','Where the child lives','Onde mora',L('WITH ME=Comigo|WITH OTHER PARENT=Com o outro responsável|ALONE/OWN FAMILY=Sozinho(a) ou com a própria família|IN THE U.S.=Nos Estados Unidos|OTHER=Outro')),YN('v','Will this child travel with you?','Vai viajar com você?')],{w:yes('xkid')}),
+ YN('xmar','Were you married before?','Você já foi casado(a) antes da situação atual?',{w:d=>!['DIVORCED','LEGALLY SEPARATED'].includes(d.marital),tip:'Inclui casamento no civil e união estável registrada. Quem está divorciado hoje já respondeu na página do ex-cônjuge.'}),
+ R('xmars','Previous marriages','Casamentos anteriores',[T('n','Full name','Nome completo',NAME),DT('m1','Date of marriage','Data do casamento',past),DT('m2','Date marriage ended','Data do fim do casamento',{c:(v,r)=>v>today()?'A data não pode ser no futuro.':r.m1&&v<r.m1?'O fim não pode ser antes do casamento.':''}),S('h','How it ended','Como terminou',L('DIVORCE=Divórcio|DEATH=Falecimento|ANNULMENT=Anulação|OTHER=Outro'))],{w:d=>d.xmar==='YES'&&!['DIVORCED','LEGALLY SEPARATED'].includes(d.marital)})]},
+{id:'means',t:'Financial support (not part of the DS-160)',pt:'Como você se mantém',extra:1,note:'O oficial quer entender quem paga as suas contas hoje e quem vai pagar enquanto você estiver nos EUA. Responda com a sua realidade: não existe resposta certa.',f:[
+ F('multi','xlive','How you support yourself today','Como você se mantém hoje? Marque tudo o que for verdade',{opts:L('salary=Salário|business=Empresa ou trabalho por conta própria|family=Ajuda da família ou do cônjuge|pension=Aposentadoria ou pensão|invest=Aluguéis ou investimentos|scholar=Bolsa de estudos|savings=Economias guardadas|other=Outra forma')}),
+ AR('xlivex','More about current support','Quer explicar melhor?',{opt:1}),
+ YN('xdep','Does anyone depend on you financially?','Alguém depende do seu dinheiro?'),AR('xdepx','Who depends on you','Quem depende de você e como você ajuda?',{w:yes('xdep')}),
+ F('multi','xusa','How you will support yourself in the U.S.','Como você vai se manter nos EUA? Marque tudo o que for verdade',{opts:L('savings=Minhas economias|income=Renda que continua no meu país|sponsor=Outra pessoa vai pagar|host=Vou ficar na casa de alguém|school=Bolsa ou ajuda da escola|company=Minha empresa ou empregador paga|work=Pretendo trabalhar nos EUA')}),
+ AR('xfund','How the trip will be paid','Conte os detalhes: de onde vem o dinheiro para passagem, moradia, comida e curso, se houver?'),
+ T('xamt','Amount available','Quanto você terá disponível, mais ou menos? Informe o valor e a moeda',{kind:'free',tip:'Ex.: R$ 20.000 ou US$ 4,000. O valor precisa combinar com os seus extratos.'})]},
 {id:'extra',t:'Supporting information (not part of the DS-160)',pt:'Vínculos e documentos',extra:1,note:'Estas perguntas não fazem parte do DS-160. Elas ajudam a nossa equipe a preparar você para a entrevista.',f:[
  AR('xwhy','Reason for the trip','Conte com suas palavras: por que você quer fazer esta viagem?'),
  F('multi','xties','Ties to home country','O que prende você ao seu país? Marque tudo o que for verdade',{opts:L('job=Emprego fixo|business=Empresa própria|study=Estudo em andamento|property=Imóvel no meu nome|vehicle=Veículo no meu nome|children=Filhos que ficam|spouse=Cônjuge que fica|parents=Pais que dependem de mim|income=Aluguel ou outra renda|none=Nenhum destes')}),
  AR('xtiesx','More about ties','Quer contar mais sobre esses vínculos?',{opt:1}),
- AR('xfund','How the trip will be paid','Como a viagem ou o curso será pago? Poupança, salário, ajuda de alguém?'),
  AR('xback','Plans after the trip','O que você pretende fazer quando voltar?'),
  S('xeng','English level','Nível de inglês',L('NONE=Não falo|BASIC=Básico|INTERMEDIATE=Intermediário|ADVANCED=Avançado'),{w:(r,d)=>isF(d)}),
- F('docs','xdocs','Supporting documents','Documentos: marque a situação de cada um')]}];
+ F('docs','xdocs','Supporting documents','Documentos: marque a situação de cada um')]},
+{id:'foto',t:'Photo (uploaded by Saes in the DS-160)',pt:'Sua foto',extra:1,f:[
+ S('xphoto','Photo status','Como está a sua foto?',L('SENT=Já enviei para a Saes|WILL=Vou tirar e enviar|HELP=Preciso de ajuda'))]}];
 
 
 /* ───────────── validação ───────────── */
@@ -274,6 +287,9 @@ function coherence(D){
  if(!D.pexp_na&&D.pexp&&back){if(D.pexp<back)add('pass','O passaporte vence antes do fim da viagem.');else if(D.pexp<plus(180,back))add('pass','O passaporte vence menos de seis meses depois da viagem. Confirme se a regra dos seis meses vale para o seu país.')}
  if(D.dob&&D.piss&&D.piss<D.dob)add('pass','O passaporte foi emitido antes do seu nascimento.');
  if(D.payer==='SELF'&&NOJOB.concat('STUDENT').includes(D.job))add('travel','Você disse que paga a própria viagem, mas não informou emprego. Tenha como explicar a origem do dinheiro.');
+ if((D.xusa||[]).includes('work'))add('means','Marcou que pretende trabalhar nos EUA. O visto B2 e o F2 não permitem trabalho, e o F1 tem limites. A nossa equipe vai conversar com você antes de seguir.');
+ if(D.payer==='SELF'&&(D.xusa||[]).includes('sponsor'))add('means','Em Dados da viagem você disse que paga a própria viagem, mas aqui marcou que outra pessoa vai pagar.');
+ if((D.xkids||[]).some(k=>k.v==='YES')&&D.xkid==='YES'&&D.comp==='NO')add('comp','Um filho vai viajar com você, mas a página Quem viaja com você está como Não.');
  if(D.payer==='SELF'&&D.dob&&age(D.dob)<16)add('travel','Menor de 16 anos pagando a própria viagem. Não seria um dos pais?');
  if(D.been==='YES'&&D.vis==='NO')add('prev','Já esteve nos EUA, mas nunca teve visto. Confira se foi isso mesmo.');
  if(D.marital==='SINGLE'&&(D.comps||[]).some(c=>c.rel==='SPOUSE')&&D.comp==='YES')add('comp','Está como solteiro(a), mas viaja com cônjuge.');
@@ -302,7 +318,7 @@ function sample(v){
  csur_na:true,cgiv_na:true,corg:'EXAMPLE HOTEL ORLANDO',crel:'OTHER',cst1:'100 EXAMPLE AVENUE',ccity:'ORLANDO',cstate:'FLORIDA',czip:'32801',ctel:'14070000000',cmail_na:true,
  fasur:'PEREIRA',fagiv:'CARLOS',fadob:'1966-03-02',faus:'NO',mosur:'EXEMPLO',mogiv:'HELENA',modob:'1969-11-20',mous:'NO',rel:'NO',rel2:'NO',
  job:'COMPUTER SCIENCE',emp:'EMPRESA MODELO LTDA',...bAddr('e','AVENIDA MODELO 200'),etel:'551530000000',estart:plus(-1100),inc:'6500',duty:'PROVIDE TECHNICAL SUPPORT TO EMPLOYEES AND MAINTAIN COMPUTERS',
- pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
+ pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xkid:'NO',xmar:'NO',xlive:['salary','savings'],xdep:'NO',xusa:['savings','income'],xamt:'R$ 20.000',xphoto:'WILL',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
  SEC.forEach(p=>p.f.forEach(f=>{if(f.t==='yn')D[f.k]='NO'}));
  if(v!=='B2'){
   const school={sch:'EXAMPLE STATE UNIVERSITY',crs:'COMPUTER SCIENCE',scst1:'1 CAMPUS DRIVE',sccity:'AUSTIN',scstate:'TEXAS',sczip:'78701'};
@@ -365,6 +381,10 @@ function staffTips(D){
  // dinheiro
  add('Dinheiro','Peça extratos dos últimos três a seis meses e a última declaração de imposto de renda.','Precisa cobrir a viagem ou o valor anual que aparece no I-20.');
  if(D.payer==='OTHER PERSON'||D.payer==='OTHER COMPANY/ORGANIZATION')add('Dinheiro','Outra pessoa ou empresa paga: peça carta de apoio, renda, extratos e prova da relação com o cliente.','O oficial avalia se quem paga tem condições e por que está pagando.',1);
+ if((D.xusa||[]).includes('work'))add('Atenção','O cliente marcou que pretende trabalhar nos EUA. Converse com ele e encaminhe a um advogado de imigração antes de preencher o DS-160.','B2 e F2 não permitem trabalho, e F1 só em situações autorizadas.',2);
+ if((D.xusa||[]).includes('host'))add('Dinheiro','Vai ficar na casa de alguém: peça nome, endereço, telefone e situação imigratória de quem recebe.','Precisa combinar com o endereço e o contato nos EUA.',1);
+ if(D.xmar==='YES')add('Família','Casamento anterior: peça a certidão com averbação do divórcio ou a certidão de óbito.','Confirma datas e o estado civil atual.');
+ if(D.xphoto!=='SENT')add('Foto','Peça a foto no padrão do visto: 5 x 5 cm, fundo branco, sem óculos, tirada há menos de 6 meses.','É enviada junto com o DS-160. O sistema tem um guia e um recorte para o cliente.',1);
  // passaporte, redes, regras
  if(D.pexp&&st&&D.pexp<plus(180,st))add('Passaporte','Passaporte perto do vencimento. Avalie renovar antes de preencher o DS-160.','Se renovar depois, o número muda e o formulário precisa ser corrigido.',1);
  if(D.lost==='YES')add('Passaporte','Peça o boletim de ocorrência do passaporte perdido ou roubado.','O número antigo entra no formulário, se for conhecido.');
