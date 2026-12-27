@@ -5,7 +5,7 @@ import {cortina,sm,clamp} from './comum.js';
 import {rio} from './rio.js';import {globo} from './globo.js';import {novayork} from './novayork.js';import {cidade,DUR} from './cidade.js';
 const T1=3.35,T2=9.05,TC=T2+DUR,T3=TC+5.5,T4=T3+2.5,MOSTRA=T3+5;   // trocas de cena, sempre dentro das nuvens; depois de T4 o tráfego mundial roda sem parar
 const LEG=[[.4,0],[4.2,1],[6.6,2],[9.9,-1],[TC+.9,3],[T3-.65,-1]];
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=12';s.onload=ok;s.onerror=no;document.head.append(s)});
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=14';s.onload=ok;s.onerror=no;document.head.append(s)});
 const carrega=()=>traz('TERRA','terra').then(()=>Promise.all(['dia','agua','nuvens'].map(k=>new T.TextureLoader().loadAsync(window.TERRA[k])))).then(([dia,agua,nuvens])=>{dia.colorSpace=T.SRGBColorSpace;for(const t of[dia,agua,nuvens]){t.anisotropy=8;t.wrapS=T.RepeatWrapping}return{dia,agua,nuvens}});
 export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false}={}){
  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);R.setPixelRatio(pr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.autoClear=false;el.appendChild(R.domElement);
@@ -41,13 +41,13 @@ export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=(
  const falha=e=>{console.warn('abertura',e);if(!fim){fim=true;onEnd()}};
  R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!vivo)return;vivo=false;console.warn('abertura: placa de vídeo reiniciou');const f=fim;fim=true;onPerda(f)});
  /* mede o custo real de um quadro pesado em duas resoluções e escolhe a nitidez que mantém o voo fluido */
- const PR={A:prMax,G:prMax,M:prMax,N:prMax};
+ const PR=fraca?{A:Math.min(prMax,.85),G:Math.min(prMax,1.15),M:Math.min(prMax,.72),N:Math.min(prMax,.85)}:{A:prMax,G:prMax,M:prMax,N:prMax};
  async function calibra(){if(window.__semMedida||parado)return;const gl=R.getContext(),px=new Uint8Array(4),muda=p=>{pr=p;R.setPixelRatio(p);tam()};
   const custo=f=>{f();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const s=performance.now();f();f();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return(performance.now()-s)/2};
   const ve=async(k,f,mn)=>{const a=prMax*.5,b=prMax*.85;muda(a);const ca=custo(f);await resp();if(ca>70){PR[k]=mn;return ca}muda(b);const cb=custo(f);await resp();const m=Math.max(.01,(cb-ca)/(b*b-a*a)),fx=Math.max(0,ca-m*a*a);PR[k]=Math.min(prMax,Math.max(mn,Math.sqrt(Math.max(0,13.5-fx)/m)));return fx};
-  const mn=Math.min(1,prMax)*.70;const fx=await ve('M',()=>quadro(T2+15,1),mn);if(fx>11&&M){M.nivel(fx>20?.45:.7)}await ve('N',()=>quadro(TC+3.6,1),mn);PR.A=PR.G=Math.min(prMax,Math.max(PR.N,mn));muda(PR.A)}
+  const mn=Math.min(1,prMax)*.70;const fx=await ve('M',()=>quadro(T2+15,1),mn);if(fx>11&&M){M.nivel(fx>20?.45:.7)}await ve('N',()=>quadro(TC+3.6,1),mn);PR.A=Math.min(prMax,Math.max(PR.N*.95,mn));PR.G=Math.min(prMax,Math.max(PR.N*1.25,mn));muda(PR.A)}
  const pronto=(async()=>{const im=carrega();im.catch(()=>{});await Promise.allSettled([document.fonts?.load('700 100px "Exo 2"'),document.fonts?.load('500 40px Poppins')]);
-  if(direto){tx=await im;await fazG()}else{const i0=performance.now(),lento=innerWidth<700?11000:9000;onCarga(.06);const c=rio(R);await aquece(c,[()=>{lim(.2,1400);c.quadro(1,cam,0)},()=>c.quadro(3,cam,0)]);if(!vivo)return;A=c;onCarga(.25);
+  if(direto){tx=await im;await fazG()}else{const i0=performance.now(),lento=innerWidth<700?14000:13000;onCarga(.06);const c=rio(R);await aquece(c,[()=>{lim(.2,1400);c.quadro(1,cam,0)},()=>c.quadro(3,cam,0)]);if(!vivo)return;A=c;onCarga(.25);
    const resto=(async()=>{for(const[f,p]of[[fazG,.42],[fazM,.80],[fazN,.95]]){if(!vivo||!vivoA)return;await f();onCarga(p)}if(vivo&&vivoA&&!roda){tam();await calibra()}onCarga(1)})();resto.catch(falha);await Promise.race([resto,pulado,new Promise(r=>setTimeout(r,Math.max(0,lento-performance.now()+i0)))]);if(!vivoA)await fazG()}
   if(!vivo)return;tam();roda=true;t0=performance.now()-(direto?(T4+.7)*1000:0);if(parado)quadro(T4+6,T4+6);else raf=requestAnimationFrame(anda)})();pronto.catch(falha);
  addEventListener('resize',tam);

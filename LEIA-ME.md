@@ -31,6 +31,12 @@ Um token entregue ao navegador pode ser copiado por qualquer cliente. Como seria
 
 O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilhado.
 
+## Abertura
+
+Roda em tela cheia a cada carregamento: Rio, volta ao mundo, Nova York, Central Park, pouso. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo, dentro ou fora da conta.
+
+Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
+
 ## Explicação e foto
 
 A tela inicial do cliente explica para que serve o rascunho. Na página "Sua foto" ele vê as regras oficiais (travel.state.gov, conferidas em 27/12/2026), recorta a imagem no próprio aparelho e baixa um JPEG quadrado de até 240 KB. A foto não fica guardada no sistema: chega por WhatsApp ou e-mail.
@@ -41,7 +47,7 @@ As páginas "Filhos e casamentos anteriores", "Como você se mantém", "Vínculo
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=5` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=14` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -52,7 +58,7 @@ Suba os arquivos novos no GitHub e aumente o número `?v=5` no `index.html` (ass
 | `js/dados.js` | nuvem e demonstração |
 | `js/app.js` | telas |
 | `js/terra.js` | imagens da Terra (NASA Blue Marble, domínio público) |
-| `src/` | abertura 3D aberta para editar: `rio.js`, `globo.js`, `cidade.js` (voo sobre Nova York), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js` e o diretor `intro.src.js` |
+| `src/` | abertura 3D aberta para editar: `rio.js`, `globo.js`, `modelos.js` (carros, pessoas, teco-teco, lancha, casais, maçã), `cidade.js` (voo sobre Nova York), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js` e o diretor `intro.src.js` |
 | `sql/supabase.sql` | tabelas e regras de acesso |
 
 Para mudar a abertura: `npm i three esbuild` e depois
