@@ -47,7 +47,7 @@ As páginas "Filhos e casamentos anteriores", "Como você se mantém", "Vínculo
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=14` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=15` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
