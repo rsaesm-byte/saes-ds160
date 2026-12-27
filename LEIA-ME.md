@@ -33,21 +33,33 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 
 ## Abertura
 
-Roda em tela cheia a cada carregamento: Rio, volta ao mundo, Nova York, Central Park, pouso. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo, dentro ou fora da conta.
+Roda em tela cheia a cada carregamento: Rio, volta ao mundo, Nova York, Central Park, pouso. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. Em celular de pé, a câmera abre e recentraliza para mostrar avião, faixa, barcos e balões por inteiro. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo, dentro ou fora da conta.
 
-Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
+Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota Brasil > Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
 ## Explicação e foto
 
 A tela inicial do cliente explica para que serve o rascunho. Na página "Sua foto" ele vê as regras oficiais (travel.state.gov, conferidas em 27/12/2026), recorta a imagem no próprio aparelho e baixa um JPEG quadrado de até 240 KB. A foto não fica guardada no sistema: chega por WhatsApp ou e-mail.
 
-As páginas "Filhos e casamentos anteriores", "Como você se mantém", "Vínculos e documentos" e "Sua foto" não fazem parte do DS-160. São informações para a equipe.
+As páginas "Recusa anterior", "Filhos e casamentos anteriores", "Como você se mantém", "O motivo da viagem", "Vínculos com o seu país", "Plano de viagem", "Documentos de apoio" e "Sua foto" não fazem parte do DS-160. São informações para a equipe.
+
+## Igual ao documento
+
+O cliente pode marcar "Igual ao documento" em respostas que já estão no passaporte, I-20, diploma, carta do empregador e outros. A pergunta conta como respondida e a equipe vê a lista em *Pendências > Copiar dos documentos*. Ao digitar a resposta, a marca some.
+
+Nome e sobrenome são sempre digitados. O endereço de casa e o endereço nos EUA também, e o cliente precisa confirmar os dois. Se mudar o endereço, confirma de novo. O sistema não recebe arquivos: os documentos chegam por WhatsApp ou e-mail.
+
+Para mudar quais perguntas aceitam a marca, edite o bloco "igual ao documento" em `js/formulario.js`.
+
+## Documentos e treino da entrevista
+
+Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, lista por caso, como separar, casos difíceis, o que nunca fazer) e *Treino para a entrevista* (perguntas do tipo de visto, em português ou espanhol e em inglês, com gravação que fica só no aparelho). As perguntas são típicas, não oficiais. Textos em `js/guia.js`, conferidos com travel.state.gov em 27/12/2026.
 
 ## PDF
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=15` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=16` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -55,6 +67,8 @@ Suba os arquivos novos no GitHub e aumente o número `?v=15` no `index.html` (as
 | `js/config.js` | chave única, logo, contatos |
 | `js/formulario.js` | perguntas, regras, porcentagem e dicas da equipe |
 | `js/idiomas.js` | textos em espanhol |
+| `js/guia.js` | documentos, orientação e treino, em português e espanhol |
+| `js/espera.js` | tela enquanto a animação carrega |
 | `js/dados.js` | nuvem e demonstração |
 | `js/app.js` | telas |
 | `js/terra.js` | imagens da Terra (NASA Blue Marble, domínio público) |

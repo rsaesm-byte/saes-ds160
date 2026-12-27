@@ -46,13 +46,13 @@ function tween(dur,f,fim){cancelAnimationFrame(anim);if(POUCO.matches){f(1);posi
 const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset.l!==modo);
 let perdas=0;
 function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
- try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>$('.carga')?.style.setProperty('--c',c),onCaption:i=>{const p=$('.intro');if(!p)return;p.classList.add('roda');p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
-  onEnd:()=>{cl();if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();if(!tela){kP=1;entrada()}}}
+ try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
+  onEnd:()=>{cl();Espera.sai(true);if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();Espera.sai(true);if(!tela){kP=1;entrada()}}}
 function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
 function inicio(ver){tela='';cena.hidden=false;const pula=!ver&&POUCO.matches;
  if(pula){kP=1;pP=modo==='equipe'?1:0;entrada();return}
- cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><div class="carga" role="status">${logo()}<span></span><em>${h('Preparando o voo')}</em></div><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;abrirCena(false)}
+ Espera.mostra();cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;abrirCena(false)}
 function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci'&&modo===l,s=eq?'2':'';
  return`<section class="lado ${eq?'eqp':'cli'}" data-l="${l}">${logoBt()}<h1>${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
  <p class="p">${h(esq?'Enviaremos um link para o seu e-mail.':eq?'Acesso exclusivo para colaboradores da Saes.':'Reúna aqui o seu histórico, com calma e em um só lugar. A nossa equipe usa essas respostas para preencher o DS-160 oficial.')}</p>
@@ -77,7 +77,7 @@ const casa=()=>eu.papel==='equipe'?painel():cliente();
 let sinc='ok',ultimo=null,lido=null;
 const topo=()=>`${Dados.nuvem?'':`<div class="fdemo">${h('Demonstração: dados fictícios, só neste navegador')}</div>`}<header class="topo">${logoBt()}<div class="meio"></div><button class="sinc" data-a="sinc" id="sinc"></button><button class="ic" data-a="casa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg><b>${h('Início')}</b></button>${btIdi()}<button class="ic" data-a="sair"><b>${h('Sair')}</b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></header>`;
 function pintaSinc(){const b=$('#sinc');if(!b)return;b.className='sinc '+({ok:'',pend:'pend',off:'off'}[sinc]);b.innerHTML=`<i></i>${h(sinc==='pend'?'Salvando':sinc==='off'?'Sem conexão':'Salvo')}`;b.title=t('Sincronizar agora')+(ultimo?' · '+quando(ultimo):'')}
-const mostra=html=>{raiz.innerHTML=topo()+html;pintaSinc()};
+const mostra=html=>{if(tela!=='treino')trParar();raiz.innerHTML=topo()+html;pintaSinc()};
 const carregando=()=>mostra(`<p class="car">${h('Carregando')}</p>`);
 
 /* ── rascunho aberto: salva sozinho e resolve conflitos ── */
@@ -113,8 +113,8 @@ const pintaArq=()=>document.querySelectorAll('.jarq span').forEach(e=>e.textCont
 const blocoArq=()=>`<div class="jarq"><button data-a="arq">${h('Arquivo JSON')}</button><span>${esc(stArq())}</span></div>`;
 /* só aceita o formato do sistema: textos, marcações e listas conhecidas */
 function limpaJSON(o){if(!o||o.app!=='saes-ds160'||typeof o.dados!=='object'||!o.dados)throw erroJ('formato');if(o.visto!==cur.visto)throw erroJ('visto');const S={};
- const v=x=>typeof x==='string'?x.slice(0,2000):typeof x==='boolean'?x:undefined,ob=x=>{const y={};for(const[k,z]of Object.entries(x))if(/^[\w.]{1,60}$/.test(k)&&k!=='__proto__'){const q=v(z)??(z===1?1:undefined);if(q!==undefined)y[k]=q}return y};
- for(const[k,x]of Object.entries(o.dados)){if(!/^[A-Za-z_]\w{0,40}$/.test(k)||k==='visa'||k==='__proto__')continue;if(k==='xties')S[k]=Array.isArray(x)?x.filter(z=>typeof z==='string').slice(0,20):[];else if(['_q','_s','xdocs'].includes(k)){if(x&&typeof x==='object')S[k]=ob(x)}else if(Array.isArray(x))S[k]=x.filter(z=>z&&typeof z==='object'&&!Array.isArray(z)).slice(0,30).map(ob);else{const q=v(x);if(q!==undefined)S[k]=q}}
+ const v=x=>typeof x==='string'?x.slice(0,2000):typeof x==='boolean'?x:undefined,ob=x=>{const y={};for(const[k,z]of Object.entries(x))if(/^[\w.]{1,60}$/.test(k)&&k!=='__proto__'){const q=Array.isArray(z)?z.filter(w=>typeof w==='string').slice(0,20).map(w=>w.slice(0,200)):v(z)??(z===1?1:undefined);if(q!==undefined)y[k]=q}return y};
+ for(const[k,x]of Object.entries(o.dados)){if(!/^[A-Za-z_]\w{0,40}$/.test(k)||k==='visa'||k==='__proto__')continue;if(Array.isArray(x)&&x.length&&x.every(z=>typeof z==='string'))S[k]=x.slice(0,20).map(z=>z.slice(0,200));else if(['_q','_s','xdocs','xsup'].includes(k)){if(x&&typeof x==='object')S[k]=ob(x)}else if(Array.isArray(x))S[k]=x.filter(z=>z&&typeof z==='object'&&!Array.isArray(z)).slice(0,30).map(ob);else{const q=v(x);if(q!==undefined)S[k]=q}}
  return S}
 const erroJ=m=>Object.assign(new Error(m),{j:m});
 async function leArq(f){try{const S=limpaJSON(JSON.parse(await f.text())),n=[S.giv,S.sur].filter(Boolean).join(' ')||t('Sem nome ainda');
@@ -122,7 +122,7 @@ async function leArq(f){try{const S=limpaJSON(JSON.parse(await f.text())),n=[S.g
  catch(e){pergunta(t('Não foi possível abrir'),t(e.j==='visto'?'Essa cópia é de outro tipo de visto.':'Escolha um arquivo .json salvo por este sistema.'),[[t('Entendi'),null,'go']])}}
 
 /* ── para que serve o rascunho ── */
-const PEDE=[['Você','Dados pessoais, documentos, contatos e redes sociais.'],['Família','Pais, cônjuge, filhos, casamentos anteriores e parentes nos EUA.'],['Estudos e trabalho','Onde estudou, onde trabalhou e o que faz hoje.'],['Viagem','Datas, onde vai ficar e quem viaja com você.'],['Sustento','Como você se mantém hoje e como vai se manter nos EUA.'],['Histórico','Viagens, vistos anteriores e perguntas de segurança.']];
+const PEDE=[['Você','Dados pessoais, documentos, contatos e redes sociais.'],['Família','Pais, cônjuge, filhos, casamentos anteriores e parentes nos EUA.'],['Estudos e trabalho','Onde estudou, onde trabalhou e o que faz hoje.'],['Viagem','Datas, onde vai ficar e quem viaja com você.'],['Sustento','Como você se mantém hoje e como vai se manter nos EUA.'],['Vínculos','Pessoas, bens e compromissos que fazem você voltar.'],['Motivo e plano','Por que ir agora, o roteiro e o que muda na sua vida.'],['Histórico','Viagens, vistos, recusas anteriores e perguntas de segurança.'],['Documentos','O que você já tem e o que falta conseguir.']];
 const PASSO=[['Você preenche','Pode parar e continuar depois, no celular ou no computador. Tudo é salvo sozinho.'],['Você envia a foto','Mostramos como tirar no padrão do visto americano.'],['Nós revisamos','Se faltar algo ou houver dúvida, avisamos por aqui.'],['Preenchemos o DS-160 oficial','Você confere tudo e assina antes do envio.']];
 const explica=aberta=>`<details class="ficha como" ${aberta?'open':''}><summary><h2>${h('Para que serve este rascunho')}</h2></summary><p class="lead">${h('Este não é o DS-160 oficial. É o lugar onde você reúne as suas informações, organizadas, para a nossa equipe passar para o formulário oficial sem erros, rasuras ou dados faltando.')}</p>
  <h3>${h('O que vamos perguntar')}</h3><dl class="pede">${PEDE.map(([a,b])=>`<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>
@@ -154,6 +154,48 @@ async function ftArquivo(){if(ftLado()<600)throw Object.assign(new Error('foto')
  const nm=(cur?nomeR(cur):eu?.nome||'foto').normalize('NFD').replace(/[^\w ]/g,'').trim().replace(/\s+/g,'-');return new File([b],`foto-visto-${nm}.jpg`,{type:'image/jpeg'})}
 function telaFoto(){tela='foto';mostra(`<div class="wrap"><button class="lk" data-a="casa">${h('Voltar')}</button><h1>${h('Sua foto')}</h1>${guiaFoto()}</div>`);ftPinta();scrollTo(0,0)}
 
+/* ── documentos, orientação e treino da entrevista ── */
+const li=(a,c='')=>`<ul class="lis ${c}">${a.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`;
+const TS='https://travel.state.gov/content/travel/en/us-visas/';
+const rascunho=()=>cur||meus.find(aberto)||meus[0]||null;
+function telaApoio(){tela='apoio';const r=rascunho(),D=r?.dados,meu=D?GUIA.itens(D).map(x=>x.k):[];
+ mostra(`<div class="wrap apoio"><button class="lk" data-a="casa">${h('Voltar')}</button><h1>${h('Documentos e preparação')}</h1>
+ <p class="lead">${h('Os documentos não convencem sozinhos. Eles confirmam a história que você conta no DS-160 e na entrevista. Aqui você aprende a escolher, organizar e apresentar cada um.')}</p>
+ <nav class="ind">${[['a1','Por que levar'],['a2','A sua história'],['a3','Lista de documentos'],['a4','Como separar'],['a5','Se o seu caso é difícil'],['a6','Como melhorar as chances']].map(([i,n])=>`<button data-a="vai" data-v="${i}">${h(n)}</button>`).join('')}</nav>
+ <section id="a1"><h2>${h('Por que levar documentos')}</h2><p>${h('Para visitante e estudante, a lei americana parte da ideia de que a pessoa quer ficar. Cabe a você mostrar que tem um motivo claro, dinheiro para a viagem e razões fortes para voltar.')}</p><p>${h('O oficial pode pedir provas do motivo da viagem, de que você vai voltar e de que consegue pagar. Ele também pode não pedir nada: a entrevista é curta e a conversa pesa muito.')}</p></section>
+ <section id="a2"><h2>${h('A sua história em quatro respostas')}</h2><p>${h('Uma boa história responde a quatro perguntas. Para cada resposta, separe pelo menos um documento que confirme.')}</p><dl class="quatro">${GUIA.PERG.map(([a,b])=>`<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>
+  <p class="nota">${h('Exemplo: "Sou técnica de enfermagem há quatro anos e tenho dez dias de férias em maio. Vou a Orlando com a minha irmã, com dinheiro que juntei em um ano. Volto no dia 16 porque meu plantão recomeça no dia 18." Cada frase tem um papel que prova: carteira de trabalho, aviso de férias, extrato e escala.')}</p></section>
+ <section id="a3"><h2>${h('Lista de documentos')}</h2><p>${h(D?'Os marcados com "No seu caso" combinam com as respostas do seu rascunho.':'Comece um formulário para ver quais combinam com o seu caso.')}</p>${Object.entries(GUIA.G).map(([g,n])=>{const L=GUIA.I.filter(x=>x.g===g),q=L.filter(x=>meu.includes(x.k)).length;return`<details class="ficha gr" ${q?'open':''}><summary><h3>${h(n)}</h3>${q?`<span class="p">${h('{n} no seu caso',{n:q})}</span>`:''}</summary>${L.map(x=>`<div class="dcx ${meu.includes(x.k)?'seu':''}"><h4>${h(x.n)}${meu.includes(x.k)?` <span class="st enviado">${h('No seu caso')}</span>`:''}</h4><p><b>${h('Por que ajuda')}.</b> ${h(x.pq)}</p><p><b>${h('Como apresentar')}.</b> ${h(x.como)}</p></div>`).join('')}</details>`}).join('')}</section>
+ <section id="a4"><h2>${h('Como separar e apresentar')}</h2><ol class="pastas">${GUIA.PASTAS.map(([a,b])=>`<li><b>${h(a)}</b><span>${h(b)}</span></li>`).join('')}</ol>${li(GUIA.COMO,'neu')}</section>
+ <section id="a5"><h2>${h('Se o seu caso é difícil')}</h2><p>${h('Nenhum perfil está perdido, e nenhum documento garante o visto. O que funciona é encarar o ponto fraco com a verdade e mostrar o conjunto da sua vida.')}</p>${GUIA.PERFIL.map(([a,b])=>`<div class="dcx"><h4>${h(a)}</h4><p>${h(b)}</p></div>`).join('')}</section>
+ <section id="a6"><h2>${h('Como melhorar as chances')}</h2><div class="duas"><div><h3>${h('Faça')}</h3>${li(GUIA.MELHORA)}</div><div><h3>${h('Nunca faça')}</h3>${li(GUIA.NUNCA,'nao')}</div></div><p class="nota">${h('Informação falsa ou documento falso pode impedir vistos para sempre. Se algo do passado preocupa você, conte para a nossa equipe antes.')}</p>
+ <div class="linha"><button class="go" data-a="treino">${h('Treinar para a entrevista')}</button><button data-a="foto">${h('Ver como tirar a foto')}</button></div>
+ <p class="p">${h('A decisão é sempre do oficial consular. Estas orientações não são aconselhamento jurídico.')} ${h('Fonte')}: <a href="${TS}tourism-visit/visitor.html" target="_blank" rel="noopener">${h('visto de visitante')}</a>, <a href="${TS}study/student-visa.html" target="_blank" rel="noopener">${h('visto de estudante')}</a>, <a href="${TS}visa-information-resources/visa-denials.html" target="_blank" rel="noopener">${h('recusas')}</a>.</p></section></div>`)}
+/* treino: uma pergunta por vez, com o que o cliente escreveu no rascunho. As notas ficam só neste aparelho. */
+const TR={i:0,ver:false,n:{},id:'',seg:0,tm:0,rec:null,url:''};
+const trParar=()=>{clearInterval(TR.tm);TR.tm=0;try{speechSynthesis.cancel()}catch{}if(TR.rec){const r=TR.rec;TR.rec=null;try{r.stop()}catch{}}if(TR.url){URL.revokeObjectURL(TR.url);TR.url=''}};
+const trLista=()=>GUIA.treino(rascunho()?.dados||{visa:'B2'});
+function telaTreino(){tela='treino';const r=rascunho(),id='saes_treino_'+(r?.id||'geral');if(TR.id!==id){TR.id=id;TR.i=0;TR.ver=false;try{TR.n=JSON.parse(loja.g(id)||'{}')}catch{TR.n={}}}
+ const L=trLista(),q=L[TR.i],bom=L.filter(x=>TR.n[x.k]==='ok').length,rev=L.filter(x=>TR.n[x.k]==='re');
+ const corpo=q?`<section class="ficha tq"><p class="p">${h('Pergunta {a} de {b}',{a:TR.i+1,b:L.length})}</p><h2>${h(q.p)}</h2><p class="en" lang="en">${esc(q.en)}</p>
+  <div class="linha"><button data-a="trouve" data-v="en">${h('Ouvir em inglês')}</button><button data-a="trouve" data-v="l">${h(lg==='es'?'Ouvir em espanhol':'Ouvir em português')}</button>${navigator.mediaDevices&&window.MediaRecorder?`<button data-a="trgrava" id="trg">${h('Gravar minha resposta')}</button>`:`<button data-a="trtempo">${h('Marcar o tempo')}</button>`}</div>
+  <p id="trs" role="status" class="trs"></p><div id="trp"></div>
+  ${TR.ver?`<div class="orient"><h3>${h('O que o oficial quer saber')}</h3><p>${h(q.quer)}</p><h3>${h('Evite')}</h3><p>${h(q.evite)}</p>${r&&q.seu(r.dados)?`<h3>${h('No seu rascunho está assim')}</h3><blockquote>${esc(q.seu(r.dados))}</blockquote>`:''}</div>`:`<button class="lk" data-a="trver">${h('Já respondi. Ver a orientação')}</button>`}
+  <div class="linha tn"><button data-a="trnota" data-v="re">${h('Preciso treinar mais')}</button><button class="go" data-a="trnota" data-v="ok">${h('Respondi bem')}</button></div></section>`
+ :`<section class="ficha"><h2>${h(rev.length?'Boa. Agora repita as que faltam':'Você respondeu bem a todas')}</h2><p>${h('{a} de {b} respostas boas.',{a:bom,b:L.length})}</p>${rev.map(x=>`<div class="ped"><span class="tx">${h(x.p)}</span><button data-a="trir" data-v="${x.k}">${h('Treinar')}</button></div>`).join('')}<div class="linha" style="margin-top:14px"><button class="go" data-a="trzera">${h('Começar de novo')}</button></div></section>`;
+ mostra(`<div class="wrap treino"><button class="lk" data-a="casa">${h('Voltar')}</button><h1>${h('Treino para a entrevista')}</h1><p class="lead">${h('Leia ou ouça a pergunta e responda em voz alta, em até 30 segundos. Depois veja a orientação e dê a sua nota.')}</p><div class="prog"><i style="width:${Math.round(Object.keys(TR.n).filter(k=>L.some(x=>x.k===k)).length/L.length*100)}%"></i></div>${corpo}
+ <section class="ficha"><h2>${h('Para ficar calmo no dia')}</h2>${li(GUIA.CALMA,'neu')}<p class="p">${h('Não decore frases. Saiba os fatos e conte com naturalidade, sempre com a verdade. A gravação e as notas ficam só neste aparelho.')}</p></section></div>`)}
+function trTempo(){clearInterval(TR.tm);TR.seg=0;const f=()=>{const e=$('#trs');if(!e){clearInterval(TR.tm);return}e.textContent=t(TR.seg<=30?'{n} segundos':'{n} segundos. Tente ser mais breve.',{n:TR.seg});e.classList.toggle('mais',TR.seg>30);TR.seg++};f();TR.tm=setInterval(f,1000)}
+const ATR={
+ apoio(){history.pushState({v:'apoio'},'');telaApoio();scrollTo(0,0)},treino(){history.pushState({v:'treino'},'');trParar();telaTreino();scrollTo(0,0)},vai(b){document.getElementById(b.dataset.v)?.scrollIntoView({behavior:POUCO.matches?'auto':'smooth',block:'start'})},
+ trouve(b){const q=trLista()[TR.i],en=b.dataset.v==='en';if(!window.speechSynthesis){aviso(t('Este navegador não lê em voz alta.'));return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(en?q.en:t(q.p));u.lang=en?'en-US':lg==='es'?'es-419':'pt-BR';u.rate=.95;speechSynthesis.speak(u)},
+ trver(){clearInterval(TR.tm);TR.ver=true;const p=TR.url;telaTreino();if(p)$('#trp').innerHTML=`<audio controls src="${p}"></audio>`},trtempo(){trTempo()},
+ async trgrava(b){if(TR.rec){TR.rec.stop();return}let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{aviso(t('Sem acesso ao microfone. Responda em voz alta e acompanhe o tempo.'));trTempo();return}
+  const P=[],r=new MediaRecorder(st);TR.rec=r;r.ondataavailable=e=>P.push(e.data);r.onstop=()=>{st.getTracks().forEach(x=>x.stop());clearInterval(TR.tm);const dono=TR.rec===r;TR.rec=null;const g=$('#trg');if(!dono||!g)return;if(TR.url)URL.revokeObjectURL(TR.url);TR.url=URL.createObjectURL(new Blob(P,{type:r.mimeType}));$('#trp').innerHTML=`<audio controls src="${TR.url}"></audio>`;g.textContent=t('Gravar de novo')};r.start();b.textContent=t('Parar gravação');trTempo()},
+ trnota(b){const L=trLista();TR.n[L[TR.i].k]=b.dataset.v;loja.s(TR.id,JSON.stringify(TR.n));trParar();TR.ver=false;TR.i=TR.so?L.length:TR.i+1;TR.so=false;telaTreino();scrollTo(0,0)},
+ trir(b){trParar();TR.i=trLista().findIndex(x=>x.k===b.dataset.v);TR.so=true;TR.ver=false;telaTreino();scrollTo(0,0)},trzera(){TR.n={};loja.r(TR.id);TR.i=0;TR.so=false;telaTreino()}};
+const preparo=()=>`<section class="ficha prepa"><h2>${h('Prepare-se para o consulado')}</h2><div class="tres"><button data-a="apoio"><b>${h('Documentos e preparação')}</b><span>${h('O que levar, por que ajuda e como organizar a pasta.')}</span></button><button data-a="treino"><b>${h('Treino para a entrevista')}</b><span>${h('Perguntas comuns do seu tipo de visto, com gravação e orientação.')}</span></button><button data-a="foto"><b>${h('Sua foto')}</b><span>${h('Regras oficiais e recorte no tamanho certo.')}</span></button></div></section>`;
+
 /* ── cliente: início ── */
 let meus=[],peds=[];
 async function cliente(){tela='cliente';if(cur&&sinc!=='ok')await grava();cur=null;carregando();
@@ -168,6 +210,7 @@ function pintaCliente(){const pa=peds.filter(p=>!p.feito);
   <div class="linha" style="margin:14px 0 8px"><span class="pct">${s.pct}%</span><span class="cresce">${h(s.pend.length?s.pend.length===1?'Falta 1 resposta':'Faltam {n} respostas':'Tudo preenchido',{n:s.pend.length})}</span></div><div class="prog"><i style="width:${s.pct}%"></i></div>
   <div class="linha" style="margin-top:16px"><button data-a="abrir" data-id="${esc(r.id)}">${h(ed?'Continuar preenchendo':'Ver respostas')}</button>${ed||r.visto==='F2'?'':''}${r.visto==='F1'?`<button data-a="fam" data-id="${esc(r.id)}" data-v="F2" style="background:none;color:#fff">${h('Adicionar cônjuge ou filho (F2)')}</button>`:r.visto==='B2'?`<button data-a="fam" data-id="${esc(r.id)}" data-v="B2" style="background:none;color:#fff">${h('Adicionar familiar')}</button>`:''}${r.situacao==='editando'&&meus.length>1?`<button class="lk" style="color:#fff;border:0;background:none" data-a="apagar" data-id="${esc(r.id)}">${h('Excluir')}</button>`:''}</div></section>`}).join('')}
  <h2 style="margin:30px 0 12px">${h(meus.length?'Começar outro formulário':'Qual visto você vai pedir?')}</h2><div class="vistos">${Object.entries(DS.VISA).map(([k,v])=>`<button data-a="novo" data-v="${k}"><b>${k}</b><strong>${h(v.n)}</strong><span>${h(v.p)}</span></button>`).join('')}</div>
+ ${preparo()}
  ${meus.length?explica(false):''}
  <p class="p" style="margin-top:26px">${h('Cada viajante precisa do próprio formulário, inclusive crianças.')}</p>
  <p><a href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">${h('Falar com a Saes no WhatsApp')}</a></p></div>`)}
@@ -181,33 +224,39 @@ const NE={ok:'completa',meio:'com pendências',no:'não preenchida'};
 const passos=()=>`<ol class="passos">${lista().map(p=>{const e=estado(p);return`<li><button data-a="ir" data-v="${p.id}" ${p.id===pag?'aria-current="step"':''}>${ICO[e]}<span>${h(p.pt)}</span><span class="en" hidden>${h(NE[e])}</span></button></li>`}).join('')}</ol>`;
 const at=path=>{const p=path.split('.');let r=cur.dados;while(p.length>1)r=r[p.shift()];return[r,p[0]]};
 const opt=(o,l=lg)=>{const[e,p]=o.split('=');return[e,p?tr(l,p):e]};
+/* atalho no alto da página (ou de cada ficha): marca de uma vez tudo o que está no mesmo documento */
+const temDoc=(f,r)=>f.doc&&DS.shown(f,r,cur.dados)&&!(f.na&&r[f.k+'_na']);
+function blocoDoc(L,r,pre){const g={};L.forEach(f=>{if(temDoc(f,r))(g[f.doc]??=[]).push(f)});return Object.entries(g).filter(([,a])=>a.length>1).map(([d,a])=>{const on=a.every(f=>DS.doDoc(f,r)),id='dp-'+(pre||'p').replace(/\./g,'-')+d;return`<label class="docp ${on?'on':''}"><input type="checkbox" id="${id}" data-dp="${d}" data-pre="${pre}" ${on?'checked':''}><span><b>${h('Igual ao documento')}: ${h(DS.DOC[d])}</b><br>${h('Marque e pule {n} perguntas. A nossa equipe copia do documento que você enviar.',{n:a.length})}</span></label>`}).join('')}
 function campo(f,r,pre){const D=cur.dados;if(!DS.shown(f,r,D))return'';const en=f.en&&f.en!==f.pt?`<span class="en" lang="en">${esc(f.en)}</span>`:'';
  if(f.t==='h')return`<h2 class="sec">${h(f.pt)}</h2>${f.tip?`<p class="dica">${h(f.tip)}</p>`:''}`;
  const path=pre+f.k,id='f-'+path.replace(/\./g,'-'),tip=f.tip?`<p class="dica" id="${id}-d">${h(f.tip)}</p>`:'';
  if(f.t==='fix')return`<div class="q"><span class="t">${h(f.pt)}</span>${en}<p>${f.k==='purpose'?h(D.visa==='B2'?'Visitante temporário (B)':'Estudante acadêmico ou de idiomas (F)'):h(DS.VISA[D.visa].n)+' ('+D.visa+')'}</p></div>`;
- if(f.t==='rep'){const a=DS.rows(r,f),m=f.min||1;return`<div class="q"><span class="t">${h(f.pt)}</span>${en}${tip}${a.map((x,i)=>`<div class="it"><header><span>${i+1}</span>${a.length>m?`<button type="button" class="lk" data-a="tira" data-p="${path}" data-i="${i}">${h('Remover')}</button>`:''}</header>${f.fields.map(g=>campo(g,x,`${path}.${i}.`)).join('')}</div>`).join('')}${a.length<(f.max||20)?`<button type="button" data-a="mais" data-p="${path}">${h('Adicionar outro')}</button>`:''}</div>`}
- const v=r[f.k]??'',na=f.na&&r[f.k+'_na'],m=erros?DS.check(f,r,D):'',du=(D._q||{})[path],b=`id="${id}" data-p="${path}" aria-describedby="${id}-e${f.tip?` ${id}-d`:''}"`;let c='';
+ if(f.t==='rep'){const a=DS.rows(r,f),m=f.min||1;return`<div class="q"><span class="t">${h(f.pt)}</span>${en}${tip}${a.map((x,i)=>`<div class="it"><header><span>${i+1}</span>${a.length>m?`<button type="button" class="lk" data-a="tira" data-p="${path}" data-i="${i}">${h('Remover')}</button>`:''}</header>${blocoDoc(f.fields,x,`${path}.${i}.`)}${f.fields.map(g=>campo(g,x,`${path}.${i}.`)).join('')}</div>`).join('')}${a.length<(f.max||20)?`<button type="button" data-a="mais" data-p="${path}">${h('Adicionar outro')}</button>`:''}</div>`}
+ const v=r[f.k]??'',na=f.na&&r[f.k+'_na'],dc=DS.doDoc(f,r)&&!na,tv=dc&&eu.papel!=='equipe',m=erros?DS.check(f,r,D):'',du=(D._q||{})[path],b=`id="${id}" data-p="${path}" aria-describedby="${id}-e${f.tip?` ${id}-d`:''}" ${tv?'disabled':''}`;let c='';
+ if(f.t==='conf')return`<div class="q ${m?'ruim':''}" data-c="${path}"><label class="cb conf"><input type="checkbox" ${b} data-cf ${v==='YES'?'checked':''}><span>${h(f.pt)}</span></label><div class="erro" id="${id}-e">${m?h(m):''}</div></div>`;
  const ops=(L,vz)=>`<option value="">${h(vz||'Escolha')}</option>`+L.map(([k,n])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(n)}</option>`).join('');
  if(f.t==='yn')c=`<div class="op" role="radiogroup" aria-label="${h(f.pt)}">${[['YES','Sim'],['NO','Não']].map(([o,n],i)=>`<label><input type="radio" name="${id}" id="${id}${i?'-n':''}" data-p="${path}" value="${o}" ${v===o?'checked':''}>${h(n)}</label>`).join('')}</div>`;
  else if(f.t==='sel')c=`<select ${b}>${ops(f.opts.map(o=>opt(o)))}</select>`;
  else if(f.t==='country'){const L=DS.PAIS.map(k=>[k,pais(k)]).sort((x,y)=>x[1].localeCompare(y[1],lg));const topo=(lg==='es'?['CO','MX','PE','AR','EC','US','BR']:['BR','US','PT']).map(k=>[k,pais(k)]);c=`<select ${b}>${ops(topo.concat(L.filter(x=>!topo.some(y=>y[0]===x[0]))))}</select>`}
  else if(f.t==='area')c=`<textarea ${b} maxlength="2000">${esc(v)}</textarea>`;
  else if(f.t==='multi')c=`<div class="op">${f.opts.map(o=>{const[k,n]=opt(o);return`<label><input type="checkbox" id="${id}-${k}" data-m="${path}" value="${k}" ${(v||[]).includes(k)?'checked':''}>${esc(n)}</label>`}).join('')}</div>`;
- else if(f.t==='docs')c=DS.VISA[D.visa].docs.map((d,i)=>`<div class="doc"><label for="${id}-${i}">${h(d)}</label><select id="${id}-${i}" data-d="${i}" data-k="${path}">${[['','Escolha'],['HAVE','Já tenho'],['WILL','Vou providenciar'],['NO','Não tenho']].map(([k,n])=>`<option value="${k}" ${(v[i]||'')===k?'selected':''}>${h(n)}</option>`).join('')}</select></div>`).join('');
+ else if(f.t==='docs'){let g='';c=DS.docl(f,D).map(([k,n,x])=>{const cab=x&&x.g!==g?`<h3 class="dg">${h(GUIA.G[g=x.g])}</h3>`:'';return`${cab}<div class="doc"><div><label for="${id}-${k}">${h(n)}</label>${x?`<p class="dica">${h(x.pq)}</p><details class="cmo"><summary>${h('Como apresentar')}</summary><p>${h(x.como)}</p></details>`:''}</div><select id="${id}-${k}" data-d="${k}" data-k="${path}">${[['','Escolha'],['HAVE','Já tenho'],['WILL','Vou providenciar'],['NO','Não tenho']].map(([k2,n2])=>`<option value="${k2}" ${(v[k]||'')===k2?'selected':''}>${h(n2)}</option>`).join('')}</select></div>`}).join('')}
  else c=`<input ${b} type="${f.t==='date'?'date':f.kind==='mail'?'email':f.kind==='phone'?'tel':'text'}" ${f.t==='date'?'min="1900-01-01" max="2099-12-31"':'maxlength="140"'} ${f.t==='num'?'inputmode="numeric"':''} autocomplete="off" value="${esc(v)}" ${na?'disabled':''}>`;
  const op=(f.opt||f.optw&&f.optw(r))&&!/opcional/.test(f.pt)?` <span class="p">(${h('opcional')})</span>`:'';
- return`<div class="q ${m?'ruim':''} ${du?'duv':''}" data-c="${path}">${['yn','multi','docs'].includes(f.t)?`<span class="t">${h(f.pt)}${op}</span>`:`<label class="t" for="${id}">${h(f.pt)}${op}</label>`}${en}${c}${tip}<div class="erro" id="${id}-e">${m?h(m):''}</div>
- <div class="pe">${f.na?`<label class="na"><input type="checkbox" id="${id}-na" data-na="${path}" ${na?'checked':''}>${h(NAS[f.na])}</label>`:''}<label class="dv"><input type="checkbox" id="${id}-dv" data-dv="${path}" ${du?'checked':''}>${h('Tenho dúvida')}</label></div></div>`}
+ return`<div class="q ${m?'ruim':''} ${du?'duv':''} ${dc?'doq':''}" data-c="${path}">${['yn','multi','docs'].includes(f.t)?`<span class="t">${h(f.pt)}${op}</span>`:`<label class="t" for="${id}">${h(f.pt)}${op}</label>`}${en}${c}${tip}<div class="erro" id="${id}-e">${m?h(m):''}</div>
+ <div class="pe">${f.na?`<label class="na"><input type="checkbox" id="${id}-na" data-na="${path}" ${na?'checked':''}>${h(NAS[f.na])}</label>`:''}${f.doc&&!na?`<label class="na dcm"><input type="checkbox" id="${id}-doc" data-doc="${path}" ${dc?'checked':''}>${h('Igual ao documento')}: ${h(DS.DOC[f.doc])}</label>`:''}<label class="dv"><input type="checkbox" id="${id}-dv" data-dv="${path}" ${du?'checked':''}>${h('Tenho dúvida')}</label></div></div>`}
 function formulario(mantem){tela='form';const L=lista();let i=L.findIndex(p=>p.id===pag);if(i<0){i=0;pag=L[0].id}const p=L[i],s=DS.stats(cur.dados),foco=mantem&&document.activeElement?.id,y=scrollY;
- const corpo=p.id==='fim'?fim(s):`${p.note?`<div class="nota">${h(p.note)}</div>`:''}${p.optPage&&p.optPage(cur.dados)?`<div class="nota">${h('Página opcional para dependentes. Preencha se puder.')}</div>`:''}${p.id==='foto'?guiaFoto():''}<form autocomplete="off">${p.f.map(f=>campo(f,cur.dados,'')).join('')}</form>`;
+ const corpo=p.id==='fim'?fim(s):`${p.note?`<div class="nota">${h(p.note)}</div>`:''}${p.optPage&&p.optPage(cur.dados)?`<div class="nota">${h('Página opcional para dependentes. Preencha se puder.')}</div>`:''}${p.id==='foto'?guiaFoto():p.id==='extra'?`<p><button data-a="apoio">${h('Ver como organizar e apresentar')}</button></p>`:''}<form autocomplete="off">${blocoDoc(p.f,cur.dados,'')}${p.f.map(f=>campo(f,cur.dados,'')).join('')}</form>`;
  mostra(`<div class="prog mini" role="progressbar" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${h('Preenchido')}"><i style="width:${s.pct}%"></i></div><div class="fgrid"><nav class="lado" aria-label="${h('Páginas')}"><p style="margin:0 10px 10px"><b class="pct" style="font-size:32px;color:var(--verde)">${s.pct}%</b><br><span class="p">${esc(nomeR(cur))}, ${esc(cur.visto)}</span></p>${blocoArq()}${passos()}</nav>
  <main class="fm"><h1>${h(p.pt)}</h1><p class="sub">${h('Página {a} de {b}',{a:i+1,b:L.length})}${p.t?`. DS-160: ${esc(p.t)}`:''}</p>${corpo}</main></div>
  <footer class="rod"><button data-a="${i?'ant':'casa'}">${h(i?'Voltar':'Sair do formulário')}</button><button class="mn" data-a="menu">${s.pct}%</button>${p.id==='fim'?'':`<button class="go" data-a="prox">${h('Avançar')}</button>`}</footer>`);
  if(p.id==='foto')ftPinta();
  if(mantem){scrollTo(0,y);if(foco)document.getElementById(foco)?.focus({preventScroll:true})}else scrollTo(0,0);
  const n=$('nav.lado'),on=n?.querySelector('[aria-current]');if(on)n.scrollTop=on.offsetTop-220}
+const listaDoc=(D,eq)=>{const L=Object.entries(DS.porDoc(D));return L.length?`<section class="ficha ldoc"><h2>${h(eq?'Copiar dos documentos':'Documentos que faltam nos enviar')}</h2><p class="p">${h(eq?'O cliente marcou estas respostas como iguais ao documento. Confira o papel e preencha.':'Você marcou respostas iguais a estes documentos. Envie uma foto nítida ou PDF de cada um pelo canal em que já fala com a Saes.')}</p>${L.map(([k,a])=>`<div class="ped"><div class="tx"><b>${h(DS.DOC[k])}</b><br><span class="p">${[...new Set(a.map(x=>t(x.f.pt)))].map(esc).join('; ')}</span></div>${eq?'':`<button data-a="ir" data-v="${a[0].p.id}">${h('Ver')}</button>`}</div>`).join('')}</section>`:''};
 function fim(s){const g={};s.pend.forEach(x=>(g[x.p.id]??={p:x.p,n:[]}).n.push(x));const c=DS.coherence(cur.dados);
  return`<section class="ficha"><h2>${h(s.pend.length?'Ainda falta':'Tudo preenchido')}</h2>${s.pend.length?Object.values(g).map(x=>`<div class="ped"><div class="tx"><b>${h(x.p.pt)}</b><br><span class="p">${x.n.slice(0,4).map(y=>h(y.f.pt)).join('; ')}${x.n.length>4?` ${h('e mais {n}',{n:x.n.length-4})}`:''}</span></div><button data-a="falta" data-v="${x.p.id}">${h('Completar')}</button></div>`).join(''):`<p>${h('Confira as respostas pelo menu e envie para a nossa equipe.')}</p>`}</section>
+ ${listaDoc(cur.dados)}
  ${s.duv.length?`<div class="nota">${h('Você marcou dúvida em {n} pergunta(s). A equipe vai ajudar com elas.',{n:s.duv.length})}</div>`:''}
  ${c.length?`<section class="ficha"><h2>${h('Vale conferir')}</h2>${c.map(x=>`<div class="ped"><span class="tx">${h(x.m)}</span>${x.p==='sign'?'':`<button data-a="ir" data-v="${x.p}">${h('Ver')}</button>`}</div>`).join('')}</section>`:''}
  ${eu.papel==='equipe'?`<button class="go" data-a="detalhe" data-id="${esc(cur.id)}">${h('Voltar ao painel do cliente')}</button>`:`<button class="go" data-a="enviar">${h('Enviar para a Saes')}</button><p class="p">${h('Depois de enviar, você só altera se a equipe devolver para ajuste.')}</p>`}<p>${btPDF()}</p>`}
@@ -216,18 +265,19 @@ const anda=n=>{const L=lista(),i=L.findIndex(p=>p.id===pag);ir(L[Math.max(0,Math
 function comeca(r){abre(r);const L=lista();pag=(L.find(p=>p.id!=='fim'&&!visto(p))||L.find(p=>p.id!=='fim'&&DS.errors(p,r.dados).length)||L[L.length-1]).id;erros=!!visto({id:pag});history.pushState({v:'form',id:r.id,p:pag},'');formulario()}
 
 /* ── respostas no formato do DS-160 ── */
+const ofi=(f,l,D)=>DS.doDoc(f,l)&&!(f.na&&l[f.k+'_na'])?`${t('Copiar do documento')}: ${t(DS.DOC[f.doc])}`:DS.official(f,l,D);
 function respostas(r,copia){const D=r.dados,q=D._q||{};let out='';
  for(const p of DS.pages(D)){out+=`<section class="ficha"><h2>${esc(p.t)}</h2><p class="p">${h(p.pt)}</p><dl style="margin:8px 0 0">`;let ant='';
   DS.walk(p.f.flatMap(f=>f.t==='fix'?[{...f,t:'fixo'}]:[f]),D,D,(f,l,path)=>{const s=path.split('.');if(s.length>1){const g=s.slice(0,-1).join('.');if(g!==ant){ant=g;const pf=p.f.find(x=>x.k===s[0]);out+=`<div class="rs"><div class="cab">${esc(pf?.en||'')} ${+s[1]+1}</div></div>`}}
-   const fx=f.t==='fixo';let v=fx?f.val(D):f.t==='docs'?DS.VISA[D.visa].docs.map((d,i)=>`${t(d)}: ${t({HAVE:'Já tenho',WILL:'Vou providenciar',NO:'Não tenho'}[(l[f.k]||{})[i]]||'Sem resposta')}`).join('\n'):f.t==='multi'?(l[f.k]||[]).map(k=>opt(f.opts.find(o=>o.startsWith(k+'='))||k)[1]).join(', '):DS.official(f,l,D);
+   const fx=f.t==='fixo';let v=fx?f.val(D):f.t==='docs'?DS.docl(f,D).map(([i,d])=>`${t(d)}: ${t({HAVE:'Já tenho',WILL:'Vou providenciar',NO:'Não tenho'}[(l[f.k]||{})[i]]||'Sem resposta')}`).join('\n'):f.t==='multi'?(l[f.k]||[]).map(k=>opt(f.opts.find(o=>o.startsWith(k+'='))||k)[1]).join(', '):ofi(f,l,D);
    const m=fx?'':DS.check(f,l,D),e=!v;if(e&&!m)return;
-   out+=`<div class="rs"><dt>${esc(f.en||t(f.pt))}${q[path]?` <span class="st enviado">${h('Tem dúvida')}</span>`:''}</dt><dd class="${m?'f':''}" style="white-space:pre-line">${e?h('Sem resposta'):esc(v)}${m&&!e?`<br><span class="erro p">${h(m)}</span>`:''}</dd>${copia&&!e&&!p.extra?`<button data-a="copiar" data-v="${esc(v)}">${h('Copiar')}</button>`:''}</div>`});
+   out+=`<div class="rs"><dt>${esc(f.en||t(f.pt))}${q[path]?` <span class="st enviado">${h('Tem dúvida')}</span>`:''}</dt><dd class="${m?'f':''}" style="white-space:pre-line">${e?h('Sem resposta'):esc(v)}${m&&!e?`<br><span class="erro p">${h(m)}</span>`:''}</dd>${copia&&!e&&!p.extra&&f.t!=='conf'&&!DS.doDoc(f,l)?`<button data-a="copiar" data-v="${esc(v)}">${h('Copiar')}</button>`:''}</div>`});
   out+='</dl></section>'}
  return out}
 /* PDF: folha própria, com a marca d'água do projeto de invoices repetida em todas as páginas */
 async function pdf(r){document.getElementById('folha')?.remove();const D=r.dados,s=DS.stats(D),q=D._q||{},o=document.createElement('div');o.id='folha';let c='';
  for(const p of DS.pages(D)){let L='',ant='';DS.walk(p.f.flatMap(f=>f.t==='fix'?[{...f,t:'fixo'}]:[f]),D,D,(f,l,path)=>{const fx=f.t==='fixo',m=fx?'':DS.check(f,l,D);
-   let v=fx?f.val(D):f.t==='docs'?DS.VISA[D.visa].docs.map((d,i)=>`${t(d)}: ${t({HAVE:'Já tenho',WILL:'Vou providenciar',NO:'Não tenho'}[(l[f.k]||{})[i]]||'Sem resposta')}`).join('\n'):f.t==='multi'?(l[f.k]||[]).map(k=>opt(f.opts.find(z=>z.startsWith(k+'='))||k)[1]).join(', '):DS.official(f,l,D);if(!v&&!m)return;
+   let v=fx?f.val(D):f.t==='docs'?DS.docl(f,D).map(([i,d])=>`${t(d)}: ${t({HAVE:'Já tenho',WILL:'Vou providenciar',NO:'Não tenho'}[(l[f.k]||{})[i]]||'Sem resposta')}`).join('\n'):f.t==='multi'?(l[f.k]||[]).map(k=>opt(f.opts.find(z=>z.startsWith(k+'='))||k)[1]).join(', '):ofi(f,l,D);if(!v&&!m)return;
    const g=path.split('.');if(g.length>1){const k=g.slice(0,-1).join('.');if(k!==ant){ant=k;const pf=p.f.find(z=>z.k===g[0]);L+=`<div class="gr">${esc(pf?.en||'')} ${+g[1]+1}</div>`}}
    L+=`<div class="ln"><span><b>${esc(f.en||t(f.pt))}</b><i>${h(f.pt)}</i></span><span class="${v?'':'vz'}">${v?esc(v):h('Sem resposta')}${q[path]?` <em>${h('Tem dúvida')}</em>`:''}</span></div>`});
   if(L)c+=`<h2>${esc(p.t)}<small>${h(p.pt)}</small></h2>${L}`}
@@ -256,7 +306,7 @@ function paraCliente(a,b){const l=det.cliente?.idioma||'pt',es=l==='es';if(b)ret
  const m=tr(l,a).match(es?/\b[Pp]ida ([^.]*)/:/(?:^|[ :])[Pp]eça ([^.]*)/);return m?(es?'Por favor, envíe ':'Por favor, envie ')+m[1].replace(es?/ del cliente| al cliente.*/g:/ do cliente| ao cliente.*/g,'')+'.':''}
 function pintaDet(){const r=det,D=r.dados,s=DS.stats(D),co=DS.coherence(D),di=DS.staffTips(D),G={pend:['Pendências',s.pend.length],dicas:['O que pedir',di.length],resp:['Respostas do DS-160'],pedidos:['Pedidos ao cliente',dped.filter(p=>!p.feito).length],notas:['Notas internas']};let c='';
  if(guia==='pend'){const g={};s.pend.forEach(x=>(g[x.p.id]??={p:x.p,n:[]}).n.push(x));
-  c=`${co.length?`<section class="ficha"><h2>${h('Alertas')}</h2>${co.map(x=>`<div class="ped"><span class="tx">${h(x.m)}</span></div>`).join('')}</section>`:''}
+  c=`${listaDoc(D,1)}${co.length?`<section class="ficha"><h2>${h('Alertas')}</h2>${co.map(x=>`<div class="ped"><span class="tx">${h(x.m)}</span></div>`).join('')}</section>`:''}
   ${s.duv.length?`<section class="ficha"><h2>${h('Dúvidas marcadas pelo cliente')}</h2>${s.duv.map(k=>{let q='';for(const p of DS.pages(D))DS.walk(p.f,D,D,(f,_,pa)=>{if(pa===k)q=`<b>${h(p.pt)}</b><br>${h(f.pt)}`});return q&&`<div class="ped"><span class="tx">${q}</span></div>`}).join('')}</section>`:''}
   <section class="ficha"><h2>${h(s.pend.length?'Falta preencher':'Tudo preenchido')}</h2>${Object.values(g).map(x=>`<div class="ped"><div class="tx"><b>${h(x.p.pt)}</b> <span class="p">${x.n.length}</span><br><span class="p">${[...new Set(x.n.map(y=>t(y.f.pt)))].map(esc).join('; ')}</span></div></div>`).join('')}</section>
   <section class="ficha"><h2>${h('Mensagem pronta para o cliente')}</h2><p class="p">${h('Escrita no idioma do cliente. Revise antes de enviar.')}</p><textarea class="msg" id="msg" aria-label="${h('Mensagem pronta para o cliente')}">${esc(mensagem(r,s))}</textarea><div class="linha" style="margin-top:10px"><button class="go" data-a="copmsg">${h('Copiar mensagem')}</button><button data-a="msgped">${h('Enviar como pedido no sistema')}</button></div></section>`}
@@ -270,8 +320,8 @@ function pintaDet(){const r=det,D=r.dados,s=DS.stats(D),co=DS.coherence(D),di=DS
 const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copiado'))}catch{aviso(t('Não foi possível copiar. Selecione o texto e copie.'))}};
 
 /* ── ações ── */
-const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa,foto:telaFoto}[tela]||inicioTxt)();
-const inicioTxt=()=>{const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
+const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa,foto:telaFoto,apoio:telaApoio,treino:telaTreino}[tela]||inicioTxt)();
+const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
 const A={
  idioma(){lg=lg==='pt'?'es':'pt';loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','em2','pw','pw2','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x})},
  foto(){history.pushState({v:'foto'},'');telaFoto()},
@@ -305,6 +355,7 @@ const A={
  editar(){comeca(det)},async imprimir(){await pdf(tela==='leitura'?lido:cur||det)},
  baixar(){const r=cur||det,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pacote(r)],{type:'application/json'}));a.download=nomeArq(r);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 };
+Object.assign(A,ATR);
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();b.disabled=true;try{await A[b.dataset.a](b)}catch(x){falhou(x)}finally{b.disabled=false}});
 addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f;if(!f)return;const b=e.target.querySelector('button.go'),er=e.target.querySelector('.err'),cp=n=>e.target.elements[n];if(b.disabled)return;b.disabled=true;if(er)er.textContent='';
  try{const v=i=>document.getElementById(i)?.value.trim();
@@ -317,26 +368,31 @@ addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.
 {let d=null;addEventListener('pointerdown',e=>{if(e.target.id!=='ftc')return;d=[e.clientX,e.clientY];e.target.setPointerCapture(e.pointerId)});addEventListener('pointermove',e=>{if(!d||!FT.im)return;const k=ftLado()/e.target.clientWidth;FT.x-=(e.clientX-d[0])*k/FT.im.width;FT.y-=(e.clientY-d[1])*k/FT.im.height;d=[e.clientX,e.clientY];ftPinta()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>d=null);
  addEventListener('keydown',e=>{if(e.target.id!=='ftc'||!FT.im)return;const s={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!s)return;e.preventDefault();FT.x+=s[0]*ftLado()*.01/FT.im.width;FT.y+=s[1]*ftLado()*.01/FT.im.height;ftPinta()})}
 addEventListener('input',e=>{const x=e.target;if(x.id==='ftz'){FT.z=+x.value;ftPinta();return}if(x.id==='busca'){busca=x.value;const p=x.selectionStart;pintaPainel();const n=$('#busca');n.focus();n.setSelectionRange(p,p);return}
- const p=x.dataset.p;if(!p||!cur||x.type==='radio'||x.tagName==='SELECT')return;const[r,k]=at(p);r[k]=x.value;mudou()});
+ const p=x.dataset.p;if(!p||!cur||x.type==='radio'||x.tagName==='SELECT')return;const[r,k]=at(p);if('cf'in x.dataset)return;r[k]=x.value;desconf(p);mudou()});
+// mudou o endereço: a confirmação precisa ser refeita
+const desconf=p=>{const m=/^(h|us)(st1|st2|city|state|zip|country)$/.exec(p);if(m&&cur.dados[m[1]+'conf']){cur.dados[m[1]+'conf']='';const c=document.getElementById('f-'+m[1]+'conf');if(c)c.checked=false}};
 addEventListener('change',async e=>{const x=e.target,d=x.dataset;if(x.id==='ftarq'){if(x.files[0])await ftAbre(x.files[0]);x.value='';return}
  if(d.ped){const p=peds.find(p=>p.id===d.ped);p.feito=x.checked;pintaCliente();Dados.feito(p.id,p.feito).catch(falhou);return}
  if(x.id==='sit'){const s=x.value;try{const r=await Dados.gravar(det.id,det.rev,{situacao:s});if(!r)aviso(t('O cliente acabou de alterar. Atualizamos a tela, tente de novo.'));else aviso(t('Situação alterada'));await detalhe(det.id)}catch(z){falhou(z)}return}
  if(!cur)return;const D=cur.dados;
  if(d.na){const[r,k]=at(d.na);r[k+'_na']=x.checked;if(x.checked)r[k]='';mudou();formulario(true);return}
+ if(d.doc){const[r,k]=at(d.doc);r[k+'_doc']=x.checked;if(x.checked)r[k]='';mudou();formulario(true);return}
+ if(d.dp){const p=DS.pages(D).find(p=>p.id===pag),a=d.pre.split('.'),r=d.pre?D[a[0]][+a[1]]:D,L=d.pre?p.f.find(f=>f.k===a[0]).fields:p.f;L.forEach(f=>{if(f.doc!==d.dp||!temDoc(f,r))return;r[f.k+'_doc']=x.checked;if(x.checked)r[f.k]=''});mudou();formulario(true);return}
+ if('cf'in d){D[d.p]=x.checked?'YES':'';mudou();const q=x.closest('.q');q.classList.remove('ruim');q.querySelector('.erro').textContent='';return}
  if(d.dv){(D._q??={})[d.dv]=x.checked;x.closest('.q').classList.toggle('duv',x.checked);mudou();return}
  if(d.m){const[r,k]=at(d.m);let a=new Set(r[k]||[]);if(x.checked){if(x.value==='none')a=new Set();else a.delete('none');a.add(x.value)}else a.delete(x.value);r[k]=[...a];mudou();formulario(true);return}
  if(d.k){D[d.k]={...(D[d.k]||{}),[d.d]:x.value};mudou();return}
- if(!d.p)return;const[r,k]=at(d.p);r[k]=x.value;mudou();
+ if(!d.p)return;const[r,k]=at(d.p);r[k]=x.value;if(x.tagName==='SELECT')desconf(d.p);mudou();
  if(x.type==='radio'||x.tagName==='SELECT'){formulario(true);return}
  let f=null;DS.walk(DS.pages(D).find(p=>p.id===pag).f,D,D,(g,_,pa)=>{if(pa===d.p)f=g});const m=x.value&&f?DS.check(f,r,D):'',q=x.closest('.q');q.classList.toggle('ruim',!!m);q.querySelector('.erro').textContent=m?t(m):''});
 addEventListener('popstate',async e=>{const s=e.state||{};if(dlg.open)dlg.close();if(!eu)return;
- if(s.v==='form'&&cur?.id===s.id){pag=s.p;erros=!!visto({id:pag});formulario()}else if(s.v==='foto')telaFoto();else if(s.v==='det')await detalhe(s.id);else if(s.v==='form'){try{const r=await Dados.um(s.id);if(eu.papel==='equipe'||aberto(r)){abre(r);pag=s.p;formulario()}else leitura(r)}catch(x){falhou(x)}}else await casa()});
+ if(s.v==='form'&&cur?.id===s.id){pag=s.p;erros=!!visto({id:pag});formulario()}else if(s.v==='foto')telaFoto();else if(s.v==='apoio'){telaApoio();scrollTo(0,0)}else if(s.v==='treino'){telaTreino()}else if(s.v==='det')await detalhe(s.id);else if(s.v==='form'){try{const r=await Dados.um(s.id);if(eu.papel==='equipe'||aberto(r)){abre(r);pag=s.p;formulario()}else leitura(r)}catch(x){falhou(x)}}else await casa()});
 
 /* ── partida ── */
 document.documentElement.lang=lg==='es'?'es':'pt-BR';
 Dados.aoRecuperar(()=>{dlg.onclick=null;dlg.innerHTML=`<h2>${h('Criar nova senha')}</h2><form data-f="senha"><label class="c">${h('Nova senha')}<input id="ns" type="password" minlength="10" required autocomplete="new-password"></label><button class="go">${h('Salvar senha')}</button></form>`;if(!dlg.open)dlg.showModal()});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.fonts?.load('700 100px "Exo 2"').catch(()=>{});
-(async()=>{let u=null;try{u=await Dados.sessao()}catch{}if(u)await entrou(u);else inicio()})();
+(async()=>{let u=null;try{u=await Dados.sessao()}catch{}if(u)await entrou(u);else inicio();if(!$('.intro'))Espera.sai(true)})();
 window.__t={portal(k,p){cancelAnimationFrame(anim);kP=k;pP=p;posiciona()},get cur(){return cur},grava};
 })();

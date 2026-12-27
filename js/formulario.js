@@ -45,6 +45,8 @@ const addr=(p,w)=>[T(p+'st1','Street Address (Line 1)','Endereço (linha 1)'),T(
 const usAddr=(p,w,zipReq)=>[T(p+'st1','U.S. Street Address (Line 1)','Endereço nos EUA (linha 1)'),T(p+'st2','U.S. Street Address (Line 2)','Endereço nos EUA (linha 2, opcional)',{opt:1}),T(p+'city','City','Cidade'),US(p+'state','State','Estado'),
   T(p+'zip','ZIP Code (if known)','CEP americano (se souber)',{opt:!zipReq,kind:'zip'})].map(f=>w?both(w,f):f);
 const EXPL='Explain';
+/* o endereço de casa e o endereço nos EUA são sempre escritos e confirmados pelo cliente */
+const CONF=(k,pt)=>F('conf',k,'Address confirmed by the applicant',pt);
 
 const isF=d=>d.visa!=='B2', isF1=d=>d.visa==='F1', isF2=d=>d.visa==='F2';
 const VISA={
@@ -130,7 +132,7 @@ const PAGES=[
   DT('dep','Date of Departure from U.S.','Data de saída',{c:(v,r)=>r.arr&&v<r.arr?'A saída não pode ser antes da chegada.':''}),T('depfl','Departure Flight (if known)','Voo de saída (se souber)',{opt:1}),T('depcity','Departure City','Cidade de saída'),
   R('locs','Locations you plan to visit in the U.S.','Lugares que pretende visitar',[T('l','Location','Lugar')])]),
  ...when(no('plans'),[DT('arr2','Intended Date of Arrival','Data prevista de chegada',{...future,tip:'Aluno F1 só pode entrar nos EUA a partir de 30 dias antes do início do curso indicado no I-20.'}),F('num','stay','Intended Length of Stay in U.S.','Tempo previsto nos EUA',{w:r=>r.stayu!=='LESS THAN 24 HOURS'}),S('stayu','Length of Stay (unit)','Unidade de tempo',UNIT)]),
- H('Address Where You Will Stay in the U.S.','Endereço onde vai ficar nos EUA',{tip:'Sem planos definidos, preencha só se já souber.'}),...usAddr('us').map(f=>({...f,optw:r=>r.plans!=='YES'})),
+ H('Address Where You Will Stay in the U.S.','Endereço onde vai ficar nos EUA',{tip:'Ainda não reservou? Informe o hotel, a casa ou a escola onde pretende ficar. Se mudar depois, avise a nossa equipe.'}),...usAddr('us',null,1),CONF('usconf','Confirmo que este é o endereço completo onde pretendo ficar'),
  S('payer','Person/Entity Paying for Your Trip','Quem paga a viagem',L('SELF=Eu mesmo|OTHER PERSON=Outra pessoa|PRESENT EMPLOYER=Empregador atual|EMPLOYER IN THE U.S.=Empregador nos EUA|OTHER COMPANY/ORGANIZATION=Outra empresa ou organização'),{tip:'Precisa combinar com sua renda e com os documentos que você levar.'}),
  ...when(r=>r.payer==='OTHER PERSON',[T('pysur','Surnames of Person Paying for Trip','Sobrenomes de quem paga',NAME),T('pygiv','Given Names of Person Paying for Trip','Nomes de quem paga',NAME),T('pytel','Telephone Number','Telefone',PHONE),T('pymail','Email Address','E-mail',{...MAIL,na:DNA}),S('pyrel','Relationship to You','Relação com você',REL),
   YN('pysame','Is the address of the party paying for your trip the same as your Home or Mailing Address?','O endereço de quem paga é o mesmo que o seu?'),...addr('py',no('pysame'))]),
@@ -151,8 +153,33 @@ const PAGES=[
   YN('vis5','Has your U.S. Visa ever been cancelled or revoked?','Seu visto já foi cancelado ou revogado?'),AR('vis5x',EXPL,'Explique',{w:yes('vis5')})]),
  YN('ref','Have you ever been refused a U.S. Visa, or been refused admission to the United States, or withdrawn your application for admission at the port of entry?','Já teve visto negado, entrada recusada ou desistiu da entrada na fronteira?',{tip:'O consulado tem esse histórico. Se já foi negado, responda Sim e conte mês, ano, local e tipo de visto.'}),AR('refx',EXPL,'Explique',{w:yes('ref')}),
  YN('pet','Has anyone ever filed an immigrant petition on your behalf with the United States Citizenship and Immigration Services?','Alguém já fez petição de imigrante para você no USCIS?'),AR('petx',EXPL,'Explique',{w:yes('pet')})]},
+{id:'neg',t:'Visa refusal details (not part of the DS-160)',pt:'Recusa anterior',extra:1,w:d=>d.ref==='YES',note:'Conte tudo o que lembrar, mesmo que pareça pequeno. Com esses detalhes, a nossa equipe entende o que pesou na decisão e prepara você melhor. Não lembra de algo? Escreva "não lembro".',f:[
+ R('negs','Refusals','Recusas (uma ficha para cada)',[
+  H('Where and when','Onde e quando'),
+  S('t','What happened','O que aconteceu',L('VISA=Visto negado no consulado|ENTRY=Entrada recusada no aeroporto ou na fronteira|WITHDREW=Desisti do pedido de entrada')),
+  S('v','Visa type','Tipo de visto pedido',L('B1/B2=Turismo ou negócios (B1/B2)|F1=Estudante (F1)|F2=Dependente (F2)|J1=Intercâmbio (J1)|OTHER=Outro')),
+  DT('d','Date','Data (se não lembrar o dia, coloque uma aproximada)',past),S('ap','Date accuracy','Essa data é',L('EXACT=Exata|APPROXIMATE=Aproximada')),
+  T('cid','City','Cidade'),T('est','State','Estado',{na:DNA}),C('pai','Country','País'),
+  S('aj','Who helped','Quem ajudou você no pedido?',L('ALONE=Fiz sozinho(a)|AGENCY=Agência ou despachante|LAWYER=Advogado|SAES=Saes|OTHER=Outra pessoa')),T('com','Who was with you','Quem foi com você à entrevista?',{opt:1}),
+  H('The interview','A entrevista'),
+  S('idi','Interview language','Em que língua foi a entrevista?',L('PORTUGUESE=Português|SPANISH=Espanhol|ENGLISH=Inglês|MIXED=Mais de uma')),
+  S('dur','Interview length','Quanto tempo durou, mais ou menos?',L('UP TO 1 MIN=Até 1 minuto|1-3 MIN=De 1 a 3 minutos|3-10 MIN=De 3 a 10 minutos|OVER 10 MIN=Mais de 10 minutos')),
+  AR('per','Questions asked','Quais perguntas o oficial fez? Escreva uma por linha',{tip:'Tente lembrar a ordem. Ex.: Para onde você vai? Quem paga? Tem parentes lá?'}),
+  AR('res','Answers given','O que você respondeu em cada uma?',{tip:'Escreva como falou na hora, e não como gostaria de ter falado.'}),
+  YN('err','Any wrong or incomplete answer','Alguma resposta saiu errada, incompleta ou diferente do formulário?'),AR('errx','Which answer','Qual resposta, e qual seria a certa?',{w:yes('err')}),
+  YN('doc','Documents requested','O oficial pediu ou olhou algum documento?'),AR('docx','Which documents','Quais documentos, e o que ele disse sobre eles?',{w:yes('doc')}),
+  H('How it felt','Como foi o clima'),
+  S('ner','Nervousness','Você ficou nervoso(a)?',L('NO=Não|A LITTLE=Um pouco|A LOT=Muito')),AR('nerx','Moment of nervousness','Em que momento, e o que aconteceu? Travou, tremeu, falou demais, esqueceu algo?',{w:r=>['A LITTLE','A LOT'].includes(r.ner)}),
+  F('multi','ofi','Officer behavior','Como o oficial se comportou? Marque tudo o que lembrar',{opts:L('polite=Educado|cold=Sério ou frio|rushed=Com pressa|typing=Digitou muito|noeyes=Quase não olhou para mim|insisted=Insistiu no mesmo assunto|interrupted=Interrompeu as respostas|consulted=Chamou ou consultou outra pessoa|rude=Grosseiro|dontknow=Não lembro')}),
+  AR('ofix','Officer behavior details','Em que assunto ele insistiu? Houve alguma mudança de tom?',{opt:1}),
+  H('The decision','A decisão'),
+  AR('dit','What the officer said','O que o oficial disse ao negar? Escreva as palavras, se lembrar'),
+  S('lei','Reason on the letter','Que motivo veio na carta?',L('214(B)=214(b), não comprovou vínculos ou o tipo de visto|221(G)=221(g), faltou documento ou análise|212(A)=212(a), outro impedimento|NO LETTER=Não recebi carta|DO NOT KNOW=Não sei')),
+  S('car','Refusal letter','Você ainda tem a carta?',L('HAVE=Sim, tenho|LOST=Perdi|NEVER=Nunca recebi')),
+  AR('ach','Your opinion','Na sua opinião, por que negaram?')]),
+ AR('xmudou','What changed since then','O que mudou na sua vida desde a última recusa?',{tip:'Emprego, renda, estudo, casamento, filhos, bens, viagens. Se nada mudou, escreva isso: é importante para decidir a hora certa de pedir de novo.'})]},
 {id:'contact',t:'Address and Phone Information',pt:'Endereço, telefone e redes sociais',f:[
- H('Home Address','Endereço residencial'),...addr('h'),
+ H('Home Address','Endereço residencial'),...addr('h'),CONF('hconf','Confirmo que este é o meu endereço completo e atual'),
  YN('same','Is your Mailing Address the same as your Home Address?','O endereço de correspondência é o mesmo?'),...addr('m',no('same')),
  T('tel','Primary Phone Number','Telefone principal',{...PHONE,tip:'Com código do país e da cidade. Ex.: +55 15 99999-0000.'}),T('tel2','Secondary Phone Number','Telefone secundário',{...PHONE,na:DNA}),T('telw','Work Phone Number','Telefone do trabalho',{...PHONE,na:DNA}),
  YN('otel','Have you used any other phone numbers during the last five years?','Usou outros números nos últimos cinco anos?'),R('otels','Additional Phone Numbers','Outros telefones',[T('n','Additional Phone Number','Telefone',PHONE)],{w:yes('otel')}),
@@ -220,29 +247,70 @@ const PAGES=[
  F('multi','xusa','How you will support yourself in the U.S.','Como você vai se manter nos EUA? Marque tudo o que for verdade',{opts:L('savings=Minhas economias|income=Renda que continua no meu país|sponsor=Outra pessoa vai pagar|host=Vou ficar na casa de alguém|school=Bolsa ou ajuda da escola|company=Minha empresa ou empregador paga|work=Pretendo trabalhar nos EUA')}),
  AR('xfund','How the trip will be paid','Conte os detalhes: de onde vem o dinheiro para passagem, moradia, comida e curso, se houver?'),
  T('xamt','Amount available','Quanto você terá disponível, mais ou menos? Informe o valor e a moeda',{kind:'free',tip:'Ex.: R$ 20.000 ou US$ 4,000. O valor precisa combinar com os seus extratos.'})]},
-{id:'extra',t:'Supporting information (not part of the DS-160)',pt:'Vínculos e documentos',extra:1,note:'Estas perguntas não fazem parte do DS-160. Elas ajudam a nossa equipe a preparar você para a entrevista.',f:[
- AR('xwhy','Reason for the trip','Conte com suas palavras: por que você quer fazer esta viagem?'),
- F('multi','xties','Ties to home country','O que prende você ao seu país? Marque tudo o que for verdade',{opts:L('job=Emprego fixo|business=Empresa própria|study=Estudo em andamento|property=Imóvel no meu nome|vehicle=Veículo no meu nome|children=Filhos que ficam|spouse=Cônjuge que fica|parents=Pais que dependem de mim|income=Aluguel ou outra renda|none=Nenhum destes')}),
- AR('xtiesx','More about ties','Quer contar mais sobre esses vínculos?',{opt:1}),
+{id:'porq',t:'Reason for the trip (not part of the DS-160)',pt:'O motivo da viagem',extra:1,note:'Aqui a sua história ganha sentido: por que ir, por que agora e o que muda quando você voltar. Escreva com as suas palavras, no seu idioma.',f:[
+ AR('xwhy','Reason for the trip','Por que você quer fazer esta viagem? Conte como contaria a um amigo'),
+ AR('xnow','Why now','Por que agora, e não no ano que vem?'),
+ YN('xev','Events in the U.S.','Vai participar de congresso, palestra, curso curto, feira ou outro evento?'),
+ R('xevs','Events','Eventos',[T('n','Event name','Nome do evento',{kind:'free'}),S('t','Event type','Tipo',L('CONFERENCE=Congresso|LECTURE=Palestra|SHORT COURSE=Curso curto|TRADE FAIR=Feira de negócios|LEGAL=Evento ou compromisso jurídico|SPORTS=Esporte|RELIGIOUS=Religioso|FAMILY=Casamento, formatura ou festa de família|OTHER=Outro')),DT('d','Date','Data'),T('c','City and state','Cidade e estado',{kind:'free'}),S('i','Registration','Inscrição',L('DONE=Já feita|WILL=Vou fazer|NOT NEEDED=Não precisa')),AR('l','Connection with your life','O que esse evento tem a ver com o seu trabalho, estudo ou vida?')],{w:yes('xev')}),
+ AR('xcur','Related courses taken','Que cursos, palestras ou certificados você já fez, ou está fazendo, ligados a esse motivo?',{opt:1,tip:'Conte só o que é verdade. Um curso feito antes mostra que o interesse já existia.'}),
+ AR('xcurf','Courses planned','Que curso ou evento no seu país você tem vontade real de fazer antes da viagem?',{opt:1,tip:'A nossa equipe pode ajudar a escolher um que combine com a sua história.'}),
+ YN('xsau','Medical reason','A viagem tem relação com doença ou tratamento de saúde, seu ou de alguém da família?'),
+ AR('xsaux','Medical details','Quem precisa, qual tratamento, em que hospital, quanto tempo e quem vai pagar?',{w:yes('xsau'),tip:'Escreva só o necessário. É informação íntima e fica com a nossa equipe.'}),
+ H('What changes with this trip','O que muda com esta viagem'),
+ AR('ximp','Impact on your life','Como esta viagem pode melhorar a sua vida, o seu trabalho ou os seus estudos?'),
+ AR('ximpo','Impact on people around you','Como ela afeta as pessoas ao seu redor: família, colegas, clientes, comunidade?',{tip:'Conte o lado bom e o difícil. Ex.: quem cobre o seu trabalho, quem cuida dos filhos, o que você traz de volta para eles.'}),
+ AR('xopp','Opportunities on return','Que oportunidade espera você na volta? Promoção, emprego, negócio, curso ou projeto no seu país',{opt:1}),
  AR('xback','Plans after the trip','O que você pretende fazer quando voltar?'),
- S('xeng','English level','Nível de inglês',L('NONE=Não falo|BASIC=Básico|INTERMEDIATE=Intermediário|ADVANCED=Avançado'),{w:(r,d)=>isF(d)}),
- F('docs','xdocs','Supporting documents','Documentos: marque a situação de cada um')]},
+ S('xeng','English level','Nível de inglês',L('NONE=Não falo|BASIC=Básico|INTERMEDIATE=Intermediário|ADVANCED=Avançado'),{w:(r,d)=>isF(d)})]},
+{id:'laco',t:'Ties to home country (not part of the DS-160)',pt:'Vínculos com o seu país',extra:1,note:'Vínculo é tudo o que faz você voltar: pessoas, trabalho, estudo, bens e compromissos. Marque só o que você consegue confirmar.',f:[
+ F('multi','xties','Ties to home country','O que prende você ao seu país? Marque tudo o que for verdade',{opts:L('job=Emprego fixo|public=Cargo público ou concurso|business=Empresa própria|study=Estudo em andamento|property=Casa, apartamento ou sítio no meu nome|land=Terreno no meu nome|vehicle=Carro ou moto no meu nome|loan=Financiamento em dia|income=Aluguel ou outra renda|children=Filhos que ficam|spouse=Cônjuge que fica|parents=Pais que dependem de mim|care=Cuido de alguém|treatment=Tratamento de saúde em andamento|community=Função em igreja, clube ou associação|none=Nenhum destes')}),
+ YN('xfic','People who stay','Alguém importante para você fica no seu país?'),
+ R('xfics','People who stay','Quem fica',[T('n','Name','Nome',NAME),T('r','Relationship','O que é seu',{kind:'free'}),YN('d','Depends on you','Depende de você?'),AR('c','How','Como vocês se ajudam no dia a dia?',{opt:1})],{w:yes('xfic')}),
+ YN('xbem','Assets','Você tem bens no seu nome?'),
+ R('xbens','Assets','Bens',[S('t','Type','Tipo',L('HOUSE=Casa ou apartamento|LAND=Terreno|RURAL=Sítio, fazenda ou gado|VEHICLE=Carro ou moto|BUSINESS=Empresa ou equipamento|INVESTMENT=Aplicação ou poupança|OTHER=Outro')),T('n','Description','Descrição',{kind:'free',tip:'Ex.: apartamento em Sorocaba, comprado em 2021.'}),T('v','Approximate value','Valor aproximado',{kind:'free',opt:1}),S('p','Payment status','Situação',L('PAID=Quitado|FINANCED=Financiado, em dia|LATE=Financiado, com atraso|INHERITED=Herança'))],{w:yes('xbem')}),
+ YN('xob','Obligations with a return date','Você tem algum compromisso com data para voltar?',{tip:'Trabalho, aulas, prova, audiência, tratamento, casamento, entrega para cliente.'}),
+ R('xobs','Obligations','Compromissos',[S('t','Type','Tipo',L('WORK=Trabalho|SCHOOL=Aulas ou prova|LEGAL=Audiência ou obrigação legal|CARE=Cuidar de alguém|TREATMENT=Tratamento de saúde|LOAN=Pagamento ou contrato|EVENT=Evento ou festa|OTHER=Outro')),T('n','Description','Qual compromisso?',{kind:'free'}),DT('d','Date','Data')],{w:yes('xob')}),
+ AR('xtiesx','More about ties','Quer contar mais sobre esses vínculos?',{opt:1})]},
+{id:'plano',t:'Travel plan (not part of the DS-160)',pt:'Plano de viagem',extra:1,note:'Monte o roteiro de ida e volta. Não compre passagem antes de ter o visto: use datas previstas. Estudante: coloque a chegada, o início das aulas, as férias e o fim do curso.',f:[
+ DT('xpi','Planned departure','Data prevista de ida',future),DT('xpv','Planned return','Data prevista de volta',{c:(v,r)=>r.xpi&&v<r.xpi?'A volta não pode ser antes da ida.':''}),
+ AR('xpr','Reason for the return date','Por que você precisa voltar nessa data?',{tip:'Ex.: as férias terminam, as aulas começam, tenho uma obra em andamento.'}),
+ R('xrot','Itinerary','Roteiro, etapa por etapa',[DT('a','From','De'),DT('b','To','Até',{c:(v,r)=>r.a&&v<r.a?'A data final é antes da inicial.':''}),T('c','City and state','Cidade e estado',{kind:'free'}),T('h','Accommodation','Onde vai dormir',{kind:'free'}),AR('o','Activities','O que vai fazer nesses dias?'),T('g','Estimated cost','Gasto previsto',{kind:'free',opt:1})]),
+ T('xcus','Total estimated cost','Custo total previsto, com passagem',{kind:'free',tip:'Precisa caber no valor que você disse ter disponível.'})]},
+{id:'extra',t:'Supporting documents (not part of the DS-160)',pt:'Documentos de apoio',extra:1,note:'A lista abaixo foi montada com as suas respostas. Marque a situação de cada documento. Ninguém precisa ter todos: poucos papéis, verdadeiros e bem organizados, valem mais que uma pilha.',f:[
+ F('docs','xdocs','Required documents','Obrigatórios'),
+ F('docs','xsup','Supporting documents','Os que contam a sua história',{sup:1})]},
 {id:'foto',t:'Photo (uploaded by Saes in the DS-160)',pt:'Sua foto',extra:1,f:[
  S('xphoto','Photo status','Como está a sua foto?',L('SENT=Já enviei para a Saes|WILL=Vou tirar e enviar|HELP=Preciso de ajuda'))]}];
 
+
+/* ───────────── "igual ao documento" ─────────────
+   Respostas que já estão em um documento que o cliente vai enviar: ele marca e a equipe copia de lá.
+   Endereços de casa, de estadia e de contato ficam de fora de propósito. */
+const DOC={PASS:'Passaporte',ID:'Documento com o número (CPF ou identidade)',VISA:'Visto americano anterior',CNH:'Carteira de motorista americana',CONJ:'Passaporte ou identidade do cônjuge',CDIV:'Certidão de casamento ou de divórcio',PAIS:'Identidade ou certidão de nascimento',WORK:'Carta do empregador, comprovante de salário ou declaração da escola',CTPS:'Carteira de trabalho ou carta do antigo empregador',DIPL:'Diploma ou histórico escolar',I20:'Formulário I-20',I20T:'I-20 de quem tem o F1',NASC:'Certidão de nascimento',CARTA:'Carta da recusa'};
+{const M={pers1:{'':['PASS','sex dob bcity bstate bcountry']},pers2:{'':['PASS','nat']},pass:{'':['PASS','ptype pnum pcountry pcity pstate pwhere piss pexp']},prev:{'':['VISA','visd visn'],dls:['CNH','n s']},neg:{negs:['CARTA','v d lei']},
+ fam:{'':['PAIS','fasur fagiv mosur mogiv']},spouse:{'':['CONJ','sp_dob sp_nat sp_bcity sp_bcountry']},widow:{'':['CONJ','sp_dob sp_nat sp_bcity sp_bcountry']},former:{ex:['CDIV','dob nat bc bp m1 m2 wh']},
+ work1:{'':['WORK','emp etel estart inc']},work2:{pemps:['CTPS','n title d1 d2'],edus:['DIPL','n c d1 d2']},travel:{'':['I20T','prsur prgiv']},sevis:{'':['I20','sev sch crs scst1 sccity scstate sczip']},hist:{xkids:['NASC','d'],xmars:['CDIV','m1 m2']}};
+ for(const p of PAGES)for(const[g,[d,ks]]of Object.entries(M[p.id]||{})){const L=g?p.f.find(f=>f.k===g).fields:p.f;for(const k of ks.split(' ')){const fs=L.filter(x=>x.k===k);if(!fs.length)console.warn('sem campo',p.id,k);fs.forEach(f=>f.doc=d)}}
+ PAGES.find(p=>p.id==='pers2').f.find(f=>f.k==='nid').doc='ID';PAGES.find(p=>p.id==='sevis').f.find(f=>f.k==='sevp').doc='I20T'}
+const doDoc=(f,r)=>!!(f.doc&&r[f.k+'_doc']&&!String(r[f.k]??'').trim());
+/* { PASS:[{f,path,p}], ... } com tudo o que a equipe vai copiar dos documentos */
+const porDoc=D=>{const o={};for(const p of pages(D))walk(p.f,D,D,(f,r,path)=>{if(doDoc(f,r)&&!(f.na&&r[f.k+'_na']))(o[f.doc]??=[]).push({f,path,p})});return o};
 
 /* ───────────── validação ───────────── */
 const shown=(f,r,D)=>!f.w||f.w(r,D);
 const pages=D=>PAGES.filter(p=>!p.w||p.w(D));
 const digits=v=>String(v).replace(/\D/g,'');
 function rows(r,f){if(!Array.isArray(r[f.k]))r[f.k]=[];while(r[f.k].length<(f.min||1))r[f.k].push({});return r[f.k]}
-const DOCST=['HAVE','WILL','NO'];
+/* documentos de uma pergunta: os do visto ou os de apoio, escolhidos pelas respostas */
+const docl=(f,D)=>f.sup?GUIA.itens(D).map(x=>[x.k,x.n,x]):VISA[D.visa].docs.map((d,i)=>[String(i),d]);
 function check(f,r,D){
  if(f.t==='h'||f.t==='fix')return'';
  if(f.na&&r[f.k+'_na'])return f.cna?f.cna(r):'';
- if(f.t==='multi')return Array.isArray(r[f.k])&&r[f.k].length?'':'Marque pelo menos uma opção.';
- if(f.t==='docs'){const n=VISA[D.visa].docs.length,o=r[f.k]||{};return VISA[D.visa].docs.every((x,i)=>o[i])?'':'Marque a situação de cada documento.'}
+ if(f.t==='multi')return f.opt||Array.isArray(r[f.k])&&r[f.k].length?'':'Marque pelo menos uma opção.';
+ if(f.t==='docs'){const o=r[f.k]||{};return docl(f,D).every(([k])=>o[k])?'':'Marque a situação de cada documento.'}
+ if(doDoc(f,r))return'';
  const v=String(r[f.k]??'').trim();
+ if(f.t==='conf')return v==='YES'?'':'Confira o endereço e marque a confirmação.';
  if(!v)return f.opt||(f.optw&&f.optw(r))?'':f.t==='yn'?'Responda Sim ou Não.':f.t==='sel'||f.t==='country'?'Escolha uma opção.':f.na?'Preencha ou marque a opção abaixo do campo.':'Preencha este campo.';
  if(f.t==='text'){
   if(f.kind==='name'&&/[^\p{L} '’\-.]/u.test(v))return'Use só letras neste campo.';
@@ -271,7 +339,7 @@ function official(f,r,D){
  const v=r[f.k];if(v==null||v==='')return'';
  if(f.t==='country')return paisEN(v);if(f.t==='date')return usDate(v);
  if(f.t==='multi')return v.join(', ').toUpperCase();
- if(f.t==='yn'||f.t==='sel'||f.t==='num')return String(v);
+ if(f.t==='yn'||f.t==='conf'||f.t==='sel'||f.t==='num')return String(v);
  if(f.kind==='native'||f.kind==='mail'||f.kind==='free'||f.t==='area')return String(v).trim();
  if(f.kind==='phone')return digits(v);
  return plain(String(v).trim()).toUpperCase().replace(/[^\x20-\x7E]/g,'');
@@ -303,7 +371,14 @@ function coherence(D){
  if(D.visa==='F1'&&D.sch&&D.corg&&!D.corg_na&&D.sch.toUpperCase()!==D.corg.toUpperCase())add('uscon','O contato nos EUA não é a escola do SEVIS. Pode ser assim, mas confira.');
  if(isF(D)){const t=(D.ac||[]).map(x=>(x.sur||'')+'|'+(x.giv||'')).filter(x=>x!=='|');if(new Set(t).size<t.length)add('addcon','Os contatos estão repetidos. São necessárias duas pessoas diferentes.')}
  for(const p of SEC)for(const f of p.f)if(f.t==='yn'&&D[f.k]==='YES')add(p.id,'Há uma resposta "Sim" nesta parte. Se foi engano, corrija. Se é verdade, a nossa equipe vai falar com você antes de seguir.');
- if(D.ref==='YES')add('prev','Recusa anterior: na entrevista, saiba dizer o que mudou desde então.');
+ if(D.ref==='YES'){const n=D.negs||[];if(!n.length||!String(D.xmudou||'').trim())add('neg','Recusa anterior: conte como foi a entrevista e o que mudou desde então.');if(n.some(x=>x.ner==='A LOT'))add('neg','O nervosismo pesou na outra entrevista. Use o treino da entrevista várias vezes antes da próxima.');if(n.some(x=>x.err==='YES'))add('neg','Uma resposta saiu errada na outra entrevista. O consulado tem o registro: a nossa equipe vai ajudar você a explicar a verdade.')}
+ if(D.hcountry==='US')add('contact','O endereço residencial está nos Estados Unidos. O pedido precisa do seu endereço no país onde você mora.');
+ if(D.xpv&&D.plans==='YES'&&D.dep&&D.xpv!==D.dep)add('plano','A volta no Plano de viagem é diferente da data de saída em Dados da viagem.');
+ if(D.xpi&&arr&&D.xpi!==arr&&Math.abs(days(D.xpi,arr))>3)add('plano','A ida no Plano de viagem é diferente da chegada em Dados da viagem.');
+ if(D.xpv&&(D.xrot||[]).some(x=>x.b&&x.b>D.xpv))add('plano','Uma etapa do roteiro termina depois da data de volta.');
+ if(D.visa==='B2'&&D.xev==='YES'&&(D.xevs||[]).some(x=>x.t==='SHORT COURSE'))add('porq','Curso nos EUA pode exigir visto de estudante. Confirme com a nossa equipe antes de se inscrever.');
+ if((D.xties||[]).includes('none')&&D.xfic!=='YES'&&D.xbem!=='YES')add('laco','Você não marcou nenhum vínculo. Pense em família, estudo, trabalho informal e compromissos: quase todo mundo tem algum.');
+ if((D.xbens||[]).some(x=>x.p==='LATE')&&D.xbem==='YES')add('laco','Financiamento com atraso não ajuda como prova. Fale com a nossa equipe antes de levar esse documento.');
  if(D.dob&&age(D.dob)<16)add('sign','Menor de 16 anos: um dos pais ou responsável assina por ele.');
  return a.filter((x,i)=>a.findIndex(y=>y.p===x.p&&y.m===x.m)===i);
 }
@@ -313,12 +388,12 @@ function sample(v){
  const D={visa:v,post:'SAO PAULO, BRAZIL',secq:"WHAT IS THE NAME OF THE FIRST SCHOOL YOU ATTENDED?",seca:'ESCOLA MODELO',
  sur:'EXEMPLO PEREIRA',giv:'MARIANA',native:'MARIANA EXEMPLO PEREIRA',oth:'NO',tele:'NO',sex:'FEMALE',marital:'SINGLE',dob:'1996-05-14',bcity:'SOROCABA',bstate:'SAO PAULO',bcountry:'BR',
  nat:'BR',onat:'NO',pr:'NO',nid:'00000000000',ssn_na:true,itin_na:true,plans:'NO',arr2:plus(150),stay:'15',stayu:'DAY(S)',usst1:'100 EXAMPLE AVENUE',uscity:'ORLANDO',usstate:'FLORIDA',uszip:'32801',payer:'SELF',
- comp:'NO',been:'NO',vis:'NO',ref:'NO',pet:'NO',...bAddr('h','RUA EXEMPLO 100'),same:'YES',tel:'5515900000000',tel2_na:true,telw_na:true,otel:'NO',mail:'mariana@example.com',omail:'NO',soc:[{p:'INSTAGRAM',u:'mariana.exemplo'}],osoc:'NO',
+ usconf:'YES',hconf:'YES',comp:'NO',been:'NO',vis:'NO',ref:'NO',pet:'NO',...bAddr('h','RUA EXEMPLO 100'),same:'YES',tel:'5515900000000',tel2_na:true,telw_na:true,otel:'NO',mail:'mariana@example.com',omail:'NO',soc:[{p:'INSTAGRAM',u:'mariana.exemplo'}],osoc:'NO',
  ptype:'REGULAR',pnum:'XX000000',pbook_na:true,pcountry:'BR',pcity:'SOROCABA',pstate:'SAO PAULO',pwhere:'BR',piss:plus(-400),pexp:plus(3250),lost:'NO',
  csur_na:true,cgiv_na:true,corg:'EXAMPLE HOTEL ORLANDO',crel:'OTHER',cst1:'100 EXAMPLE AVENUE',ccity:'ORLANDO',cstate:'FLORIDA',czip:'32801',ctel:'14070000000',cmail_na:true,
  fasur:'PEREIRA',fagiv:'CARLOS',fadob:'1966-03-02',faus:'NO',mosur:'EXEMPLO',mogiv:'HELENA',modob:'1969-11-20',mous:'NO',rel:'NO',rel2:'NO',
  job:'COMPUTER SCIENCE',emp:'EMPRESA MODELO LTDA',...bAddr('e','AVENIDA MODELO 200'),etel:'551530000000',estart:plus(-1100),inc:'6500',duty:'PROVIDE TECHNICAL SUPPORT TO EMPLOYEES AND MAINTAIN COMPUTERS',
- pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xkid:'NO',xmar:'NO',xlive:['salary','savings'],xdep:'NO',xusa:['savings','income'],xamt:'R$ 20.000',xphoto:'WILL',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
+ pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xnow:'As férias já foram aprovadas para essa data.',xev:'NO',xsau:'NO',ximp:'Vou usar o inglês no trabalho com clientes de fora.',ximpo:'Um colega cobre as minhas tarefas nos dez dias. Vou contar à equipe o que aprendi.',xopp:'Vaga de analista pleno prevista para o próximo ano.',xfic:'YES',xfics:[{n:'HELENA EXEMPLO',r:'Mãe',d:'YES'}],xbem:'YES',xbens:[{t:'VEHICLE',n:'Carro 2019',p:'PAID'}],xob:'YES',xobs:[{t:'WORK',n:'Fim das férias',d:plus(166)}],xpi:plus(150),xpv:plus(165),xpr:'As férias terminam e eu volto ao trabalho.',xrot:[{a:plus(150),b:plus(158),c:'Orlando, Florida',h:'Example Hotel Orlando',o:'Parques e compras.'},{a:plus(158),b:plus(165),c:'Miami, Florida',h:'Example Hotel Miami',o:'Praia, museus e volta.'}],xcus:'US$ 3,200',xkid:'NO',xmar:'NO',xlive:['salary','savings'],xdep:'NO',xusa:['savings','income'],xamt:'R$ 20.000',xphoto:'WILL',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
  SEC.forEach(p=>p.f.forEach(f=>{if(f.t==='yn')D[f.k]='NO'}));
  if(v!=='B2'){
   const school={sch:'EXAMPLE STATE UNIVERSITY',crs:'COMPUTER SCIENCE',scst1:'1 CAMPUS DRIVE',sccity:'AUSTIN',scstate:'TEXAS',sczip:'78701'};
@@ -328,6 +403,7 @@ function sample(v){
   else Object.assign(D,{f2rel:'SPOUSE OF AN F1 (F2)',marital:'MARRIED',prsur:'EXEMPLO COSTA',prgiv:'LUCAS',sp_sur:'EXEMPLO COSTA',sp_giv:'LUCAS',sp_dob:'1994-08-09',sp_nat:'BR',sp_bcity:'CAMPINAS',sp_bcountry:'BR',sp_ad:'SAME AS HOME ADDRESS',
    comp:'YES',grp:'NO',comps:[{sur:'EXEMPLO COSTA',giv:'LUCAS',rel:'SPOUSE'}],payer:'OTHER PERSON',pysur:'EXEMPLO COSTA',pygiv:'LUCAS',pytel:'5515933333333',pymail:'lucas@example.com',pyrel:'SPOUSE',pysame:'YES',sev:'N0000000002',sevp:'N0000000001',study:'NO'});
  }
+ D.xsup=Object.fromEntries(GUIA.itens(D).map((x,i)=>[x.k,i%4===2?'WILL':'HAVE']));
  return D;
 }
 function family(D,visa){
@@ -344,7 +420,18 @@ function staffTips(D){
  // situações sensíveis primeiro
  const s=SEC.flatMap(p=>p.f).filter(f=>f.t==='yn'&&D[f.k]==='YES');
  if(s.length)add('Atenção','Há resposta "Sim" em Segurança e antecedentes. Leia a explicação e encaminhe a um advogado de imigração antes de preencher o DS-160.','Pode envolver inadmissibilidade. Não troque a resposta do cliente.',2);
- if(D.ref==='YES')add('Atenção','Peça data, consulado, tipo de visto e a carta da recusa. Pergunte o que mudou desde então.','O consulado tem o histórico. A resposta precisa bater com ele.',2);
+ if(D.ref==='YES'){const n=D.negs||[];add('Atenção','Peça data, consulado, tipo de visto e a carta da recusa. Pergunte o que mudou desde então.','O consulado tem o histórico. A resposta precisa bater com ele.',2);
+  if(/^\s*(nada|nothing|nenhuma|ninguna|no\b|não mudou|no cambi)/i.test(D.xmudou||''))add('Atenção','O cliente disse que nada mudou desde a recusa. Converse sobre esperar antes de pagar uma nova taxa.','O Departamento de Estado orienta a voltar com mudança significativa ou informação nova.',2);
+  if(n.some(x=>x.lei==='212(A)'))add('Atenção','Recusa por 212(a): encaminhe a um advogado de imigração antes de preencher o DS-160.','Pode ser um impedimento permanente ou exigir perdão (waiver).',2);
+  if(n.some(x=>x.lei==='221(G)'))add('Atenção','Recusa por 221(g): confira se ainda dá para enviar o documento que faltou.','O prazo é de um ano a partir da recusa. Depois disso, é preciso pagar e pedir de novo.',2);
+  if(n.some(x=>x.err==='YES'))add('Atenção','O cliente disse que uma resposta saiu errada na outra entrevista. Compare com o formulário antigo antes de seguir.','Contradição sem explicação pode ser lida como informação falsa.',2);
+  if(n.some(x=>x.ner==='A LOT'))add('Entrevista','Ficou muito nervoso na última vez. Marque um treino ao vivo com a equipe.','Resposta travada passa insegurança, mesmo quando é verdadeira.',1);
+  const ins=n.filter(x=>(x.ofi||[]).includes('insisted'));if(ins.length)add('Entrevista','O oficial insistiu em um assunto. Leia o relato e prepare essa resposta primeiro.','Costuma ser o ponto que gerou a dúvida.',1)}
+ if(D.xsau==='YES')add('Saúde','Peça o laudo do médico, a carta do hospital nos EUA e a prova de pagamento.','São os três documentos que o consulado pode pedir em caso de tratamento.',1);
+ if(D.xev==='YES')add('Motivo da viagem','Peça o comprovante de inscrição e o programa do evento.','Dá data e motivo concreto para a viagem.');
+ if(String(D.xcurf||'').trim())add('Motivo da viagem','O cliente quer fazer um curso ou evento antes da viagem. Ajude a escolher um que tenha ligação real com a história dele.','Só vale se ele for cursar de verdade.');
+ if(D.xbem==='YES'&&(D.xbens||[]).some(x=>x.t==='LAND')||T1('land'))add('Vínculos com o país','Terreno: peça escritura ou contrato em nome do cliente e, se houver, projeto da obra.','Mostra plano de futuro no país.');
+ {const o=D.xsup||{};for(const x of GUIA.itens(D))if(o[x.k]==='NO')add('Documentos','O cliente marcou que não tem: '+'§'+x.n,'Combine como conseguir ou o que pode substituir.')}
  if(D.pet==='YES')add('Atenção','Peça cópia da petição (I-130, I-140 ou outra) e a situação atual do processo.','Petição de imigrante pesa na análise da intenção de voltar.',2);
  if(D.vis==='YES'&&D.vis5==='YES')add('Atenção','Peça a carta ou o carimbo do cancelamento do visto e o motivo.','Precisa ser explicado no formulário.',2);
  // histórico escolar
@@ -390,9 +477,10 @@ function staffTips(D){
  if(D.lost==='YES')add('Passaporte','Peça o boletim de ocorrência do passaporte perdido ou roubado.','O número antigo entra no formulário, se for conhecido.');
  if(isF(D))add('Redes sociais','Confira a lista de contas dos últimos cinco anos e oriente a deixar os perfis públicos.','É exigência atual para vistos F, M e J.',1);else add('Redes sociais','Confira a lista de contas dos últimos cinco anos, inclusive as que não usa mais.','O DS-160 pede o nome de usuário, nunca a senha.');
  add('Assinatura','Informe a Saes como quem ajudou, na página Sign and Submit. O próprio cliente revisa e clica em Sign Application.','Regra do Departamento de Estado para formulários preenchidos com ajuda de terceiros.',1);
+ for(const[k,L]of Object.entries(porDoc(D)))add('Copiar dos documentos',(k==='PASS'||k==='I20'?'Peça uma foto nítida do documento: ':'Peça a cópia do documento: ')+'§'+DOC[k],'O cliente marcou respostas como iguais a esse documento.',1);
  const o=D.xdocs||{};VISA[D.visa].docs.forEach((d,i)=>{if(o[i]==='NO')add('Documentos','O cliente marcou que não tem: '+'§'+d,'Combine como conseguir ou o que pode substituir.',1)});
  return a.sort((x,y)=>y.lv-x.lv);
 }
 
-return{VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
+return{DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
 })();

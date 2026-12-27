@@ -57,17 +57,18 @@ export function globo(R,tex){
  const pos=u=>{const p=RT.getPoint(u),f=RT.getPoint(Math.min(1,u+.004)).sub(RT.getPoint(Math.max(0,u-.004))).normalize(),r=p.clone().normalize(),up=r.clone().addScaledVector(f,-r.dot(f)).normalize();return{p,f,r,up,s:f.clone().cross(up).normalize()}};
  const alvoEUA=ll(39.5,-90,1);
  // t: tempo dentro do ato (0 a 5.7); fim: 0 a 1, recuo até o globo inteiro
- return{S,tamanho(){itens.forEach(i=>i.poe(estreito()?.56:1))},quadro(t,cam,rel,fim=0,lp=0,giro=0){
+ return{S,aviao:av,tamanho(){itens.forEach(i=>i.poe(estreito()?.31:1))},quadro(t,cam,rel,fim=0,lp=0,giro=0,mg=0){
   const u=.05+.93*(sm(0,5.7,t)*.45+clamp(t/5.7)*.55),{p,f,r,up,s}=pos(u);tb.setDrawRange(0,Math.floor(NT*u)*48);
-  av.visible=fim<.02;av.position.copy(p);M.makeBasis(s.clone().negate(),up,f);av.quaternion.setFromRotationMatrix(M);av.rotateZ(Math.sin(t*1.2)*.12);av.scale.setScalar(.055*(estreito()?.85:1));av.userData.estado(rel,{});
-  for(const it of itens){const a=sm(it.t-.17,it.t-.08,u)*(1-sm(it.t+.015,it.t+.07,u))*(1-fim),e=Math.max(1e-4,(estreito()?.7:1)*a);if(it.m.isSprite)it.m.scale.set(it.m.userData.k[0]*e,it.m.userData.k[1]*e,1);else{it.m.scale.setScalar(it.e*e);it.m.quaternion.copy(it.q);it.m.rotateY(rel*.7+it.t*9);it.m.rotateX(.35)}it.m.visible=a>.001}
-  const seg=p.clone().addScaledVector(f,-.44).addScaledVector(r,.29).addScaledVector(s,-.08),che=ll(24,-81,1.62),kc=sm(3.5,5.6,t);let c=seg.lerp(che,kc);
-  const w=innerWidth/innerHeight,lon=-49-29*Math.cos((lp-2)*2*Math.PI/(CICLO*2)+.55)-giro*30,e=ll(17+3*Math.sin(lp*.12),lon,w>1.1?4.05:w>.7?4.5:5.1),z=sm(0,1,fim);let al=p.clone().addScaledVector(f,.1).addScaledVector(r,-.05).lerp(slerp(B,alvoEUA.clone().normalize(),.55),kc),ci=r.clone().lerp(V(0,1,0),Math.max(z,kc)).normalize();
+  av.visible=fim<.02&&mg<.6;tm.visible=mg<.75;av.position.copy(p);M.makeBasis(s.clone().negate(),up,f);av.quaternion.setFromRotationMatrix(M);av.rotateZ(Math.sin(t*1.2)*.12);av.scale.setScalar(.055*(1-sm(.15,.6,mg))*(estreito()?.85:1));av.userData.estado(rel,{});
+  for(const it of itens){const a=sm(it.t-.17,it.t-.08,u)*(1-sm(it.t+.015,it.t+.07,u))*(1-fim),e=Math.max(1e-4,(estreito()?.5:1)*a);if(it.m.isSprite)it.m.scale.set(it.m.userData.k[0]*e,it.m.userData.k[1]*e,1);else{it.m.scale.setScalar(it.e*e);it.m.quaternion.copy(it.q);it.m.rotateY(rel*.7+it.t*9);it.m.rotateX(.35)}it.m.visible=a>.001}
+  const seg=p.clone().addScaledVector(f,-.44).addScaledVector(r,.29).addScaledVector(s,-.08),che=estreito()?ll(27,-82,2.15):ll(24,-81,1.62),kc=sm(3.5,5.6,t);let c=seg.lerp(che,kc);
+  const w=innerWidth/innerHeight,lon=-49-29*Math.cos((lp-2)*2*Math.PI/(CICLO*2)+.55)-giro*30,e=ll(17+3*Math.sin(lp*.12),lon,w>1.1?4.05:w>.7?4.5:5.1),z=sm(0,1,fim);let al=p.clone().addScaledVector(f,.1).addScaledVector(r,-.05).lerp(slerp(B,alvoEUA.clone().normalize(),estreito()?.12:.55),kc),ci=r.clone().lerp(V(0,1,0),Math.max(z,kc)).normalize();
   if(z>0){const a=c.length();c=slerp(c.clone().normalize(),e.clone().normalize(),z).multiplyScalar(mix(a,e.length(),z));al.lerp(V(0,0,0),z)}
+  if(mg>0){const n=ll(39.6,-73.4),r=Math.exp(mix(Math.log(c.length()-1),Math.log(.085),mg));c=slerp(c.clone().normalize(),n,sm(0,.8,mg)).multiplyScalar(1+r);al.lerp(ll(41.6,-74.2),sm(0,.8,mg));ci.lerp(V(0,1,0),mg).normalize()}
   if(c.length()<1.05)c.setLength(1.05);lc.position.copy(c);lc.target.position.copy(al);lc.intensity=1.7*(1-z);cam.up.copy(ci);cam.position.copy(c);cam.lookAt(al);const alt=c.length()-1;
-  trafego(lp,cam);tm.material.opacity=1-sm(2.5,4.5,lp);tm.material.transparent=true;
+  trafego(lp,cam);tm.material.opacity=(1-sm(2.5,4.5,lp))*(1-sm(.1,.7,mg));tm.material.transparent=true;
   // revelação do país conforme a câmera se aproxima
-  br.material.opacity=.8*(1-sm(1.1,2.6,t))*(1-fim);us.material.opacity=Math.max(.92*sm(2.7,4.3,t)*(1-fim),.55*fim);st.material.opacity=.55*Math.max(sm(3.2,4.6,t)*(1-fim),0);fr.material.opacity=mix(.42,.2,fim);
+  br.material.opacity=.8*(1-sm(1.1,2.6,t))*(1-fim);us.material.opacity=Math.max(.92*sm(2.7,4.3,t)*(1-fim),.55*fim)*(1-sm(.1,.75,mg));st.material.opacity=.55*Math.max(sm(3.2,4.6,t)*(1-fim),0);fr.material.opacity=mix(.42,.2,fim);
   U.pt.value=1-sm(.5,1.6,alt);U.g.value=nu.material.opacity=mix(.3,.85,sm(.25,2,alt));nu.rotation.y=-Math.PI/2+rel*.004;
-  for(const[m,k]of[[rj,1-sm(1.2,2.2,t)],[ny,sm(3.4,4.4,t)]]){const o=m===ny?Math.max(k*(1-fim),0):k*(1-fim),q=cam.position.distanceTo(m.position);m.visible=o>.01;m.userData.s.scale.set(.2*q,.044*q,1);m.userData.s.position.copy(m.position).normalize().multiplyScalar(.045*q);m.userData.s.material.opacity=o;m.userData.p.scale.setScalar((.055+.02*Math.sin(rel*5))*q)}
+  for(const[m,k]of[[rj,1-sm(1.2,2.2,t)],[ny,sm(3.4,4.4,t)]]){const o=m===ny?Math.max(k*(1-fim),0):k*(1-fim),q=cam.position.distanceTo(m.position);m.visible=o*(1-mg)>.01;m.userData.s.scale.set(.2*q,.044*q,1);m.userData.s.position.copy(m.position).normalize().multiplyScalar(.045*q);m.userData.s.material.opacity=o*(1-mg);m.userData.p.scale.setScalar((.055+.02*Math.sin(rel*5))*q)}
   return z}}}

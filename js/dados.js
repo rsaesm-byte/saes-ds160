@@ -7,7 +7,7 @@ const erro=(cod,m)=>Object.assign(new Error(m||cod),{cod});
 /* junta duas versões: o que mudou aqui vale; o resto vem do servidor */
 function juntar(base,meu,srv){const o={...srv},ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  for(const k of new Set([...Object.keys(base),...Object.keys(meu)])){if(ig(base[k],meu[k]))continue;
-  if(k==='_q'||k==='_s'||k==='xdocs')o[k]={...(srv[k]||{}),...(meu[k]||{})};else if(meu[k]===undefined)delete o[k];else o[k]=meu[k]}
+  if(k==='_q'||k==='_s'||k==='xdocs'||k==='xsup')o[k]={...(srv[k]||{}),...(meu[k]||{})};else if(meu[k]===undefined)delete o[k];else o[k]=meu[k]}
  return o}
 
 function criarNuvem(){
@@ -45,8 +45,8 @@ function criarDemo(){
  const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(b))}catch{}};
  if(!b){
   const f1=DS.sample('F1'),f2=DS.sample('F2');
-  Object.assign(f1,{sur:'EJEMPLO ROJAS',giv:'DIEGO',native:'DIEGO EJEMPLO ROJAS',bstate:'CUNDINAMARCA',sex:'MALE',nat:'CO',bcountry:'CO',bcity:'BOGOTA',mail:'diego@exemplo.com',post:'OTHER',postx:'BOGOTA, COLOMBIA',ref:'YES',refx:'Me negaron la visa B2 en 2023, en Bogotá.',payer:'OTHER PERSON',pysur:'EJEMPLO',pygiv:'ROSA',pyrel:'PARENT',xeng:'BASIC',_q:{sev:true}});
-  for(const k of['sev','sch','crs','scst1','sccity','scstate','sczip','pexp','piss','pemp','ac','pytel','xties','xdocs','edus'])delete f1[k];delete f1.pysame;
+  Object.assign(f1,{sur:'EJEMPLO ROJAS',giv:'DIEGO',native:'DIEGO EJEMPLO ROJAS',bstate:'CUNDINAMARCA',sex:'MALE',nat:'CO',bcountry:'CO',bcity:'BOGOTA',mail:'diego@exemplo.com',post:'OTHER',postx:'BOGOTA, COLOMBIA',ref:'YES',refx:'Me negaron la visa B2 en 2023, en Bogotá.',negs:[{t:'VISA',v:'B1/B2',d:'2023-06-15',ap:'APPROXIMATE',cid:'BOGOTA',est_na:true,pai:'CO',aj:'ALONE',idi:'SPANISH',dur:'1-3 MIN',per:'¿A dónde va?\n¿Quién paga?\n¿Qué hace en Colombia?',res:'A Miami, de paseo.\nMi mamá.\nEstaba buscando trabajo.',err:'NO',doc:'NO',ner:'A LOT',nerx:'Cuando me preguntó por mi trabajo, me quedé callado.',ofi:['cold','insisted','typing'],dit:'Lo siento, hoy no califica.',lei:'214(B)',car:'HAVE'}],xmudou:'Empecé la universidad y trabajo medio tiempo desde 2024.',payer:'OTHER PERSON',pysur:'EJEMPLO',pygiv:'ROSA',pyrel:'PARENT',xeng:'BASIC',_q:{sev:true}});
+  for(const k of['sev','sch','crs','scst1','sccity','scstate','sczip','pexp','piss','pemp','ac','pytel','xties','xdocs','xsup','xbens','xbem','xrot','edus'])delete f1[k];delete f1.pysame;
   const f3={visa:'F2',f2rel:f2.f2rel,sur:'EXEMPLO COSTA',giv:'JULIANA',post:'SAO PAULO, BRAZIL',marital:'MARRIED'};
   const u=(nome,email,papel,idioma='pt')=>({id:id(),nome,email,papel,idioma,senha:'saes-demo'});
   const us=[u('Mariana Exemplo','cliente@exemplo.com','cliente'),u('Equipe Saes','equipe@exemplo.com','equipe'),u('Diego Ejemplo','diego@exemplo.com','cliente','es'),u('Juliana Exemplo','juliana@exemplo.com','cliente')];
