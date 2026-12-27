@@ -5,9 +5,9 @@ import {cortina,sm,clamp} from './comum.js';
 import {rio} from './rio.js';import {globo} from './globo.js';import {novayork} from './novayork.js';import {cidade,DUR} from './cidade.js';
 const T1=3.35,T2=9.05,TC=T2+DUR,T3=TC+5.5,T4=T3+2.5,MOSTRA=T3+5;   // trocas de cena, sempre dentro das nuvens; depois de T4 o tráfego mundial roda sem parar
 const LEG=[[.4,0],[4.2,1],[6.6,2],[9.9,-1],[TC+.9,3],[T3-.65,-1]];
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=11';s.onload=ok;s.onerror=no;document.head.append(s)});
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=12';s.onload=ok;s.onerror=no;document.head.append(s)});
 const carrega=()=>traz('TERRA','terra').then(()=>Promise.all(['dia','agua','nuvens'].map(k=>new T.TextureLoader().loadAsync(window.TERRA[k])))).then(([dia,agua,nuvens])=>{dia.colorSpace=T.SRGBColorSpace;for(const t of[dia,agua,nuvens]){t.anisotropy=8;t.wrapS=T.RepeatWrapping}return{dia,agua,nuvens}});
-export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},direto=false,parado=false}={}){
+export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false}={}){
  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);R.setPixelRatio(pr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.autoClear=false;el.appendChild(R.domElement);
  const cam=new T.PerspectiveCamera(38,1,.02,1500),nv=cortina();let A=null,G=null,N=null,M=null,vivo=true,manual=false,raf=0,t0=0,t=0,li=-2,fim=false,ult=0,am=[],tm=0,id='',lerdo=0;const prMax=pr,fraca=!!window.__fraca||/Intel|Mali|Adreno|PowerVR|Iris|UHD/i.test((x=>{const e=x.getExtension('WEBGL_debug_renderer_info');return e?x.getParameter(e.UNMASKED_RENDERER_WEBGL):''})(R.getContext()));
  // janela: retângulo da tela em que o globo aparece. k=0 tela cheia, k=1 encaixado no portal do login
@@ -29,7 +29,7 @@ export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},direto=fa
  function passo(tt,rel){{const q=qual(tt);if(q!==id){id=q;if(!manual&&PR[q]!==pr){pr=PR[q];am=[];tm=0;R.setPixelRatio(pr);tam()}}}let l=-1;for(const[a,i]of LEG)if(tt>=a)l=i;if(l!==li){li=l;onCaption(l)}quadro(tt,rel);if(tt>=(pula||MOSTRA)&&!fim){fim=true;onEnd();setTimeout(()=>{if(!manual){solta(A);solta(N);solta(M);A=N=M=null}},2500)}}
  const solta=c=>c?.S.traverse(m=>{m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>{q.map?.dispose();q.dispose()})});
  function anda(n){if(!vivo)return;raf=requestAnimationFrame(anda);if(document.hidden){ult=0;return}if(manual)return;
-  if(ult){const d=n-ult;if(d>80)t0+=d-80;lerdo=d>130?lerdo+Math.min(d,400):Math.max(0,lerdo-d*2);if(lerdo>3500&&t<MOSTRA-1.6&&!fim&&!window.__semMedida){lerdo=-1e9;api.skip()}if(d<700){am.push(d);tm+=d;if(am.length>8&&tm>1400){const m=am.sort((a,b)=>a-b)[am.length*.6|0];am=[];tm=0;const mn=Math.min(1,prMax)*.66;if(m>27&&pr>mn){PR[id]=pr=Math.max(mn,pr*(m>45?.74:.86));R.setPixelRatio(pr);tam()}else if(m>40&&id==='M')M?.nivel(.5)}}}ult=n;t=(n-t0)/1000;if(!vivoA&&okG&&t<T3){t0=n-(T4+.7)*1000;t=T4+.7}const e=t>=T1&&!okG?T1:t>=T2&&t<TC&&!okM?T2:t>=TC&&t<T3&&!okN?TC:0;if(e){t0=n-e*1000;t=e;espera+=.012}if(t>=T1+.9&&okG&&!pM&&t<T2)fazM().catch(falha);if(okM&&!pN&&t>=T2+.9&&t<T3)fazN().catch(falha);passo(t,t)}
+  if(ult){const d=n-ult;if(d>80)t0+=d-80;lerdo=d>130?lerdo+Math.min(d,400):Math.max(0,lerdo-d*2);if(lerdo>3500&&t<MOSTRA-1.6&&!fim&&!window.__semMedida){lerdo=-1e9;api.skip()}if(d<700){am.push(d);tm+=d;if(am.length>8&&tm>1400){const m=am.sort((a,b)=>a-b)[am.length*.6|0];am=[];tm=0;const mn=Math.min(1,prMax)*.66;if(m>27&&pr>mn){PR[id]=pr=Math.max(mn,pr*(m>45?.74:.86));R.setPixelRatio(pr);tam()}else if(m>40&&id==='M')M?.nivel(.5)}}}ult=n;t=(n-t0)/1000;if((!vivoA||fim)&&t<T3){if(!okG)return;t0=n-(T4+.7)*1000;t=T4+.7}const e=t>=T1&&!okG?T1:t>=T2&&t<TC&&!okM?T2:t>=TC&&t<T3&&!okN?TC:0;if(e){t0=n-e*1000;t=e;espera+=.012}if(t>=T1+.9&&okG&&!pM&&t<T2)fazM().catch(falha);if(okM&&!pN&&t>=T2+.9&&t<T3)fazN().catch(falha);passo(t,t)}
  // Preparo: tudo é montado antes do voo começar, para nada travar no meio. Se o aparelho for lento demais,
  // o voo começa com o que já está pronto e espera dentro das nuvens pela cena seguinte.
  const alvoT=new T.WebGLRenderTarget(64,64),resp=()=>new Promise(r=>setTimeout(r,0));
@@ -39,7 +39,7 @@ export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},direto=fa
  const fazM=()=>pM??=(async()=>{await Promise.all([fazG(),traz('ESTATUA','estatua')]);await resp();if(!vivo)return;const n=cidade(R,innerWidth<700,fraca),q=t=>()=>{lim(.03,1200);n.quadro(t,cam,0)};await aquece(n,[q(1),q(4),q(9.5),q(14.6),q(17.5)]);if(!vivo)return;M=n;okM=true})();
  const fazN=()=>pN??=(async()=>{await fazM();await resp();if(!vivo)return;const n=novayork(R),q=t=>()=>{lim(.2,1400);n.quadro(t,cam,0,false)};await aquece(n,[q(1),q(4)]);if(!vivo)return;N=n;okN=true})();
  const falha=e=>{console.warn('abertura',e);if(!fim){fim=true;onEnd()}};
- R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();vivo=false;falha(new Error('contexto'))});
+ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!vivo)return;vivo=false;console.warn('abertura: placa de vídeo reiniciou');const f=fim;fim=true;onPerda(f)});
  /* mede o custo real de um quadro pesado em duas resoluções e escolhe a nitidez que mantém o voo fluido */
  const PR={A:prMax,G:prMax,M:prMax,N:prMax};
  async function calibra(){if(window.__semMedida||parado)return;const gl=R.getContext(),px=new Uint8Array(4),muda=p=>{pr=p;R.setPixelRatio(p);tam()};

@@ -863,5 +863,6 @@ window.ES={
 "regras oficiais": "reglas oficiales",
 "medidas": "medidas",
 "exemplos": "ejemplos",
-"Preparando o voo": "Preparando el vuelo"
+"Preparando o voo": "Preparando el vuelo",
+"Ver a animação de novo": "Ver la animación otra vez"
 };

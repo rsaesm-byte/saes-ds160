@@ -10,6 +10,11 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`;
 export{RUIDO,mergeGeometries};
 
+/* sombra suave com 4 leituras em vez de 20: mesmo aspecto, bem mais leve em placas integradas */
+{const k='shadowmap_pars_fragment',s=T.ShaderChunk[k],i=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'),j=s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i>0&&j>i)T.ShaderChunk[k]=s.slice(0,i)+`#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+ vec2 tx=vec2(1.)/shadowMapSize,sp=shadowCoord.xy*shadowMapSize-.5,sf=fract(sp),sb=(floor(sp)+.5)*tx;
+ shadow=mix(mix(texture2DCompare(shadowMap,sb,shadowCoord.z),texture2DCompare(shadowMap,sb+vec2(tx.x,0.),shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,sb+vec2(0.,tx.y),shadowCoord.z),texture2DCompare(shadowMap,sb+tx,shadowCoord.z),sf.x),sf.y);
+`+s.slice(j)}
 /* geometria pintada por vértice, para juntar tudo em uma malha só */
 export function pinta(g,cor,m){g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);g.deleteAttribute('uv');g.computeVertexNormals();const c=new T.Color(cor),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g}
 export const mt=(x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),Array.isArray(s)?V(...s):V(s,s,s));
@@ -133,7 +138,7 @@ export const quadras=(L,m,f=10,pre=true)=>fatias(L,f,l=>{const o=caixas(l,m);if(
 /* um prédio com recuos, cornijas, platibanda, casa de máquinas, ar-condicionado e antena. e = escala dos detalhes */
 export function predio(L,D,a,x,z,w,d,h,c,r=0,e=1,y0=0){let y=y0,W=w,E=d;const co=Math.cos(r),se=Math.sin(r),pos=(u,v)=>[x+u*co+v*se,z-u*se+v*co],bot=(u,v,yy,ww,dd,hh,cc)=>{const[X,Z]=pos(u,v);D.push({x:X,y:yy,z:Z,w:ww,d:dd,h:hh,c:cc,r})},k0=new T.Color(c),vid=k0.b>k0.r+.012,n=vid?(h>9*e&&a()>.6?2:1):h>9*e?3:h>5*e?2:1,cc=vid?'#59656a':'#'+k0.clone().lerp(new T.Color('#e8e0d0'),.45).getHexString();
  for(let i=0;i<n;i++){const k=n===1?h:h*[.56,.28,.16][i]/(n===2?.84:1);L.push({x,y,z,w:W,d:E,h:k,c,r});y+=k;if(!vid){bot(0,0,y-.10*e,W+.15*e,E+.15*e,.07*e,cc);bot(0,0,y-.03*e,W+.23*e,E+.23*e,.05*e,cc)}for(const s of[1,-1]){bot(s*(W/2-.03*e),0,y,.06*e,E,.16*e,cc);bot(0,s*(E/2-.03*e),y,W,.06*e,.16*e,cc)}if(i<n-1){W*=.78;E*=.78}}
- const t=a();bot(W*.12,-E*.1,y,W*.4,E*.36,(.3+t*.35)*e,'#8d8a83');for(let i=0;i<3;i++)bot((a()-.5)*W*.7,(a()-.5)*E*.7,y,(.16+a()*.2)*e,(.14+a()*.16)*e,(.10+a()*.14)*e,a()>.5?'#a7adac':'#767c7d');if(t>.6)bot(-W*.22,E*.2,y,W*.18,E*.18,.36*e,'#6d7a7c');if(h>8*e&&t>.35){bot(0,0,y,.05*e,.05*e,h*.15,'#c5cccd');bot(0,0,y,.12*e,.12*e,h*.05,'#aab2b3')}return y}
+ const n0=D.length,t=a();bot(W*.12,-E*.1,y,W*.4,E*.36,(.3+t*.35)*e,'#8d8a83');for(let i=0;i<3;i++)bot((a()-.5)*W*.7,(a()-.5)*E*.7,y,(.16+a()*.2)*e,(.14+a()*.16)*e,(.10+a()*.14)*e,a()>.5?'#a7adac':'#767c7d');if(t>.6)bot(-W*.22,E*.2,y,W*.18,E*.18,.36*e,'#6d7a7c');if(h>8*e&&t>.35){bot(0,0,y,.05*e,.05*e,h*.15,'#c5cccd');bot(0,0,y,.12*e,.12*e,h*.05,'#aab2b3')}for(let i=n0+1;i<D.length;i++)D[i].mi=1;return y}
 
 /* sprite macio de fumaça, espuma e vapor */
 export const fumaca=()=>fumaca.t??=tela(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'#fffc');g.addColorStop(.5,'#fff5');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,128,128)});

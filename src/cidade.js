@@ -20,7 +20,7 @@ const comAv=q=>{q.uniforms.avP=AV.p;q.uniforms.avR=AV.r;q.uniforms.avS=AV.s;q.un
 
 /* carros, pessoas e bicicletas: a cada quadro só entra no desenho o que a câmera vê,
    com o modelo detalhado de perto e o simplificado de longe */
-function trafego(geos,lista,{tipo=0,mata={},perto=6,longe=70,raio=.2}={}){
+function trafego(geos,lista,{tipo=0,mata={},perto=6,meio=17,longe=70,raio=.2}={}){
  const u={value:0},m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,...mata}),n=lista.length,c=new T.Color(),G=new T.Group();
  lista.forEach(p=>{c.set(p.c);p.cr=[c.r,c.g,c.b];p.sa=Math.sin(p.a||0);p.ca=Math.cos(p.a||0);p.l??=1;p.f??=0;p.v??=0;p.s??=1;p.k??=0});
  m.onBeforeCompile=q=>{comAv(q);q.uniforms.uT=u;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 iA,iB,iK;attribute vec2 pt;uniform float uT;varying float vLuz,vFo;varying vec3 vW;').replace('#include <beginnormal_vertex>','float gc=cos(iA.w),gs=sin(iA.w);mat2 gir=mat2(gc,-gs,gs,gc);vec3 objectNormal=normal;objectNormal.xz=gir*objectNormal.xz;').replace('#include <begin_vertex>',`vec3 transformed=position;vLuz=pt.y;vFo=${tipo?'1.':'pt.x'};
@@ -29,10 +29,10 @@ function trafego(geos,lista,{tipo=0,mata={},perto=6,longe=70,raio=.2}={}){
   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLuz,vFo;varying vec3 vW;'+GL_AV).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.88,vFo);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-vFo;').replace('#include <aomap_fragment>',`{float sb=1.-.92*sombraAv(vW);reflectedLight.directDiffuse*=sb;reflectedLight.directSpecular*=sb;${tipo?'':'vec3 rw=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);float rf=reflAv(vW,rw)*(1.-vFo);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(.80,.84,.85),rf*.62);'}}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vLuz;')};
  m.customProgramCacheKey=()=>'traf'+tipo;
  const NV=geos.map(geo=>{const g=new T.InstancedBufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);if(geo.index)g.setIndex(geo.index);const at=k=>{const b=new T.InstancedBufferAttribute(new Float32Array(n*4),4);b.setUsage(T.DynamicDrawUsage);g.setAttribute(k,b);return b},A=at('iA'),B=at('iB'),Q=at('iK'),o=new T.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;G.add(o);return{g,A,B,Q,o,n:0}});
- G.userData.passo=(rel,cam,pl,dens)=>{u.value=rel;for(const v of NV)v.n=0;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,L2=longe*longe,P2=perto*perto;
+ G.userData.passo=(rel,cam,pl,dens)=>{u.value=rel;for(const v of NV)v.n=0;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,L2=longe*longe,P2=perto*perto,P3=meio*meio;
   for(let i=0;i<n;i++){const p=lista[i];if(dens<1&&(i*.618034)%1>dens)continue;let s=(p.f+p.v*rel)%p.l,x=p.x+p.sa*s,z=p.z+p.ca*s,y=p.y||0,a=p.a||0;if(p.tp===1)y=deck(z);else if(p.tp>1){const f=p.tp===2?cam1:cam2,d=f(z+.1)-f(z);x+=f(z);a=Math.atan2(d*p.ca,.1*p.ca)}
    const dx=x-cx,dy=y-cy,dz=z-cz,d2=dx*dx+dy*dy+dz*dz;if(d2>L2)continue;let f=true;for(let k=0;k<5;k++){const q=pl[k];if(q.normal.x*x+q.normal.y*(y+.05)+q.normal.z*z+q.constant<-raio){f=false;break}}if(!f)continue;
-   const v=NV[NV.length>1&&d2>P2?1:0],o=v.n++*4,A=v.A.array,B=v.B.array,Q=v.Q.array;A[o]=x;A[o+1]=y;A[o+2]=z;A[o+3]=a;B[o]=p.f;B[o+1]=p.v>.001?1:0;B[o+2]=p.s;B[o+3]=0;Q[o]=p.cr[0];Q[o+1]=p.cr[1];Q[o+2]=p.cr[2];Q[o+3]=p.k}
+   const v=NV[d2>P3?NV.length-1:d2>P2?1:0],o=v.n++*4,A=v.A.array,B=v.B.array,Q=v.Q.array;A[o]=x;A[o+1]=y;A[o+2]=z;A[o+3]=a;B[o]=p.f;B[o+1]=p.v>.001?1:0;B[o+2]=p.s;B[o+3]=0;Q[o]=p.cr[0];Q[o+1]=p.cr[1];Q[o+2]=p.cr[2];Q[o+3]=p.k}
   for(const v of NV){v.g.instanceCount=v.n;v.o.visible=v.n>0;if(v.n)for(const b of[v.A,v.B,v.Q]){b.clearUpdateRanges();b.addUpdateRange(0,v.n*4);b.needsUpdate=true}}};
  return G}
 
@@ -95,7 +95,7 @@ export function cidade(R,cel,fraca){const leve=cel||fraca;
  for(const[mx,mz,r]of marc){const x0=Math.floor(mx/QX)*QX+1.4,x1=x0+QX-2.8;for(const[p,q]of[[x0,mx-r],[mx+r,x1]])if(q-p>.6)for(const s of[1,-1])lote((p+q)/2,mz+s*1.06,q-p-.05,2.06,2.6+a()*2.4,cc())}
  const lu={value:.09},fa=C.fachada(lu,{esc:E,sol,loja:1});for(const p of[[5.9,143.5-4.0],[-7.2,Z1-3.6]]){L.push({x:p[0],y:0,z:p[1],w:1.0,d:1.0,h:p[0]>0?19:15,c:p[0]>0?'#e4e0d6':'#8fabbb'})}
  {const e=empire(C.fachada(lu,{esc:.72,sol}));e.G.scale.setScalar(.56);e.G.position.set(4.95,0,91.4);const c=chrysler(C.fachada(lu,{esc:.72,sol}));c.G.scale.setScalar(.6);c.G.position.set(-13.9,0,107);const u=torreUm();u.G.scale.setScalar(.5);u.G.position.set(-4.75,0,75.8);S.add(e.G,c.G,u.G)}
- const quL=C.quadras(L,fa),quD=C.quadras(D,br,10,false),bg=C.quadras(BD,C.fachada(lu,{esc:.9,sol}),40);bg.traverse(o=>o.castShadow=false);S.add(quL,quD,bg);
+ const quL=C.quadras(L,fa),quD=C.quadras(D.filter(p=>!p.mi),br,10,false),quM=C.quadras(D.filter(p=>p.mi),br,10,false),bg=C.quadras(BD,C.fachada(lu,{esc:.9,sol}),40);bg.traverse(o=>o.castShadow=false);S.add(quL,quD,quM,bg);
  {const w=L.filter((b,i)=>b.y+b.h<5.5&&b.y+b.h>1.2&&i%4===0).slice(0,90),o=new T.InstancedMesh(caixaDagua(),new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),w.length),M=new T.Matrix4();w.forEach((b,i)=>o.setMatrixAt(i,M.compose(V(b.x-b.w*.25,b.y+b.h,b.z+b.d*.2),new T.Quaternion(),V(.42,.42,.42))));o.castShadow=true;o.frustumCulled=false;S.add(o)}
  S.add(ponte(),parque());
  // painéis luminosos na avenida
@@ -128,7 +128,7 @@ export function cidade(R,cel,fraca){const leve=cel||fraca;
  const LE=Z1-.6-6;for(const[x,v]of[[-.28,1.55],[-.70,1.15],[.28,1.45],[.70,1.05]])for(let f=0;f<LE-.8;f+=.62+a()*1.1)pc({x,z:x<0?6:Z1-.6,a:x<0?0:Math.PI,tp:1,v,f,l:LE},x===-.70);
  for(const i of[-3,-2,-1,1,2,3])for(const[o,v]of[[-.28,1.5],[-.7,1.1],[.28,1.4],[.7,1]]){const le=Math.abs(i)<2?Z1-Z0:PZ-Z0;for(let f=0;f<le;f+=1.1+a()*2.2)pc({x:i*QX+o,z:o<0?Z0:Z0+le,a:o<0?0:Math.PI,v,f,l:le})}
  for(let j=0;j<15;j++)for(const s of[1,-1])for(let k=0;k<9;k++)if(a()<.8-k*.05)pc({x:s*(1.42+k*.40+a()*.04),z:Z0+j*QZ-s*.15,a:-s*Math.PI/2},1);
- const cm={roughness:.16,metalness:.28,envMapIntensity:1.25};for(const[g,l]of[[[M.carroPerto('taxi'),M.carroLonge('taxi')],TAX],[[M.carroPerto('sedan'),M.carroLonge('sedan')],CAR],[[M.carroPerto('suv'),M.carroLonge('suv')],SUV],[[M.onibus(1),M.onibus(0)],ONI]])andam.push(trafego(g,l,{mata:cm,perto:cel?3.4:5.2,longe:62,raio:.25}));
+ const cm={roughness:.16,metalness:.28,envMapIntensity:1.25};for(const[g,l]of[[[M.carroPerto('taxi'),M.carroLonge('taxi'),M.carroFundo('taxi')],TAX],[[M.carroPerto('sedan'),M.carroLonge('sedan'),M.carroFundo('sedan')],CAR],[[M.carroPerto('suv'),M.carroLonge('suv'),M.carroFundo('suv')],SUV],[[M.onibus(1),M.onibus(0),M.carroFundo('onibus')],ONI]])andam.push(trafego(g,l,{mata:cm,perto:cel?3.4:leve?4.2:5.2,meio:leve?14:18,longe:62,raio:.25}));
  // pedestres, casais de mãos dadas e ciclistas
  {const P=[[],[]],B=[],ro=['#23282d','#7b2f2b','#2f4a6b','#c9b48c','#51603e','#8c8f92','#d9d4c8','#b0532c','#3a2f45','#c9403a','#1f5e5e','#e0b04a'],p=(o,g)=>P[g??(a()*2|0)].push({c:ro[a()*12|0],k:a(),s:.86+a()*.24,...o});for(let i=0;i<620;i++){const s=a()<.5?1:-1,o=a()<.5;p({x:s*(1.10+a()*.23),z:o?Z0:Z1,a:o?0:Math.PI,v:.085+a()*.06,f:a()*(Z1-Z0),l:Z1-Z0})}
   for(let j=0;j<14;j++)for(const s of[1,-1]){for(let k=0;k<5;k++)p({x:s*(1.0+a()*.14),z:Z0+j*QZ+(a()<.5?1:-1)*(.38+a()*.14),a:-s*Math.PI/2+(a()-.5)*.8});for(let k=0;k<2;k++)p({x:s*(1.12+a()*.2),z:Z0+j*QZ+.7+a()*3.6,a:a()*6.3})}
@@ -138,7 +138,7 @@ export function cidade(R,cel,fraca){const leve=cel||fraca;
   for(let i=0;i<34;i++){const pk=i<14,o=a()<.5,l=pk?AF-Z1-1.6:lp,b={z:o?Z1+(pk?1.6:1):pk?AF:PZ-1,a:o?0:Math.PI,tp:pk?0:i%2?2:3,v:.072,f:a()*l,l,s:.95},x=pk?AL+(o?-.14:.14):0;p({...b,x:x-.021},0);p({...b,x:x+.021,s:.88},1)}
   for(let i=0;i<44;i++){const an=a()*6.3,r=.78+a()*.9;p({x:1.2+Math.cos(an)*r,z:154.5+Math.sin(an)*r*.8,a:an+1.6})}for(let i=0;i<50;i++)p({x:-11+(a()-.5)*5,z:166+(a()-.5)*9,a:a()*6.3})
   const cb=['#b3262b','#205B5B','#E2AE53','#2b61a8','#e9e6df','#3a3f42','#d1495b'];for(let i=0;i<58;i++){const pk=i<16,o=a()<.5,l=pk?AF-Z1-1.6:lp;B.push({x:pk?AL+(o?-.055:.055):(o?-.08:.08),z:o?Z1+(pk?1.6:1):pk?AF:PZ-1,a:o?0:Math.PI,tp:pk?0:i%2?2:3,v:.55+a()*.3,f:a()*l,l,c:cb[i%7],k:a(),s:1})}
-  P.forEach((l,i)=>andam.push(trafego([M.pessoa(i,true),M.pessoa(i,false)],l,{tipo:1,mata:{roughness:.85},perto:cel?2.4:3.6,longe:30,raio:.12})));andam.push(trafego([M.ciclista(true),M.ciclista(false)],B,{tipo:2,mata:{roughness:.5},perto:cel?2.6:4,longe:34,raio:.12}))}
+  P.forEach((l,i)=>andam.push(trafego([M.pessoa(i,true),M.pessoa(i,false),M.pessoaFundo()],l,{tipo:1,mata:{roughness:.85},perto:cel?2.4:leve?2.8:3.6,meio:9,longe:leve?24:30,raio:.12})));andam.push(trafego([M.ciclista(true),M.ciclista(false)],B,{tipo:2,mata:{roughness:.5},perto:cel?2.6:4,longe:34,raio:.12}))}
  andam.forEach(o=>S.add(o));
  // namorados no parque e a grande maçã
  {const L=[],pos=(n,x,z,r,e=1)=>{for(const g of M.CASAIS[n]()){L.push(g.applyMatrix4(mt(x,.013,z,0,r,0,e)))}};for(const[z,s]of[[146.4,-1],[149.3,1],[151.6,-1],[144.6,1]])pos('banco',AL+s*.335,z,-s*Math.PI/2);pos('abraco',AL-.42,148.2,.7);pos('abraco',AL+.50,151.9,2.1);pos('abraco',2.75,154.2,1.2);pos('pedido',.02,153.25,1.25);pos('piquenique',AL-1.05,150.4,.5);pos('piquenique',AL+1.25,147.2,2.2);pos('piquenique',-1.6,156.9,1.1);S.add(M.cenaParada(L));const mç=M.macaGrande();mç.position.set(AL+1.02,.012,149.0);mç.rotation.y=Math.PI+.26;mç.scale.setScalar(.86);S.add(mç)}
@@ -164,7 +164,7 @@ export function cidade(R,cel,fraca){const leve=cel||fraca;
   AV.p.value.set(p.x,p.y,p.z,av.rotation.y);const sx=p.x-sol.x/sol.y*p.y,sz=p.z-sol.z/sol.y*p.y;AV.r.value.set(sx,3.4,sz+5.5,av.rotation.y);
   fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(const o of andam)o.userData.passo(rel,cam,fr.planes,dens);mar.material.uniforms.t.value=rel;ceu.position.copy(cam.position);bc.forEach((b,i)=>b.position.y=-.76+Math.sin(rel*1.3+i)*.02);remo.forEach((b,i)=>{b.position.y=.014+Math.sin(rel*1.6+i)*.003;b.rotation.z=Math.sin(rel*1.2+i*2)*.025});
   // faixa sobre a ponte e lanchas
-  te.visible=t<5;if(te.visible){te.position.set(3.6+(t-2.75)*5.4,8.15+Math.sin(t*1.1)*.08,17);te.rotation.y=Math.PI/2;te.userData.passo(rel)}
+  quM.visible=c.y>1.5&&(t<1||t>7);te.visible=t<5;if(te.visible){te.position.set(3.6+(t-2.75)*5.4,8.15+Math.sin(t*1.1)*.08,17);te.rotation.y=Math.PI/2;te.userData.passo(rel)}
   LN.forEach(([o,g])=>{o.visible=t<7.4;if(!o.visible)return;const[x,z]=g(t),[x2,z2]=g(t+.05);o.position.set(x,-.84,z);o.rotation.y=Math.atan2(x2-x,z2-z);o.userData.passo(rel)});
   const ru=t>6&&t<12.5;va.forEach(v=>{v.s.visible=ru;if(!ru)return;const k=((rel*.35+v.f)%1);v.s.position.set(v.x+Math.sin(k*3+v.r*6)*.05,.02+k*.75,v.z+k*.2);v.s.scale.setScalar(.10+k*.55);v.s.material.opacity=.30*(1-k)*sm(0,.15,k)})}}}
 function n2j(x,z){return .5+.5*Math.sin(x*1.7+Math.sin(z*1.3)*1.4)*Math.cos(z*1.1-Math.sin(x*.9))}
