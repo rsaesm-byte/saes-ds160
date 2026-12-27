@@ -19,7 +19,7 @@ const ERR={login:'E-mail ou senha incorretos.',confirmar:'Confirme seu e-mail pe
 const quando=x=>{const d=new Date(x);return d.toLocaleString(lg==='es'?'es':'pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
 const pais=(c,l=lg)=>{try{return new Intl.DisplayNames([l==='es'?'es':'pt-BR'],{type:'region'}).of(c)||c}catch{return c}};
 let av;const aviso=s=>{$('#aviso').textContent=s;clearTimeout(av);av=setTimeout(()=>$('#aviso').textContent='',4200)};
-const falhou=e=>{console.error(e.cod||e.message);if(e.cod==='sessao'){eu=null;entrada();}aviso(t(ERR[e.cod]||ERR.outro))};
+const falhou=e=>{console.error(e.cod||e.message);if(e.cod==='sessao'){eu=null;kP=1;entrada();}aviso(t(ERR[e.cod]||ERR.outro))};
 function pergunta(tit,tx,bts,html=''){dlg.innerHTML=`<h2>${esc(tit)}</h2>${tx?`<p>${esc(tx)}</p>`:''}${html}<div class="linha" style="margin-top:18px">${bts.map((b,i)=>`<button data-b="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div>`;
  dlg.onclick=e=>{const b=e.target.closest('[data-b]');if(b){dlg.close();bts[b.dataset.b][1]?.()}};if(!dlg.open)dlg.showModal()}
 const logo=()=>`<img class="logo" src="${esc(CONFIG.logo)}" alt="Saes Professional Services" data-logo>`;
@@ -27,27 +27,46 @@ addEventListener('error',e=>{if(e.target.matches?.('[data-logo]')){const s=docum
 
 let eu=null,tela='',modo='cliente',aba='entrar',ani=null;
 
-/* ── abertura e entrada ── */
+/* ── abertura e entrada ──
+   O globo da abertura não some: ele encolhe até virar a janela do portal de login.
+   A janela desliza e cobre um dos lados: cliente à esquerda, equipe à direita. */
 const LEG=['Do Brasil para o mundo','Português, español, English','Estudar, conhecer, viver outra cultura','Estados Unidos'];
-function abrirCena(rapido){if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
- try{ani=Abertura.start(cena,{reduced:rapido,onCaption:i=>{const p=$('.intro');if(!p)return;p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},onEnd:()=>{cl();if(!tela)entrada()}});window.__ani=ani}catch(e){ani=null;cl();if(!tela)entrada()}}
-const fecharCena=()=>{ani?.dispose();ani=null;cena.hidden=true};
-function inicio(){tela='';cena.hidden=false;const pula=matchMedia('(prefers-reduced-motion:reduce)').matches||loja.g('saes_viu',sessionStorage);
- raiz.innerHTML=pula?'':`<div class="intro"><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;loja.s('saes_viu','1',sessionStorage);abrirCena(!!pula)}
-function entrada(){tela='entrada';cena.hidden=false;if(!ani)abrirCena(true);const eq=modo==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci';
- raiz.innerHTML=`<div class="barra">${btIdi()}</div><div class="entrada"><section class="cartao">${logo()}
- <div class="abas" role="tablist"><button role="tab" aria-selected="${!eq}" data-a="modo" data-v="cliente">${h('Sou cliente')}</button><button role="tab" aria-selected="${eq}" data-a="modo" data-v="equipe">${h('Equipe Saes')}</button></div>
- <h1 style="font-size:25px">${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
+const POUCO=matchMedia('(prefers-reduced-motion:reduce)');
+let kP=0,pP=0,anim=0,capa=null;                      // kP: abertura do portal (0 a 1); pP: lado (0 cliente, 1 equipe)
+const estreita=()=>innerWidth<860;
+const suave=x=>x<.5?16*x**5:1-(-2*x+2)**5/2,mis=(a,b,t)=>a+(b-a)*t;
+function alvo(p){if(estreita()){const h=Math.round(Math.min(innerHeight*.36,330)),g=Math.sin(Math.PI*p)*16;return{x:g,y:g,w:innerWidth-2*g,h:h-2*g,r:g*2}}
+ const q=$('.portal')?.getBoundingClientRect();if(!q)return{x:0,y:0,w:innerWidth,h:innerHeight,r:0};const m=q.width/2,e=Math.sin(Math.PI*p)*70;return{x:q.left+10+(1-p)*m-e*(1-p),y:q.top+10,w:m-20+e,h:q.height-20,r:20}}
+function posiciona(){if(tela!=='entrada')return;const a=alvo(pP),k=kP,x=mis(0,a.x,k),y=mis(0,a.y,k),w=mis(innerWidth,a.w,k),q=mis(innerHeight,a.h,k),r=a.r*Math.min(1,k*3);
+ cena.style.clipPath=k<=0?'none':`inset(${y}px ${innerWidth-x-w}px ${innerHeight-y-q}px ${x}px round ${r}px)`;ani?.janela(k<=0?null:{x,y,w,h:q,k});ani?.gira(pP);
+ const po=$('.portal');if(po){po.style.setProperty('--p',pP);po.style.setProperty('--k',k)}
+ if(capa){Object.assign(capa.style,{left:x+'px',top:y+'px',width:w+'px',height:q+'px',borderRadius:r+'px',opacity:Math.max(0,(k-.72)/.28)});capa.style.setProperty('--b',Math.sin(Math.PI*Math.min(1,k))+Math.sin(Math.PI*pP));capa.style.setProperty('--t',Math.abs(pP*2-1));capa.classList.toggle('eq',pP>=.5)}}
+function tween(dur,f,fim){cancelAnimationFrame(anim);if(POUCO.matches){f(1);posiciona();fim?.();return}const t0=performance.now();const n=()=>{const x=Math.min(1,(performance.now()-t0)/dur);f(suave(x));posiciona();if(x<1)anim=requestAnimationFrame(n);else fim?.()};n()}
+const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset.l!==modo);
+function abrirCena(direto){if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
+ try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,parado:POUCO.matches,onCaption:i=>{const p=$('.intro');if(!p)return;p.classList.add('roda');p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
+  onEnd:()=>{cl();if(!tela)abrePortal()}});window.__ani=ani;const eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();if(!tela){kP=1;entrada()}}}
+function abrePortal(){kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x)}
+const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
+function inicio(ver){tela='';cena.hidden=false;const pula=!ver&&(POUCO.matches||loja.g('saes_viu',sessionStorage));loja.s('saes_viu','1',sessionStorage);
+ if(pula){kP=1;pP=modo==='equipe'?1:0;entrada();return}
+ cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><div class="carga">${logo()}<span></span></div><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;abrirCena(false)}
+function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci'&&modo===l,s=eq?'2':'';
+ return`<section class="lado ${eq?'eqp':'cli'}" data-l="${l}">${logo()}<h1>${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
  <p class="p">${h(esq?'Enviaremos um link para o seu e-mail.':eq?'Acesso exclusivo para colaboradores da Saes.':'Preencha com calma. Tudo é salvo automaticamente e a nossa equipe prepara o formulário oficial para você.')}</p>
  <form data-f="${esq?'esqueci':nov?'nova':'entrar'}">${nov?`<label class="c">${h('Nome completo')}<input id="nm" required maxlength="120" autocomplete="name"></label>`:''}
- <label class="c">${h('E-mail')}<input id="em" type="email" required autocomplete="username" inputmode="email"></label>
- ${esq?'':`<label class="c">${h('Senha')}<input id="pw" type="password" required ${nov?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"'}></label>`}
+ <label class="c">${h('E-mail')}<input id="em${s}" name="email" type="email" required autocomplete="username" inputmode="email"></label>
+ ${esq?'':`<label class="c">${h('Senha')}<input id="pw${s}" name="senha" type="password" required ${nov?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"'}></label>`}
  ${nov?`<p class="p">${h('Use pelo menos 10 caracteres.')}</p><label class="cb"><input type="checkbox" id="lgpd" required><span>${h('Autorizo a Saes Professional Services a guardar meus dados para preparar o meu pedido de visto. Posso pedir a exclusão quando quiser.')}</span></label>`:''}
- ${!nov&&!esq&&Dados.nuvem?`<label class="cb"><input type="checkbox" id="mant"><span>${h('Manter conectado neste aparelho')}</span></label>`:''}
- <p class="erro" id="err" role="alert"></p><button class="go larga">${h(esq?'Enviar link':nov?'Criar conta':'Entrar')}</button></form>
+ ${!nov&&!esq&&Dados.nuvem?`<label class="cb"><input type="checkbox" name="mant"><span>${h('Manter conectado neste aparelho')}</span></label>`:''}
+ <p class="erro err" role="alert"></p><button class="go larga">${h(esq?'Enviar link':nov?'Criar conta':'Entrar')}</button></form>
  <div class="linha" style="justify-content:center">${eq?'':`<button class="lk" data-a="aba" data-v="${nov?'entrar':'nova'}">${h(nov?'Já tenho conta':'Criar minha conta')}</button>`}${nov?'':`<button class="lk" data-a="aba" data-v="${esq?'entrar':'esqueci'}">${h(esq?'Voltar':'Esqueci a senha')}</button>`}</div>
- ${Dados.nuvem?'':`<div class="demo"><b>${h('Modo demonstração')}</b><br>${h('Dados fictícios, salvos só neste navegador. Não use informações reais.')}<button class="larga" data-a="demo" data-v="${eq?'equipe':'cliente'}">${h(eq?'Entrar como equipe de exemplo':'Entrar como cliente de exemplo')}</button></div>`}
- </section></div>`}
+ ${Dados.nuvem?'':`<div class="demo"><b>${h('Modo demonstração')}</b><br>${h('Dados fictícios, salvos só neste navegador. Não use informações reais.')}<button class="larga" data-a="demo" data-v="${l}">${h(eq?'Entrar como equipe de exemplo':'Entrar como cliente de exemplo')}</button></div>`}</section>`}
+function entrada(){tela='entrada';if(cena.hidden){cena.hidden=false;kP=1;pP=modo==='equipe'?1:0}
+ raiz.innerHTML=`<div class="barra">${btIdi()}</div><div class="palco"><div class="portal"><div class="trilho">${formEntrada('cliente')}${formEntrada('equipe')}</div></div></div>`;
+ capa?.remove();capa=document.createElement('div');capa.className='capa';capa.innerHTML=[['cliente','Trabalha na Saes?','Acompanhe os rascunhos dos clientes.','equipe','Entrar como equipe'],['equipe','É cliente da Saes?','Comece ou continue o seu DS-160.','cliente','Entrar como cliente']].map(([de,a,b,v,c])=>`<div class="cx ${de}"><h2>${h(a)}</h2><p>${h(b)}</p><button data-a="modo" data-v="${v}">${h(c)}</button></div>`).join('')+`<button class="rever" data-a="rever">${h('Rever abertura')}</button>`;document.body.append(capa);
+ acorda();if(!ani)abrirCena(true);posiciona()}
+addEventListener('resize',()=>requestAnimationFrame(posiciona));
 async function entrou(u){eu=u;if(!u){entrada();return}fecharCena();if(u.idioma!==lg&&!loja.g('saes_idioma')){lg=u.idioma}document.documentElement.lang=lg==='es'?'es':'pt-BR';
  history.replaceState({v:'casa'},'');await casa()}
 const casa=()=>eu.papel==='equipe'?painel():cliente();
@@ -62,9 +81,9 @@ const carregando=()=>mostra(`<p class="car">${h('Carregando')}</p>`);
 /* ── rascunho aberto: salva sozinho e resolve conflitos ── */
 let cur=null,base=null,timer=0,fila=Promise.resolve(),pag='',erros=false;
 const kp=id=>'saes_pend_'+id;
-function abre(r){const p=loja.g(kp(r.id));cur=r;base=JSON.parse(JSON.stringify(r.dados));
+function abre(r){const p=loja.g(kp(r.id));cur=r;ligaArq();base=JSON.parse(JSON.stringify(r.dados));
  if(p)try{const x=JSON.parse(p);if(x.dono===eu.id){cur.dados=Dados.juntar(x.base,x.dados,r.dados);mudou()}}catch{loja.r(kp(r.id))}}
-function mudou(){sinc='pend';pintaSinc();loja.s(kp(cur.id),JSON.stringify({dono:eu.id,base,dados:cur.dados}));clearTimeout(timer);timer=setTimeout(()=>grava(),1200)}
+function mudou(){sinc='pend';pintaSinc();loja.s(kp(cur.id),JSON.stringify({dono:eu.id,base,dados:cur.dados}));clearTimeout(timer);timer=setTimeout(()=>grava(),1200);gravaArq()}
 function grava(extra){clearTimeout(timer);const c=cur;if(!c)return Promise.resolve();
  return fila=fila.catch(()=>{}).then(async()=>{
   for(let i=0;i<4;i++){const env=JSON.parse(JSON.stringify(c.dados));const{visa,...dados}=env;
@@ -78,6 +97,27 @@ function grava(extra){clearTimeout(timer);const c=cur;if(!c)return Promise.resol
   return false})}
 addEventListener('online',()=>cur&&sinc!=='ok'&&grava());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&sinc==='pend')grava()});
+
+/* ── arquivo JSON: cópia do rascunho no aparelho da pessoa ──
+   Conectado (Chrome e Edge no computador), o arquivo é regravado a cada alteração. Nos outros, baixar e abrir manualmente. */
+const J={h:null,id:null,nome:'',pede:false,timer:0,quando:''},podeArq=()=>!!window.showSaveFilePicker;
+const idb=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('saes_arquivos',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{const x=q.result.transaction('h',m),z=f(x.objectStore('h'));x.oncomplete=()=>{ok(z?.result);q.result.close()};x.onerror=()=>no(x.error)}});
+const pacote=r=>JSON.stringify({app:'saes-ds160',formato:1,visto:r.visto,salvoEm:new Date().toISOString(),dados:r.dados},null,1);
+const nomeArq=r=>`ds160-${r.visto}-${nomeR(r).normalize('NFD').replace(/[^A-Za-z\d]+/g,'_').replace(/^_|_$/g,'')||'rascunho'}.json`;
+async function ligaArq(){Object.assign(J,{h:null,id:cur.id,nome:'',pede:false,quando:''});if(!podeArq())return;const id=cur.id;try{const x=await idb('readonly',o=>o.get(eu.id+id));if(!x||cur?.id!==id)return;J.h=x;J.nome=x.name;J.pede=await x.queryPermission({mode:'readwrite'})!=='granted';pintaArq();if(!J.pede)gravaArq()}catch{}}
+function gravaArq(ja){clearTimeout(J.timer);if(!J.h||J.pede||J.id!==cur?.id)return;const r=cur,H=J.h;J.timer=setTimeout(async()=>{try{const w=await H.createWritable();await w.write(pacote(r));await w.close();J.quando=quando(new Date());pintaArq()}catch{J.pede=true;pintaArq()}},ja?0:1500)}
+const stArq=()=>!J.h?t(podeArq()?'Nenhum arquivo conectado.':'Baixe uma cópia quando quiser.'):J.pede?t('Clique para voltar a salvar em {n}.',{n:J.nome}):t('Salvando em {n}',{n:J.nome})+(J.quando?` (${J.quando})`:'');
+const pintaArq=()=>document.querySelectorAll('.jarq span').forEach(e=>e.textContent=stArq());
+const blocoArq=()=>`<div class="jarq"><button data-a="arq">${h('Arquivo JSON')}</button><span>${esc(stArq())}</span></div>`;
+/* só aceita o formato do sistema: textos, marcações e listas conhecidas */
+function limpaJSON(o){if(!o||o.app!=='saes-ds160'||typeof o.dados!=='object'||!o.dados)throw erroJ('formato');if(o.visto!==cur.visto)throw erroJ('visto');const S={};
+ const v=x=>typeof x==='string'?x.slice(0,2000):typeof x==='boolean'?x:undefined,ob=x=>{const y={};for(const[k,z]of Object.entries(x))if(/^[\w.]{1,60}$/.test(k)&&k!=='__proto__'){const q=v(z)??(z===1?1:undefined);if(q!==undefined)y[k]=q}return y};
+ for(const[k,x]of Object.entries(o.dados)){if(!/^[A-Za-z_]\w{0,40}$/.test(k)||k==='visa'||k==='__proto__')continue;if(k==='xties')S[k]=Array.isArray(x)?x.filter(z=>typeof z==='string').slice(0,20):[];else if(['_q','_s','xdocs'].includes(k)){if(x&&typeof x==='object')S[k]=ob(x)}else if(Array.isArray(x))S[k]=x.filter(z=>z&&typeof z==='object'&&!Array.isArray(z)).slice(0,30).map(ob);else{const q=v(x);if(q!==undefined)S[k]=q}}
+ return S}
+const erroJ=m=>Object.assign(new Error(m),{j:m});
+async function leArq(f){try{const S=limpaJSON(JSON.parse(await f.text())),n=[S.giv,S.sur].filter(Boolean).join(' ')||t('Sem nome ainda');
+  pergunta(t('Abrir esta cópia?'),t('As respostas de {n} vão substituir as deste rascunho. O que estiver só aqui continua.',{n}),[[t('Cancelar')],[t('Abrir cópia'),()=>{Object.assign(cur.dados,S);mudou();formulario();aviso(t('Cópia aberta e salva'))},'go']])}
+ catch(e){pergunta(t('Não foi possível abrir'),t(e.j==='visto'?'Essa cópia é de outro tipo de visto.':'Escolha um arquivo .json salvo por este sistema.'),[[t('Entendi'),null,'go']])}}
 
 /* ── cliente: início ── */
 let meus=[],peds=[];
@@ -123,7 +163,7 @@ function campo(f,r,pre){const D=cur.dados;if(!DS.shown(f,r,D))return'';const en=
  <div class="pe">${f.na?`<label class="na"><input type="checkbox" id="${id}-na" data-na="${path}" ${na?'checked':''}>${h(NAS[f.na])}</label>`:''}<label class="dv"><input type="checkbox" id="${id}-dv" data-dv="${path}" ${du?'checked':''}>${h('Tenho dúvida')}</label></div></div>`}
 function formulario(mantem){tela='form';const L=lista();let i=L.findIndex(p=>p.id===pag);if(i<0){i=0;pag=L[0].id}const p=L[i],s=DS.stats(cur.dados),foco=mantem&&document.activeElement?.id,y=scrollY;
  const corpo=p.id==='fim'?fim(s):`${p.note?`<div class="nota">${h(p.note)}</div>`:''}${p.optPage&&p.optPage(cur.dados)?`<div class="nota">${h('Página opcional para dependentes. Preencha se puder.')}</div>`:''}<form autocomplete="off">${p.f.map(f=>campo(f,cur.dados,'')).join('')}</form>`;
- mostra(`<div class="prog mini" role="progressbar" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${h('Preenchido')}"><i style="width:${s.pct}%"></i></div><div class="fgrid"><nav class="lado" aria-label="${h('Páginas')}"><p style="margin:0 10px 10px"><b class="pct" style="font-size:32px;color:var(--verde)">${s.pct}%</b><br><span class="p">${esc(nomeR(cur))}, ${esc(cur.visto)}</span></p>${passos()}</nav>
+ mostra(`<div class="prog mini" role="progressbar" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${h('Preenchido')}"><i style="width:${s.pct}%"></i></div><div class="fgrid"><nav class="lado" aria-label="${h('Páginas')}"><p style="margin:0 10px 10px"><b class="pct" style="font-size:32px;color:var(--verde)">${s.pct}%</b><br><span class="p">${esc(nomeR(cur))}, ${esc(cur.visto)}</span></p>${blocoArq()}${passos()}</nav>
  <main class="fm"><h1>${h(p.pt)}</h1><p class="sub">${h('Página {a} de {b}',{a:i+1,b:L.length})}${p.t?`. DS-160: ${esc(p.t)}`:''}</p>${corpo}</main></div>
  <footer class="rod"><button data-a="${i?'ant':'casa'}">${h(i?'Voltar':'Sair do formulário')}</button><button class="mn" data-a="menu">${s.pct}%</button>${p.id==='fim'?'':`<button class="go" data-a="prox">${h('Avançar')}</button>`}</footer>`);
  if(mantem){scrollTo(0,y);if(foco)document.getElementById(foco)?.focus({preventScroll:true})}else scrollTo(0,0);
@@ -181,20 +221,24 @@ const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copia
 const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa}[tela]||inicioTxt)();
 const inicioTxt=()=>{const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
 const A={
- idioma(){lg=lg==='pt'?'es':'pt';loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x})},
- pular(){ani?.skip()},modo(b){modo=b.dataset.v;aba='entrar';entrada()},aba(b){aba=b.dataset.v;entrada()},
+ idioma(){lg=lg==='pt'?'es':'pt';loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','em2','pw','pw2','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x})},
+ pular(){ani?.skip()},modo(b){const v=b.dataset.v;if(v===modo)return;modo=v;const de=pP,para=v==='equipe'?1:0;acorda();document.querySelectorAll('.err').forEach(e=>e.textContent='');tween(1050,x=>pP=mis(de,para,x),()=>{if(aba!=='entrar'){aba='entrar';entrada()}if(!estreita())$(`.lado[data-l=${modo}] input`)?.focus({preventScroll:true})})},rever(){fecharCena();kP=0;inicio(true)},aba(b){aba=b.dataset.v;entrada()},
  async demo(b){await entrou(await Dados.entrar(b.dataset.v==='equipe'?'equipe@exemplo.com':'cliente@exemplo.com','saes-demo'))},
  async casa(){history.pushState({v:'casa'},'');await casa()},
  async sinc(){try{if(cur){await grava();const s=await Dados.um(cur.id);cur.dados=Dados.juntar(base,cur.dados,s.dados);base=JSON.parse(JSON.stringify(s.dados));cur.rev=s.rev;formulario(true)}else if(tela==='detalhe')await detalhe(det.id);else if(tela!=='entrada')await casa();(await navigator.serviceWorker?.getRegistration())?.update();ultimo=new Date().toISOString();if(sinc!=='off'){sinc='ok';pintaSinc();aviso(t('Tudo atualizado'))}}catch(e){falhou(e)}},
  async sair(){if(cur&&sinc!=='ok'){await grava();if(sinc!=='ok'){pergunta(t('Ainda há respostas não salvas'),t('Você está sem conexão. Se sair agora, elas serão perdidas.'),[[t('Continuar aqui'),null,'go'],[t('Sair mesmo assim'),()=>{loja.r(kp(cur.id));cur=null;A.sair()},'mal']]);return}}
-  cur=null;clearTimeout(timer);try{await Dados.sair()}catch{}eu=null;todos=[];meus=[];det=null;peds=[];aba='entrar';history.replaceState({},'');entrada()},
+  cur=null;clearTimeout(timer);try{await Dados.sair()}catch{}eu=null;todos=[];meus=[];det=null;peds=[];aba='entrar';history.replaceState({},'');kP=1;pP=modo==='equipe'?1:0;entrada()},
  async novo(b){const r=await Dados.criar(eu.id,b.dataset.v,{mail:eu.email});comeca(r)},
  async fam(b){const o=meus.find(r=>r.id===b.dataset.id),{visa,...d}=DS.family(o.dados,b.dataset.v);comeca(await Dados.criar(eu.id,b.dataset.v,d));aviso(t('Copiamos endereço e viagem. Complete os dados desta pessoa.'))},
  abrir(b){const r=meus.find(r=>r.id===b.dataset.id);if(aberto(r))comeca(r);else{history.pushState({v:'ler',id:r.id},'');leitura(r)}},
  apagar(b){pergunta(t('Excluir este rascunho?'),t('Todas as respostas serão apagadas e não dá para desfazer.'),[[t('Cancelar'),null,'go'],[t('Excluir'),async()=>{try{await Dados.apagar(b.dataset.id);loja.r(kp(b.dataset.id));todos=todos.filter(r=>r.id!==b.dataset.id);await A.casa()}catch(e){falhou(e)}},'mal']])},
  ir(b){if(dlg.open)dlg.close();ir(b.dataset.v)},falta(b){ir(b.dataset.v);erros=true;formulario();$('.q.ruim')?.scrollIntoView({block:'center'})},ant(){anda(-1)},prox(){anda(1)},
- menu(){dlg.innerHTML=`<h2>${h('Páginas')}</h2>${passos()}<div class="linha" style="margin-top:14px"><button data-a="fechar">${h('Fechar')}</button><button class="lk" data-a="sairform">${h('Sair do formulário')}</button></div>`;dlg.onclick=null;dlg.showModal();dlg.querySelector('[aria-current]')?.scrollIntoView({block:'center'})},
+ menu(){dlg.innerHTML=`<h2>${h('Páginas')}</h2>${blocoArq()}${passos()}<div class="linha" style="margin-top:14px"><button data-a="fechar">${h('Fechar')}</button><button class="lk" data-a="sairform">${h('Sair do formulário')}</button></div>`;dlg.onclick=null;dlg.showModal();dlg.querySelector('[aria-current]')?.scrollIntoView({block:'center'})},
  fechar(){dlg.close()},async sairform(){dlg.close();await A.casa()},
+ arq(){if(J.h&&J.pede){J.h.requestPermission({mode:'readwrite'}).then(p=>{J.pede=p!=='granted';if(!J.pede)gravaArq(true);pintaArq()}).catch(()=>{});return}
+  const B=[];if(podeArq())B.push([t(J.h?'Trocar arquivo':'Conectar arquivo (salva sozinho)'),()=>A.conecta(),J.h?'':'go']);if(J.h)B.push([t('Desconectar'),()=>{idb('readwrite',o=>o.delete(eu.id+cur.id)).catch(()=>{});J.h=null;J.nome='';pintaArq()}]);B.push([t('Baixar cópia'),()=>A.baixar()],[t('Abrir uma cópia'),()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>i.files[0]&&leArq(i.files[0]);i.click()}]);
+  pergunta(t('Arquivo JSON'),t('Uma cópia das suas respostas no seu aparelho. Ela tem dados pessoais: não use em computador compartilhado.'),B,`<p class="p">${esc(stArq())}</p>`)},
+ async conecta(){try{const x=await showSaveFilePicker({suggestedName:nomeArq(cur),types:[{description:'JSON',accept:{'application/json':['.json']}}]});Object.assign(J,{h:x,id:cur.id,nome:x.name,pede:false,quando:''});idb('readwrite',o=>o.put(x,eu.id+cur.id)).catch(()=>{});gravaArq(true);pintaArq();aviso(t('Arquivo conectado. Ele será salvo a cada alteração.'))}catch(e){if(e.name!=='AbortError')aviso(t(ERR.outro))}},
  mais(b){const[r,k]=at(b.dataset.p);r[k].push({});mudou();formulario(true)},tira(b){const[r,k]=at(b.dataset.p);r[k].splice(+b.dataset.i,1);for(const q of Object.keys(cur.dados._q||{}))if(q.startsWith(b.dataset.p+'.'))cur.dados._q[q]=false;mudou();formulario(true)},
  enviar(){const n=DS.stats(cur.dados).pend.length;pergunta(t(n?'Enviar com {n} pendência(s)?':'Enviar para a Saes?',{n}),t(n?'A equipe pode começar, mas vai precisar do que falta.':'A nossa equipe vai revisar e falar com você.'),[[t('Ainda não')],[t('Enviar'),async()=>{try{if(await grava({situacao:'enviado'})){cur=null;aviso(t('Enviado para a equipe Saes'));await A.casa()}}catch(e){falhou(e)}},'go']])},
  filtro(b){filtro=b.dataset.v;pintaPainel()},async detalhe(b){history.pushState({v:'det',id:b.dataset.id},'');await detalhe(b.dataset.id,'pend')},guia(b){guia=b.dataset.v;pintaDet()},
@@ -203,14 +247,14 @@ const A={
  dped(b){pergunta(t('Pedir ao cliente'),t('Ajuste o texto. O cliente vai ler assim que entrar.'),[[t('Cancelar')],[t('Enviar pedido'),async()=>{const v=dlg.querySelector('textarea').value.trim();if(v)try{await Dados.pedir(det.id,v);await detalhe(det.id);aviso(t('Pedido enviado'))}catch(e){falhou(e)}},'go']],`<textarea class="msg" style="min-height:130px" maxlength="1000" aria-label="${h('Novo pedido')}">${esc(b.dataset.v)}</textarea>`)},
  async tiraped(b){await Dados.tirarPedido(b.dataset.id);await detalhe(det.id)},async salvanota(){nota=$('#nota').value;await Dados.anotar(det.id,nota);aviso(t('Notas salvas'))},
  editar(){comeca(det)},imprimir(){print()},
- baixar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(det,null,1)],{type:'application/json'}));a.download=`ds160-${det.visto}-${nomeR(det).replace(/[^\p{L}\d]+/gu,'_')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+ baixar(){const r=cur||det,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pacote(r)],{type:'application/json'}));a.download=nomeArq(r);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 };
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();b.disabled=true;try{await A[b.dataset.a](b)}catch(x){falhou(x)}finally{b.disabled=false}});
-addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f;if(!f)return;const b=e.target.querySelector('button.go'),er=$('#err');if(b.disabled)return;b.disabled=true;if(er)er.textContent='';
+addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f;if(!f)return;const b=e.target.querySelector('button.go'),er=e.target.querySelector('.err'),cp=n=>e.target.elements[n];if(b.disabled)return;b.disabled=true;if(er)er.textContent='';
  try{const v=i=>document.getElementById(i)?.value.trim();
-  if(f==='entrar'){const u=await Dados.entrar(v('em'),$('#pw').value,!!$('#mant')?.checked);if(modo==='equipe'&&u.papel!=='equipe'){await Dados.sair();er.textContent=t('Esta conta é de cliente. Use a aba Sou cliente.')}else await entrou(u)}
-  if(f==='nova'){const u=await Dados.cadastrar(v('nm'),v('em'),$('#pw').value,lg);if(u)await entrou(u);else{aba='entrar';entrada();pergunta(t('Confirme seu e-mail'),t('Enviamos um link de confirmação. Depois de clicar nele, volte aqui e entre.'),[[t('Entendi'),null,'go']])}}
-  if(f==='esqueci'){await Dados.esqueci(v('em'));aba='entrar';entrada();aviso(t('Se houver uma conta com esse e-mail, o link chega em instantes.'))}
+  if(f==='entrar'){const u=await Dados.entrar(cp('email').value.trim(),cp('senha').value,!!cp('mant')?.checked);if(modo==='equipe'&&u.papel!=='equipe'){await Dados.sair();er.textContent=t('Esta conta é de cliente. Entre pelo lado do cliente.')}else await entrou(u)}
+  if(f==='nova'){const u=await Dados.cadastrar(v('nm'),cp('email').value.trim(),cp('senha').value,lg);if(u)await entrou(u);else{aba='entrar';entrada();pergunta(t('Confirme seu e-mail'),t('Enviamos um link de confirmação. Depois de clicar nele, volte aqui e entre.'),[[t('Entendi'),null,'go']])}}
+  if(f==='esqueci'){await Dados.esqueci(cp('email').value.trim());aba='entrar';entrada();aviso(t('Se houver uma conta com esse e-mail, o link chega em instantes.'))}
   if(f==='pedir'){await Dados.pedir(det.id,v('np'));await detalhe(det.id);aviso(t('Pedido enviado'))}
   if(f==='senha'){await Dados.novaSenha($('#ns').value);dlg.close();aviso(t('Senha alterada'));await entrou(await Dados.sessao())}
  }catch(x){if(er&&er.isConnected)er.textContent=t(ERR[x.cod]||ERR.outro);else falhou(x)}finally{b.disabled=false}});
@@ -236,5 +280,5 @@ Dados.aoRecuperar(()=>{dlg.onclick=null;dlg.innerHTML=`<h2>${h('Criar nova senha
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.fonts?.load('700 100px "Exo 2"').catch(()=>{});
 (async()=>{let u=null;try{u=await Dados.sessao()}catch{}if(u)await entrou(u);else inicio()})();
-window.__t={get cur(){return cur},grava};
+window.__t={portal(k,p){cancelAnimationFrame(anim);kP=k;pP=p;posiciona()},get cur(){return cur},grava};
 })();

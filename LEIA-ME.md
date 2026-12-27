@@ -24,6 +24,13 @@ Pense em um prédio: o **GitHub** é a fachada (as telas, públicas). O **Supaba
 ## Por que o token do GitHub não vai para o cliente
 Um token entregue ao navegador pode ser copiado por qualquer cliente. Como seria o mesmo para todos, quem o copiasse leria e apagaria os dados de todos. Esconder na tela não impede. A chave *publishable* cumpre o mesmo papel (única, automática) sem esse risco, porque o banco confere o login a cada leitura e gravação.
 
+## Salvamento
+1. **Navegador:** cada resposta é guardada na hora.
+2. **Nuvem:** com o Supabase ligado, sobe sozinha em cerca de um segundo.
+3. **Arquivo JSON:** no formulário, clique em *Arquivo JSON* > *Conectar arquivo*. No Chrome e no Edge do computador, o arquivo é regravado a cada alteração. No celular, no Firefox e no Safari, use *Baixar cópia* e *Abrir uma cópia*.
+
+O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilhado.
+
 ## Atualizar o sistema
 Suba os arquivos novos no GitHub. O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
@@ -35,7 +42,8 @@ Suba os arquivos novos no GitHub. O botão **Salvo** no topo também sincroniza:
 | `js/idiomas.js` | textos em espanhol |
 | `js/dados.js` | nuvem e demonstração |
 | `js/app.js` | telas |
-| `src/intro.src.js` | abertura 3D (código aberto para editar) |
+| `js/terra.js` | imagens da Terra (NASA Blue Marble, domínio público) |
+| `src/` | abertura 3D aberta para editar: `rio.js`, `globo.js`, `novayork.js`, `comum.js` e o diretor `intro.src.js` |
 | `sql/supabase.sql` | tabelas e regras de acesso |
 
 Para mudar a abertura: `npm i three esbuild` e depois
