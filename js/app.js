@@ -1,0 +1,240 @@
+/* Telas do sistema: abertura, entrada, painel do cliente, formulário e painel da equipe. */
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),raiz=$('#app'),dlg=$('#dlg'),cena=$('#cena');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loja={g(k,o=localStorage){try{return o.getItem(k)}catch{return null}},s(k,v,o=localStorage){try{o.setItem(k,v)}catch{}},r(k){try{localStorage.removeItem(k)}catch{}}};
+
+/* ── idioma ── */
+let lg=loja.g('saes_idioma')==='es'?'es':'pt';
+const falta=window.__falta=new Set();
+const tr=(l,s,o)=>{let x=s;if(l==='es'&&s){x=ES[s];if(x===undefined){falta.add(s);x=s}}return o?x.replace(/\{(\w+)\}/g,(_,k)=>o[k]):x};
+const t=(s,o)=>tr(lg,s,o),h=(s,o)=>esc(t(s,o));
+const BAND={pt:'<svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" fill="#009739"/><path d="M15 2.4 27 10.5 15 18.6 3 10.5z" fill="#FEDD00"/><circle cx="15" cy="10.5" r="4.4" fill="#012169"/><path d="M10.8 9.6c3-.5 6 .4 8.2 2.5" stroke="#fff" stroke-width=".9" fill="none"/></svg>',
+ es:'<svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" fill="#AA151B"/><rect y="5.25" width="30" height="10.5" fill="#F1BF00"/><rect x="6.5" y="8" width="4" height="5" rx="1" fill="#AA151B"/></svg>'};
+const btIdi=()=>{const o=lg==='pt'?'es':'pt',n=o==='es'?'Español':'Português';return`<button class="idi" data-a="idioma" lang="${o}" aria-label="${o==='es'?'Cambiar a español':'Mudar para português'}">${BAND[o]}<b>${n}</b></button>`};
+const NAS={'Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Do not have I-20 yet':'Ainda não tenho o I-20'};
+const SIT={editando:'Em preenchimento',enviado:'Enviado',analise:'Em análise',devolvido:'Devolvido para ajuste',concluido:'Concluído'};
+const ERR={login:'E-mail ou senha incorretos.',confirmar:'Confirme seu e-mail pelo link que enviamos e tente de novo.',existe:'Já existe uma conta com esse e-mail. Use a opção Entrar.',senha:'Escolha uma senha mais forte, com pelo menos 10 caracteres.',espera:'Muitas tentativas. Espere alguns minutos.',rede:'Sem conexão. Verifique a internet.',sessao:'Sua sessão terminou. Entre de novo.',demo:'Na demonstração não há envio de e-mail.',outro:'Não foi possível concluir. Tente de novo em instantes.'};
+const quando=x=>{const d=new Date(x);return d.toLocaleString(lg==='es'?'es':'pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
+const pais=(c,l=lg)=>{try{return new Intl.DisplayNames([l==='es'?'es':'pt-BR'],{type:'region'}).of(c)||c}catch{return c}};
+let av;const aviso=s=>{$('#aviso').textContent=s;clearTimeout(av);av=setTimeout(()=>$('#aviso').textContent='',4200)};
+const falhou=e=>{console.error(e.cod||e.message);if(e.cod==='sessao'){eu=null;entrada();}aviso(t(ERR[e.cod]||ERR.outro))};
+function pergunta(tit,tx,bts,html=''){dlg.innerHTML=`<h2>${esc(tit)}</h2>${tx?`<p>${esc(tx)}</p>`:''}${html}<div class="linha" style="margin-top:18px">${bts.map((b,i)=>`<button data-b="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div>`;
+ dlg.onclick=e=>{const b=e.target.closest('[data-b]');if(b){dlg.close();bts[b.dataset.b][1]?.()}};if(!dlg.open)dlg.showModal()}
+const logo=()=>`<img class="logo" src="${esc(CONFIG.logo)}" alt="Saes Professional Services" data-logo>`;
+addEventListener('error',e=>{if(e.target.matches?.('[data-logo]')){const s=document.createElement('span');s.className='marca';s.innerHTML='SAES<small>Professional Services</small>';e.target.replaceWith(s)}},true);
+
+let eu=null,tela='',modo='cliente',aba='entrar',ani=null;
+
+/* ── abertura e entrada ── */
+const LEG=['Do Brasil para o mundo','Português, español, English','Estudar, conhecer, viver outra cultura','Estados Unidos'];
+function abrirCena(rapido){if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
+ try{ani=Abertura.start(cena,{reduced:rapido,onCaption:i=>{const p=$('.intro');if(!p)return;p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},onEnd:()=>{cl();if(!tela)entrada()}});window.__ani=ani}catch(e){ani=null;cl();if(!tela)entrada()}}
+const fecharCena=()=>{ani?.dispose();ani=null;cena.hidden=true};
+function inicio(){tela='';cena.hidden=false;const pula=matchMedia('(prefers-reduced-motion:reduce)').matches||loja.g('saes_viu',sessionStorage);
+ raiz.innerHTML=pula?'':`<div class="intro"><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;loja.s('saes_viu','1',sessionStorage);abrirCena(!!pula)}
+function entrada(){tela='entrada';cena.hidden=false;if(!ani)abrirCena(true);const eq=modo==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci';
+ raiz.innerHTML=`<div class="barra">${btIdi()}</div><div class="entrada"><section class="cartao">${logo()}
+ <div class="abas" role="tablist"><button role="tab" aria-selected="${!eq}" data-a="modo" data-v="cliente">${h('Sou cliente')}</button><button role="tab" aria-selected="${eq}" data-a="modo" data-v="equipe">${h('Equipe Saes')}</button></div>
+ <h1 style="font-size:25px">${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
+ <p class="p">${h(esq?'Enviaremos um link para o seu e-mail.':eq?'Acesso exclusivo para colaboradores da Saes.':'Preencha com calma. Tudo é salvo automaticamente e a nossa equipe prepara o formulário oficial para você.')}</p>
+ <form data-f="${esq?'esqueci':nov?'nova':'entrar'}">${nov?`<label class="c">${h('Nome completo')}<input id="nm" required maxlength="120" autocomplete="name"></label>`:''}
+ <label class="c">${h('E-mail')}<input id="em" type="email" required autocomplete="username" inputmode="email"></label>
+ ${esq?'':`<label class="c">${h('Senha')}<input id="pw" type="password" required ${nov?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"'}></label>`}
+ ${nov?`<p class="p">${h('Use pelo menos 10 caracteres.')}</p><label class="cb"><input type="checkbox" id="lgpd" required><span>${h('Autorizo a Saes Professional Services a guardar meus dados para preparar o meu pedido de visto. Posso pedir a exclusão quando quiser.')}</span></label>`:''}
+ ${!nov&&!esq&&Dados.nuvem?`<label class="cb"><input type="checkbox" id="mant"><span>${h('Manter conectado neste aparelho')}</span></label>`:''}
+ <p class="erro" id="err" role="alert"></p><button class="go larga">${h(esq?'Enviar link':nov?'Criar conta':'Entrar')}</button></form>
+ <div class="linha" style="justify-content:center">${eq?'':`<button class="lk" data-a="aba" data-v="${nov?'entrar':'nova'}">${h(nov?'Já tenho conta':'Criar minha conta')}</button>`}${nov?'':`<button class="lk" data-a="aba" data-v="${esq?'entrar':'esqueci'}">${h(esq?'Voltar':'Esqueci a senha')}</button>`}</div>
+ ${Dados.nuvem?'':`<div class="demo"><b>${h('Modo demonstração')}</b><br>${h('Dados fictícios, salvos só neste navegador. Não use informações reais.')}<button class="larga" data-a="demo" data-v="${eq?'equipe':'cliente'}">${h(eq?'Entrar como equipe de exemplo':'Entrar como cliente de exemplo')}</button></div>`}
+ </section></div>`}
+async function entrou(u){eu=u;if(!u){entrada();return}fecharCena();if(u.idioma!==lg&&!loja.g('saes_idioma')){lg=u.idioma}document.documentElement.lang=lg==='es'?'es':'pt-BR';
+ history.replaceState({v:'casa'},'');await casa()}
+const casa=()=>eu.papel==='equipe'?painel():cliente();
+
+/* ── topo e sincronização ── */
+let sinc='ok',ultimo=null;
+const topo=()=>`${Dados.nuvem?'':`<div class="fdemo">${h('Demonstração: dados fictícios, só neste navegador')}</div>`}<header class="topo"><button class="lk" data-a="casa" aria-label="${h('Início')}" style="text-decoration:none">${logo()}</button><div class="meio"></div><button class="sinc" data-a="sinc" id="sinc"></button>${btIdi()}<button class="sair" data-a="sair" aria-label="${h('Sair')}"><b>${h('Sair')}</b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></header>`;
+function pintaSinc(){const b=$('#sinc');if(!b)return;b.className='sinc '+({ok:'',pend:'pend',off:'off'}[sinc]);b.innerHTML=`<i></i>${h(sinc==='pend'?'Salvando':sinc==='off'?'Sem conexão':'Salvo')}`;b.title=t('Sincronizar agora')+(ultimo?' · '+quando(ultimo):'')}
+const mostra=html=>{raiz.innerHTML=topo()+html;pintaSinc()};
+const carregando=()=>mostra(`<p class="car">${h('Carregando')}</p>`);
+
+/* ── rascunho aberto: salva sozinho e resolve conflitos ── */
+let cur=null,base=null,timer=0,fila=Promise.resolve(),pag='',erros=false;
+const kp=id=>'saes_pend_'+id;
+function abre(r){const p=loja.g(kp(r.id));cur=r;base=JSON.parse(JSON.stringify(r.dados));
+ if(p)try{const x=JSON.parse(p);if(x.dono===eu.id){cur.dados=Dados.juntar(x.base,x.dados,r.dados);mudou()}}catch{loja.r(kp(r.id))}}
+function mudou(){sinc='pend';pintaSinc();loja.s(kp(cur.id),JSON.stringify({dono:eu.id,base,dados:cur.dados}));clearTimeout(timer);timer=setTimeout(()=>grava(),1200)}
+function grava(extra){clearTimeout(timer);const c=cur;if(!c)return Promise.resolve();
+ return fila=fila.catch(()=>{}).then(async()=>{
+  for(let i=0;i<4;i++){const env=JSON.parse(JSON.stringify(c.dados));const{visa,...dados}=env;
+   if(!extra&&JSON.stringify(env)===JSON.stringify(base)){sinc='ok';loja.r(kp(c.id));pintaSinc();return true}
+   try{const r=await Dados.gravar(c.id,c.rev,{dados:Dados.nuvem?dados:env,...extra});
+    if(r){c.rev=r.rev;c.situacao=r.situacao;c.em=ultimo=r.em;if(cur===c)base=env;const novo=JSON.stringify(c.dados)!==JSON.stringify(env);if(!novo){sinc='ok';loja.r(kp(c.id))}pintaSinc();return true}
+    const s=await Dados.um(c.id);                       // outra pessoa salvou antes: junta e tenta de novo
+    c.dados=Dados.juntar(base,c.dados,s.dados);base=JSON.parse(JSON.stringify(s.dados));c.rev=s.rev;
+    if(eu.papel!=='equipe'&&!['editando','devolvido'].includes(s.situacao)){c.situacao=s.situacao;loja.r(kp(c.id));sinc='ok';pintaSinc();aviso(t('Este rascunho já está com a equipe e não pode ser alterado agora.'));return false}
+   }catch(e){sinc='off';pintaSinc();if(e.cod==='sessao')throw e;if(extra)throw e;timer=setTimeout(()=>grava(),8000);return false}}
+  return false})}
+addEventListener('online',()=>cur&&sinc!=='ok'&&grava());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&sinc==='pend')grava()});
+
+/* ── cliente: início ── */
+let meus=[],peds=[];
+async function cliente(){tela='cliente';if(cur&&sinc!=='ok')await grava();cur=null;carregando();
+ try{meus=await Dados.meus(eu.id);peds=await Dados.pedidos(meus.map(r=>r.id))}catch(e){falhou(e);if(!eu)return}pintaCliente()}
+const nomeR=r=>[r.dados.giv,r.dados.sur].filter(Boolean).join(' ')||t('Sem nome ainda');
+const aberto=r=>['editando','devolvido'].includes(r.situacao);
+function pintaCliente(){const pa=peds.filter(p=>!p.feito);
+ mostra(`<div class="wrap"><h1>${h('Olá, {n}',{n:eu.nome.split(' ')[0]||eu.email})}</h1>
+ ${pa.length||peds.length?`<section class="ficha"><h2>${h('Pedidos da equipe Saes')}</h2>${peds.map(p=>`<label class="ped ${p.feito?'ok':''}"><input type="checkbox" data-ped="${esc(p.id)}" ${p.feito?'checked':''}><span class="tx">${esc(p.texto)}</span></label>`).join('')}<p class="p">${h('Marque quando tiver respondido ou enviado.')}</p></section>`:''}
+ ${meus.map(r=>{const s=DS.stats(r.dados),ed=aberto(r);return`<section class="ficha dest"><div class="linha"><div class="cresce"><h2>${esc(nomeR(r))}</h2><span class="p">${esc(r.visto)}, ${h(DS.VISA[r.visto].n)}</span></div><span class="st ${esc(r.situacao)}">${h(SIT[r.situacao])}</span></div>
+  <div class="linha" style="margin:14px 0 8px"><span class="pct">${s.pct}%</span><span class="cresce">${h(s.pend.length?s.pend.length===1?'Falta 1 resposta':'Faltam {n} respostas':'Tudo preenchido',{n:s.pend.length})}</span></div><div class="prog"><i style="width:${s.pct}%"></i></div>
+  <div class="linha" style="margin-top:16px"><button data-a="abrir" data-id="${esc(r.id)}">${h(ed?'Continuar preenchendo':'Ver respostas')}</button>${ed||r.visto==='F2'?'':''}${r.visto==='F1'?`<button data-a="fam" data-id="${esc(r.id)}" data-v="F2" style="background:none;color:#fff">${h('Adicionar cônjuge ou filho (F2)')}</button>`:r.visto==='B2'?`<button data-a="fam" data-id="${esc(r.id)}" data-v="B2" style="background:none;color:#fff">${h('Adicionar familiar')}</button>`:''}${r.situacao==='editando'&&meus.length>1?`<button class="lk" style="color:#fff;border:0;background:none" data-a="apagar" data-id="${esc(r.id)}">${h('Excluir')}</button>`:''}</div></section>`}).join('')}
+ <h2 style="margin:30px 0 12px">${h(meus.length?'Começar outro formulário':'Qual visto você vai pedir?')}</h2><div class="vistos">${Object.entries(DS.VISA).map(([k,v])=>`<button data-a="novo" data-v="${k}"><b>${k}</b><strong>${h(v.n)}</strong><span>${h(v.p)}</span></button>`).join('')}</div>
+ <p class="p" style="margin-top:26px">${h('Cada viajante precisa do próprio formulário, inclusive crianças. Este rascunho não é o DS-160 oficial: a equipe Saes usa as suas respostas para preenchê-lo, e você confere e assina no final.')}</p>
+ <p><a href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">${h('Falar com a Saes no WhatsApp')}</a></p></div>`)}
+
+/* ── formulário ── */
+const ICO={ok:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#55A891"/><path d="M5.8 10.2l2.8 2.8 5.6-6" stroke="#fff" stroke-width="2.2" fill="none"/></svg>',meio:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#fff" stroke="#E2AE53" stroke-width="3"/><path d="M10 2a8 8 0 0 1 0 16z" fill="#E2AE53"/></svg>',no:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#fff" stroke="#8b98a0" stroke-width="1.6"/></svg>'};
+const lista=()=>[...DS.pages(cur.dados),{id:'fim',pt:'Revisar e enviar',t:''}];
+const visto=p=>(cur.dados._s||{})[p.id];
+const estado=p=>p.id==='fim'?'no':!DS.errors(p,cur.dados).length?(p.optPage&&p.optPage(cur.dados)&&!visto(p)?'no':'ok'):visto(p)?'meio':'no';
+const NE={ok:'completa',meio:'com pendências',no:'não preenchida'};
+const passos=()=>`<ol class="passos">${lista().map(p=>{const e=estado(p);return`<li><button data-a="ir" data-v="${p.id}" ${p.id===pag?'aria-current="step"':''}>${ICO[e]}<span>${h(p.pt)}</span><span class="en" hidden>${h(NE[e])}</span></button></li>`}).join('')}</ol>`;
+const at=path=>{const p=path.split('.');let r=cur.dados;while(p.length>1)r=r[p.shift()];return[r,p[0]]};
+const opt=(o,l=lg)=>{const[e,p]=o.split('=');return[e,p?tr(l,p):e]};
+function campo(f,r,pre){const D=cur.dados;if(!DS.shown(f,r,D))return'';const en=f.en&&f.en!==f.pt?`<span class="en" lang="en">${esc(f.en)}</span>`:'';
+ if(f.t==='h')return`<h2 class="sec">${h(f.pt)}</h2>${f.tip?`<p class="dica">${h(f.tip)}</p>`:''}`;
+ const path=pre+f.k,id='f-'+path.replace(/\./g,'-'),tip=f.tip?`<p class="dica" id="${id}-d">${h(f.tip)}</p>`:'';
+ if(f.t==='fix')return`<div class="q"><span class="t">${h(f.pt)}</span>${en}<p>${f.k==='purpose'?h(D.visa==='B2'?'Visitante temporário (B)':'Estudante acadêmico ou de idiomas (F)'):h(DS.VISA[D.visa].n)+' ('+D.visa+')'}</p></div>`;
+ if(f.t==='rep'){const a=DS.rows(r,f),m=f.min||1;return`<div class="q"><span class="t">${h(f.pt)}</span>${en}${tip}${a.map((x,i)=>`<div class="it"><header><span>${i+1}</span>${a.length>m?`<button type="button" class="lk" data-a="tira" data-p="${path}" data-i="${i}">${h('Remover')}</button>`:''}</header>${f.fields.map(g=>campo(g,x,`${path}.${i}.`)).join('')}</div>`).join('')}${a.length<(f.max||20)?`<button type="button" data-a="mais" data-p="${path}">${h('Adicionar outro')}</button>`:''}</div>`}
+ const v=r[f.k]??'',na=f.na&&r[f.k+'_na'],m=erros?DS.check(f,r,D):'',du=(D._q||{})[path],b=`id="${id}" data-p="${path}" aria-describedby="${id}-e${f.tip?` ${id}-d`:''}"`;let c='';
+ const ops=(L,vz)=>`<option value="">${h(vz||'Escolha')}</option>`+L.map(([k,n])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(n)}</option>`).join('');
+ if(f.t==='yn')c=`<div class="op" role="radiogroup" aria-label="${h(f.pt)}">${[['YES','Sim'],['NO','Não']].map(([o,n],i)=>`<label><input type="radio" name="${id}" id="${id}${i?'-n':''}" data-p="${path}" value="${o}" ${v===o?'checked':''}>${h(n)}</label>`).join('')}</div>`;
+ else if(f.t==='sel')c=`<select ${b}>${ops(f.opts.map(o=>opt(o)))}</select>`;
+ else if(f.t==='country'){const L=DS.PAIS.map(k=>[k,pais(k)]).sort((x,y)=>x[1].localeCompare(y[1],lg));const topo=(lg==='es'?['CO','MX','PE','AR','EC','US','BR']:['BR','US','PT']).map(k=>[k,pais(k)]);c=`<select ${b}>${ops(topo.concat(L.filter(x=>!topo.some(y=>y[0]===x[0]))))}</select>`}
+ else if(f.t==='area')c=`<textarea ${b} maxlength="2000">${esc(v)}</textarea>`;
+ else if(f.t==='multi')c=`<div class="op">${f.opts.map(o=>{const[k,n]=opt(o);return`<label><input type="checkbox" id="${id}-${k}" data-m="${path}" value="${k}" ${(v||[]).includes(k)?'checked':''}>${esc(n)}</label>`}).join('')}</div>`;
+ else if(f.t==='docs')c=DS.VISA[D.visa].docs.map((d,i)=>`<div class="doc"><label for="${id}-${i}">${h(d)}</label><select id="${id}-${i}" data-d="${i}" data-k="${path}">${[['','Escolha'],['HAVE','Já tenho'],['WILL','Vou providenciar'],['NO','Não tenho']].map(([k,n])=>`<option value="${k}" ${(v[i]||'')===k?'selected':''}>${h(n)}</option>`).join('')}</select></div>`).join('');
+ else c=`<input ${b} type="${f.t==='date'?'date':f.kind==='mail'?'email':f.kind==='phone'?'tel':'text'}" ${f.t==='date'?'min="1900-01-01" max="2099-12-31"':'maxlength="140"'} ${f.t==='num'?'inputmode="numeric"':''} autocomplete="off" value="${esc(v)}" ${na?'disabled':''}>`;
+ const op=(f.opt||f.optw&&f.optw(r))&&!/opcional/.test(f.pt)?` <span class="p">(${h('opcional')})</span>`:'';
+ return`<div class="q ${m?'ruim':''} ${du?'duv':''}" data-c="${path}">${['yn','multi','docs'].includes(f.t)?`<span class="t">${h(f.pt)}${op}</span>`:`<label class="t" for="${id}">${h(f.pt)}${op}</label>`}${en}${c}${tip}<div class="erro" id="${id}-e">${m?h(m):''}</div>
+ <div class="pe">${f.na?`<label class="na"><input type="checkbox" id="${id}-na" data-na="${path}" ${na?'checked':''}>${h(NAS[f.na])}</label>`:''}<label class="dv"><input type="checkbox" id="${id}-dv" data-dv="${path}" ${du?'checked':''}>${h('Tenho dúvida')}</label></div></div>`}
+function formulario(mantem){tela='form';const L=lista();let i=L.findIndex(p=>p.id===pag);if(i<0){i=0;pag=L[0].id}const p=L[i],s=DS.stats(cur.dados),foco=mantem&&document.activeElement?.id,y=scrollY;
+ const corpo=p.id==='fim'?fim(s):`${p.note?`<div class="nota">${h(p.note)}</div>`:''}${p.optPage&&p.optPage(cur.dados)?`<div class="nota">${h('Página opcional para dependentes. Preencha se puder.')}</div>`:''}<form autocomplete="off">${p.f.map(f=>campo(f,cur.dados,'')).join('')}</form>`;
+ mostra(`<div class="prog mini" role="progressbar" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${h('Preenchido')}"><i style="width:${s.pct}%"></i></div><div class="fgrid"><nav class="lado" aria-label="${h('Páginas')}"><p style="margin:0 10px 10px"><b class="pct" style="font-size:32px;color:var(--verde)">${s.pct}%</b><br><span class="p">${esc(nomeR(cur))}, ${esc(cur.visto)}</span></p>${passos()}</nav>
+ <main class="fm"><h1>${h(p.pt)}</h1><p class="sub">${h('Página {a} de {b}',{a:i+1,b:L.length})}${p.t?`. DS-160: ${esc(p.t)}`:''}</p>${corpo}</main></div>
+ <footer class="rod"><button data-a="${i?'ant':'casa'}">${h(i?'Voltar':'Sair do formulário')}</button><button class="mn" data-a="menu">${s.pct}%</button>${p.id==='fim'?'':`<button class="go" data-a="prox">${h('Avançar')}</button>`}</footer>`);
+ if(mantem){scrollTo(0,y);if(foco)document.getElementById(foco)?.focus({preventScroll:true})}else scrollTo(0,0);
+ const n=$('nav.lado'),on=n?.querySelector('[aria-current]');if(on)n.scrollTop=on.offsetTop-220}
+function fim(s){const g={};s.pend.forEach(x=>(g[x.p.id]??={p:x.p,n:[]}).n.push(x));const c=DS.coherence(cur.dados);
+ return`<section class="ficha"><h2>${h(s.pend.length?'Ainda falta':'Tudo preenchido')}</h2>${s.pend.length?Object.values(g).map(x=>`<div class="ped"><div class="tx"><b>${h(x.p.pt)}</b><br><span class="p">${x.n.slice(0,4).map(y=>h(y.f.pt)).join('; ')}${x.n.length>4?` ${h('e mais {n}',{n:x.n.length-4})}`:''}</span></div><button data-a="falta" data-v="${x.p.id}">${h('Completar')}</button></div>`).join(''):`<p>${h('Confira as respostas pelo menu e envie para a nossa equipe.')}</p>`}</section>
+ ${s.duv.length?`<div class="nota">${h('Você marcou dúvida em {n} pergunta(s). A equipe vai ajudar com elas.',{n:s.duv.length})}</div>`:''}
+ ${c.length?`<section class="ficha"><h2>${h('Vale conferir')}</h2>${c.map(x=>`<div class="ped"><span class="tx">${h(x.m)}</span>${x.p==='sign'?'':`<button data-a="ir" data-v="${x.p}">${h('Ver')}</button>`}</div>`).join('')}</section>`:''}
+ ${eu.papel==='equipe'?`<button class="go" data-a="detalhe" data-id="${esc(cur.id)}">${h('Voltar ao painel do cliente')}</button>`:`<button class="go" data-a="enviar">${h('Enviar para a Saes')}</button><p class="p">${h('Depois de enviar, você só altera se a equipe devolver para ajuste.')}</p>`}`}
+function ir(id,push=true){erros=false;(cur.dados._s??={})[pag]=1;mudou();pag=id;erros=!!visto({id});if(push)history.pushState({v:'form',id:cur.id,p:id},'');formulario()}
+const anda=n=>{const L=lista(),i=L.findIndex(p=>p.id===pag);ir(L[Math.max(0,Math.min(L.length-1,i+n))].id)};
+function comeca(r){abre(r);const L=lista();pag=(L.find(p=>p.id!=='fim'&&!visto(p))||L.find(p=>p.id!=='fim'&&DS.errors(p,r.dados).length)||L[L.length-1]).id;erros=!!visto({id:pag});history.pushState({v:'form',id:r.id,p:pag},'');formulario()}
+
+/* ── respostas no formato do DS-160 ── */
+function respostas(r,copia){const D=r.dados,q=D._q||{};let out='';
+ for(const p of DS.pages(D)){out+=`<section class="ficha"><h2>${esc(p.t)}</h2><p class="p">${h(p.pt)}</p><dl style="margin:8px 0 0">`;let ant='';
+  DS.walk(p.f.flatMap(f=>f.t==='fix'?[{...f,t:'fixo'}]:[f]),D,D,(f,l,path)=>{const s=path.split('.');if(s.length>1){const g=s.slice(0,-1).join('.');if(g!==ant){ant=g;const pf=p.f.find(x=>x.k===s[0]);out+=`<div class="rs"><div class="cab">${esc(pf?.en||'')} ${+s[1]+1}</div></div>`}}
+   const fx=f.t==='fixo';let v=fx?f.val(D):f.t==='docs'?DS.VISA[D.visa].docs.map((d,i)=>`${t(d)}: ${t({HAVE:'Já tenho',WILL:'Vou providenciar',NO:'Não tenho'}[(l[f.k]||{})[i]]||'Sem resposta')}`).join('\n'):f.t==='multi'?(l[f.k]||[]).map(k=>opt(f.opts.find(o=>o.startsWith(k+'='))||k)[1]).join(', '):DS.official(f,l,D);
+   const m=fx?'':DS.check(f,l,D),e=!v;if(e&&!m)return;
+   out+=`<div class="rs"><dt>${esc(f.en||t(f.pt))}${q[path]?` <span class="st enviado">${h('Tem dúvida')}</span>`:''}</dt><dd class="${m?'f':''}" style="white-space:pre-line">${e?h('Sem resposta'):esc(v)}${m&&!e?`<br><span class="erro p">${h(m)}</span>`:''}</dd>${copia&&!e&&!p.extra?`<button data-a="copiar" data-v="${esc(v)}">${h('Copiar')}</button>`:''}</div>`});
+  out+='</dl></section>'}
+ return out}
+function leitura(r){tela='leitura';cur=null;mostra(`<div class="wrap"><button class="lk np" data-a="casa">${h('Voltar')}</button><h1>${esc(nomeR(r))}</h1><div class="nota">${h('Este rascunho está com a equipe Saes. Se precisar mudar algo, fale com a gente.')}</div>${respostas(r)}</div>`);scrollTo(0,0)}
+
+/* ── equipe ── */
+let todos=[],filtro='todos',busca='',det=null,guia='pend',nota='',dped=[];
+const FIL={todos:['Clientes',()=>1],incompletos:['Incompletos',(r,s)=>s.pct<100],enviados:['Para revisar',r=>r.situacao==='enviado'],duvidas:['Com dúvidas',(r,s)=>s.duv.length>0],parados:['Parados há 7 dias',r=>aberto(r)&&Date.now()-new Date(r.em)>6048e5]};
+async function painel(){tela='painel';if(cur&&sinc!=='ok')await grava();cur=null;if(!todos.length)carregando();try{todos=await Dados.todos()}catch(e){falhou(e);if(!eu)return}pintaPainel()}
+function pintaPainel(){const L=todos.map(r=>({r,s:DS.stats(r.dados)})),q=busca.toLowerCase(),V=L.filter(x=>FIL[filtro][1](x.r,x.s)&&(!q||(nomeR(x.r)+' '+x.r.cliente?.nome+' '+x.r.cliente?.email+' '+x.r.visto).toLowerCase().includes(q)));
+ mostra(`<div class="wrap"><h1>${h('Rascunhos dos clientes')}</h1><div class="nums">${Object.entries(FIL).map(([k,[n,f]])=>`<button data-a="filtro" data-v="${k}" aria-pressed="${k===filtro}"><b>${L.filter(x=>f(x.r,x.s)).length}</b>${h(n)}</button>`).join('')}</div>
+ <input type="search" id="busca" value="${esc(busca)}" placeholder="${h('Buscar por nome, e-mail ou visto')}" aria-label="${h('Buscar por nome, e-mail ou visto')}" style="width:100%;max-width:440px;margin-bottom:14px">
+ ${V.length?`<table class="tab"><thead><tr>${['Cliente','Visto','Preenchido','Pendências','Situação','Última alteração'].map(x=>`<th>${h(x)}</th>`).join('')}</tr></thead><tbody>${V.map(({r,s})=>`<tr data-a="detalhe" data-id="${esc(r.id)}"><td><button class="lk">${esc(nomeR(r))}</button><br><span class="p">${esc(r.cliente?.email||'')}</span></td><td data-l="${h('Visto')}">${esc(r.visto)}</td><td data-l="${h('Preenchido')}"><span class="prog"><i style="width:${s.pct}%"></i></span>${s.pct}%</td><td data-l="${h('Pendências')}">${s.pend.length}${s.duv.length?` <span class="st enviado">${h('{n} dúvida(s)',{n:s.duv.length})}</span>`:''}</td><td><span class="st ${esc(r.situacao)}">${h(SIT[r.situacao])}</span></td><td data-l="${h('Última alteração')}">${quando(r.em)}</td></tr>`).join('')}</tbody></table>`:`<p class="car">${h(todos.length?'Nenhum cliente neste filtro.':'Nenhum cliente começou ainda. Envie o link do sistema para o primeiro.')}</p>`}</div>`)}
+async function detalhe(id,g){if(cur&&sinc!=='ok')await grava();cur=null;tela='detalhe';if(g)guia=g;try{[det,nota,dped]=await Promise.all([Dados.um(id),Dados.nota(id),Dados.pedidos([id])])}catch(e){falhou(e);return}pintaDet();scrollTo(0,0)}
+function mensagem(r,s){const l=r.cliente?.idioma||'pt',x=(a,o)=>tr(l,a,o),g={};s.pend.forEach(y=>(g[y.p.id]??={p:y.p,n:new Set()}).n.add(x(y.f.pt)));
+ return x('Olá, {n}! Aqui é da Saes Professional Services.',{n:(r.cliente?.nome||'').split(' ')[0]})+'\n\n'+(s.pend.length?x('Para seguir com o seu DS-160, faltam estas informações:')+'\n\n'+Object.values(g).map(y=>`*${x(y.p.pt)}*\n${[...y.n].slice(0,12).map(z=>'- '+z).join('\n')}${y.n.size>12?'\n- '+x('e mais {n}',{n:y.n.size-12}):''}`).join('\n\n')+'\n\n'+x('Você pode completar no sistema, com o seu e-mail e senha.')+(Dados.nuvem?'\n'+location.origin+location.pathname:''):x('Recebemos todas as informações do seu rascunho. Obrigado!'))}
+/* transforma a dica da equipe em pedido educado, no idioma do cliente */
+function paraCliente(a,b){const l=det.cliente?.idioma||'pt',es=l==='es';if(b)return(es?'Por favor, envíe: ':'Por favor, envie: ')+tr(l,b);
+ const m=tr(l,a).match(es?/\b[Pp]ida ([^.]*)/:/(?:^|[ :])[Pp]eça ([^.]*)/);return m?(es?'Por favor, envíe ':'Por favor, envie ')+m[1].replace(es?/ del cliente| al cliente.*/g:/ do cliente| ao cliente.*/g,'')+'.':''}
+function pintaDet(){const r=det,D=r.dados,s=DS.stats(D),co=DS.coherence(D),di=DS.staffTips(D),G={pend:['Pendências',s.pend.length],dicas:['O que pedir',di.length],resp:['Respostas do DS-160'],pedidos:['Pedidos ao cliente',dped.filter(p=>!p.feito).length],notas:['Notas internas']};let c='';
+ if(guia==='pend'){const g={};s.pend.forEach(x=>(g[x.p.id]??={p:x.p,n:[]}).n.push(x));
+  c=`${co.length?`<section class="ficha"><h2>${h('Alertas')}</h2>${co.map(x=>`<div class="ped"><span class="tx">${h(x.m)}</span></div>`).join('')}</section>`:''}
+  ${s.duv.length?`<section class="ficha"><h2>${h('Dúvidas marcadas pelo cliente')}</h2>${s.duv.map(k=>{let q='';for(const p of DS.pages(D))DS.walk(p.f,D,D,(f,_,pa)=>{if(pa===k)q=`<b>${h(p.pt)}</b><br>${h(f.pt)}`});return q&&`<div class="ped"><span class="tx">${q}</span></div>`}).join('')}</section>`:''}
+  <section class="ficha"><h2>${h(s.pend.length?'Falta preencher':'Tudo preenchido')}</h2>${Object.values(g).map(x=>`<div class="ped"><div class="tx"><b>${h(x.p.pt)}</b> <span class="p">${x.n.length}</span><br><span class="p">${[...new Set(x.n.map(y=>t(y.f.pt)))].map(esc).join('; ')}</span></div></div>`).join('')}</section>
+  <section class="ficha"><h2>${h('Mensagem pronta para o cliente')}</h2><p class="p">${h('Escrita no idioma do cliente. Revise antes de enviar.')}</p><textarea class="msg" id="msg" aria-label="${h('Mensagem pronta para o cliente')}">${esc(mensagem(r,s))}</textarea><div class="linha" style="margin-top:10px"><button class="go" data-a="copmsg">${h('Copiar mensagem')}</button><button data-a="msgped">${h('Enviar como pedido no sistema')}</button></div></section>`}
+ else if(guia==='dicas')c=`<section class="ficha"><h2>${h('O que pedir a este cliente')}</h2><p class="p">${h('Sugestões geradas pelas respostas. Não substituem a avaliação de um advogado de imigração.')}</p>${di.map(x=>{const[a,b]=x.x.split('§'),tx=t(a)+(b?t(b):''),pc=paraCliente(a,b);return`<div class="dic n${x.lv}"><b>${h(x.g)}</b><span>${esc(tx)}</span>${pc?`<button data-a="dped" data-v="${esc(pc)}" class="np">${h('Pedir')}</button>`:'<span></span>'}<span class="p">${h(x.y)}</span></div>`}).join('')}</section>`;
+ else if(guia==='resp')c=`<div class="linha np"><button data-a="editar">${h('Abrir formulário e editar')}</button><button data-a="imprimir">${h('Imprimir ou salvar em PDF')}</button></div><p class="p">${h('Na ordem do DS-160, em inglês, maiúsculas e sem acento. Textos livres ficam como o cliente escreveu: traduza antes de copiar.')}</p>${respostas(r,true)}`;
+ else if(guia==='pedidos')c=`<section class="ficha"><h2>${h('Pedidos ao cliente')}</h2><p class="p">${h('O cliente vê estes pedidos assim que entra no sistema.')}</p><form data-f="pedir"><label class="c">${h('Novo pedido')}<textarea id="np" required maxlength="1000"></textarea></label><button class="go">${h('Adicionar pedido')}</button></form><div style="margin-top:16px">${dped.map(p=>`<div class="ped ${p.feito?'ok':''}"><span class="tx">${esc(p.texto)}</span><span class="p">${h(p.feito?'Respondido':'Aguardando')}</span><button class="lk" data-a="tiraped" data-id="${esc(p.id)}">${h('Remover')}</button></div>`).join('')||`<p class="p">${h('Nenhum pedido ainda.')}</p>`}</div></section>`;
+ else c=`<section class="ficha"><h2>${h('Notas internas')}</h2><p class="p">${h('Só a equipe vê estas notas.')}</p><textarea class="msg" id="nota" maxlength="8000" aria-label="${h('Notas internas')}">${esc(nota)}</textarea><button class="go" data-a="salvanota">${h('Salvar notas')}</button></section>`;
+ mostra(`<div class="wrap"><button class="lk np" data-a="casa">${h('Todos os clientes')}</button><div class="linha"><div class="cresce"><h1>${esc(nomeR(r))}</h1><p class="p">${esc(r.visto)}, ${h(DS.VISA[r.visto].n)}. ${esc(r.cliente?.nome||'')}, ${esc(r.cliente?.email||'')}. ${h('Última alteração')}: ${quando(r.em)}</p></div><span class="pct" style="color:var(--verde)">${s.pct}%</span></div><div class="prog"><i style="width:${s.pct}%"></i></div>
+ <div class="linha np" style="margin-top:14px"><label for="sit">${h('Situação')}</label><select id="sit">${Object.entries(SIT).map(([k,n])=>`<option value="${k}" ${k===r.situacao?'selected':''}>${h(n)}</option>`).join('')}</select><span class="cresce p">${h(aberto(r)?'O cliente pode editar.':'O cliente não pode editar.')}</span><button class="lk" data-a="baixar">${h('Baixar cópia')}</button><button class="lk" style="color:var(--erro)" data-a="apagar" data-id="${esc(r.id)}">${h('Excluir')}</button></div>
+ <div class="guias" role="tablist">${Object.entries(G).map(([k,[n,q]])=>`<button role="tab" aria-selected="${k===guia}" data-a="guia" data-v="${k}">${h(n)}${q?` (${q})`:''}</button>`).join('')}</div>${c}</div>`)}
+const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copiado'))}catch{aviso(t('Não foi possível copiar. Selecione o texto e copie.'))}};
+
+/* ── ações ── */
+const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa}[tela]||inicioTxt)();
+const inicioTxt=()=>{const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
+const A={
+ idioma(){lg=lg==='pt'?'es':'pt';loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x})},
+ pular(){ani?.skip()},modo(b){modo=b.dataset.v;aba='entrar';entrada()},aba(b){aba=b.dataset.v;entrada()},
+ async demo(b){await entrou(await Dados.entrar(b.dataset.v==='equipe'?'equipe@exemplo.com':'cliente@exemplo.com','saes-demo'))},
+ async casa(){history.pushState({v:'casa'},'');await casa()},
+ async sinc(){try{if(cur){await grava();const s=await Dados.um(cur.id);cur.dados=Dados.juntar(base,cur.dados,s.dados);base=JSON.parse(JSON.stringify(s.dados));cur.rev=s.rev;formulario(true)}else if(tela==='detalhe')await detalhe(det.id);else if(tela!=='entrada')await casa();(await navigator.serviceWorker?.getRegistration())?.update();ultimo=new Date().toISOString();if(sinc!=='off'){sinc='ok';pintaSinc();aviso(t('Tudo atualizado'))}}catch(e){falhou(e)}},
+ async sair(){if(cur&&sinc!=='ok'){await grava();if(sinc!=='ok'){pergunta(t('Ainda há respostas não salvas'),t('Você está sem conexão. Se sair agora, elas serão perdidas.'),[[t('Continuar aqui'),null,'go'],[t('Sair mesmo assim'),()=>{loja.r(kp(cur.id));cur=null;A.sair()},'mal']]);return}}
+  cur=null;clearTimeout(timer);try{await Dados.sair()}catch{}eu=null;todos=[];meus=[];det=null;peds=[];aba='entrar';history.replaceState({},'');entrada()},
+ async novo(b){const r=await Dados.criar(eu.id,b.dataset.v,{mail:eu.email});comeca(r)},
+ async fam(b){const o=meus.find(r=>r.id===b.dataset.id),{visa,...d}=DS.family(o.dados,b.dataset.v);comeca(await Dados.criar(eu.id,b.dataset.v,d));aviso(t('Copiamos endereço e viagem. Complete os dados desta pessoa.'))},
+ abrir(b){const r=meus.find(r=>r.id===b.dataset.id);if(aberto(r))comeca(r);else{history.pushState({v:'ler',id:r.id},'');leitura(r)}},
+ apagar(b){pergunta(t('Excluir este rascunho?'),t('Todas as respostas serão apagadas e não dá para desfazer.'),[[t('Cancelar'),null,'go'],[t('Excluir'),async()=>{try{await Dados.apagar(b.dataset.id);loja.r(kp(b.dataset.id));todos=todos.filter(r=>r.id!==b.dataset.id);await A.casa()}catch(e){falhou(e)}},'mal']])},
+ ir(b){if(dlg.open)dlg.close();ir(b.dataset.v)},falta(b){ir(b.dataset.v);erros=true;formulario();$('.q.ruim')?.scrollIntoView({block:'center'})},ant(){anda(-1)},prox(){anda(1)},
+ menu(){dlg.innerHTML=`<h2>${h('Páginas')}</h2>${passos()}<div class="linha" style="margin-top:14px"><button data-a="fechar">${h('Fechar')}</button><button class="lk" data-a="sairform">${h('Sair do formulário')}</button></div>`;dlg.onclick=null;dlg.showModal();dlg.querySelector('[aria-current]')?.scrollIntoView({block:'center'})},
+ fechar(){dlg.close()},async sairform(){dlg.close();await A.casa()},
+ mais(b){const[r,k]=at(b.dataset.p);r[k].push({});mudou();formulario(true)},tira(b){const[r,k]=at(b.dataset.p);r[k].splice(+b.dataset.i,1);for(const q of Object.keys(cur.dados._q||{}))if(q.startsWith(b.dataset.p+'.'))cur.dados._q[q]=false;mudou();formulario(true)},
+ enviar(){const n=DS.stats(cur.dados).pend.length;pergunta(t(n?'Enviar com {n} pendência(s)?':'Enviar para a Saes?',{n}),t(n?'A equipe pode começar, mas vai precisar do que falta.':'A nossa equipe vai revisar e falar com você.'),[[t('Ainda não')],[t('Enviar'),async()=>{try{if(await grava({situacao:'enviado'})){cur=null;aviso(t('Enviado para a equipe Saes'));await A.casa()}}catch(e){falhou(e)}},'go']])},
+ filtro(b){filtro=b.dataset.v;pintaPainel()},async detalhe(b){history.pushState({v:'det',id:b.dataset.id},'');await detalhe(b.dataset.id,'pend')},guia(b){guia=b.dataset.v;pintaDet()},
+ copiar(b){copiar(b.dataset.v)},copmsg(){copiar($('#msg').value)},
+ async msgped(){await Dados.pedir(det.id,$('#msg').value.replace(/\*/g,'').slice(0,1000));await detalhe(det.id,'pedidos');aviso(t('Pedido enviado'))},
+ dped(b){pergunta(t('Pedir ao cliente'),t('Ajuste o texto. O cliente vai ler assim que entrar.'),[[t('Cancelar')],[t('Enviar pedido'),async()=>{const v=dlg.querySelector('textarea').value.trim();if(v)try{await Dados.pedir(det.id,v);await detalhe(det.id);aviso(t('Pedido enviado'))}catch(e){falhou(e)}},'go']],`<textarea class="msg" style="min-height:130px" maxlength="1000" aria-label="${h('Novo pedido')}">${esc(b.dataset.v)}</textarea>`)},
+ async tiraped(b){await Dados.tirarPedido(b.dataset.id);await detalhe(det.id)},async salvanota(){nota=$('#nota').value;await Dados.anotar(det.id,nota);aviso(t('Notas salvas'))},
+ editar(){comeca(det)},imprimir(){print()},
+ baixar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(det,null,1)],{type:'application/json'}));a.download=`ds160-${det.visto}-${nomeR(det).replace(/[^\p{L}\d]+/gu,'_')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+};
+addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();b.disabled=true;try{await A[b.dataset.a](b)}catch(x){falhou(x)}finally{b.disabled=false}});
+addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f;if(!f)return;const b=e.target.querySelector('button.go'),er=$('#err');if(b.disabled)return;b.disabled=true;if(er)er.textContent='';
+ try{const v=i=>document.getElementById(i)?.value.trim();
+  if(f==='entrar'){const u=await Dados.entrar(v('em'),$('#pw').value,!!$('#mant')?.checked);if(modo==='equipe'&&u.papel!=='equipe'){await Dados.sair();er.textContent=t('Esta conta é de cliente. Use a aba Sou cliente.')}else await entrou(u)}
+  if(f==='nova'){const u=await Dados.cadastrar(v('nm'),v('em'),$('#pw').value,lg);if(u)await entrou(u);else{aba='entrar';entrada();pergunta(t('Confirme seu e-mail'),t('Enviamos um link de confirmação. Depois de clicar nele, volte aqui e entre.'),[[t('Entendi'),null,'go']])}}
+  if(f==='esqueci'){await Dados.esqueci(v('em'));aba='entrar';entrada();aviso(t('Se houver uma conta com esse e-mail, o link chega em instantes.'))}
+  if(f==='pedir'){await Dados.pedir(det.id,v('np'));await detalhe(det.id);aviso(t('Pedido enviado'))}
+  if(f==='senha'){await Dados.novaSenha($('#ns').value);dlg.close();aviso(t('Senha alterada'));await entrou(await Dados.sessao())}
+ }catch(x){if(er&&er.isConnected)er.textContent=t(ERR[x.cod]||ERR.outro);else falhou(x)}finally{b.disabled=false}});
+addEventListener('input',e=>{const x=e.target;if(x.id==='busca'){busca=x.value;const p=x.selectionStart;pintaPainel();const n=$('#busca');n.focus();n.setSelectionRange(p,p);return}
+ const p=x.dataset.p;if(!p||!cur||x.type==='radio'||x.tagName==='SELECT')return;const[r,k]=at(p);r[k]=x.value;mudou()});
+addEventListener('change',async e=>{const x=e.target,d=x.dataset;
+ if(d.ped){const p=peds.find(p=>p.id===d.ped);p.feito=x.checked;pintaCliente();Dados.feito(p.id,p.feito).catch(falhou);return}
+ if(x.id==='sit'){const s=x.value;try{const r=await Dados.gravar(det.id,det.rev,{situacao:s});if(!r)aviso(t('O cliente acabou de alterar. Atualizamos a tela, tente de novo.'));else aviso(t('Situação alterada'));await detalhe(det.id)}catch(z){falhou(z)}return}
+ if(!cur)return;const D=cur.dados;
+ if(d.na){const[r,k]=at(d.na);r[k+'_na']=x.checked;if(x.checked)r[k]='';mudou();formulario(true);return}
+ if(d.dv){(D._q??={})[d.dv]=x.checked;x.closest('.q').classList.toggle('duv',x.checked);mudou();return}
+ if(d.m){const[r,k]=at(d.m);let a=new Set(r[k]||[]);if(x.checked){if(x.value==='none')a=new Set();else a.delete('none');a.add(x.value)}else a.delete(x.value);r[k]=[...a];mudou();formulario(true);return}
+ if(d.k){D[d.k]={...(D[d.k]||{}),[d.d]:x.value};mudou();return}
+ if(!d.p)return;const[r,k]=at(d.p);r[k]=x.value;mudou();
+ if(x.type==='radio'||x.tagName==='SELECT'){formulario(true);return}
+ let f=null;DS.walk(DS.pages(D).find(p=>p.id===pag).f,D,D,(g,_,pa)=>{if(pa===d.p)f=g});const m=x.value&&f?DS.check(f,r,D):'',q=x.closest('.q');q.classList.toggle('ruim',!!m);q.querySelector('.erro').textContent=m?t(m):''});
+addEventListener('popstate',async e=>{const s=e.state||{};if(dlg.open)dlg.close();if(!eu)return;
+ if(s.v==='form'&&cur?.id===s.id){pag=s.p;erros=!!visto({id:pag});formulario()}else if(s.v==='det')await detalhe(s.id);else if(s.v==='form'){try{const r=await Dados.um(s.id);if(eu.papel==='equipe'||aberto(r)){abre(r);pag=s.p;formulario()}else leitura(r)}catch(x){falhou(x)}}else await casa()});
+
+/* ── partida ── */
+document.documentElement.lang=lg==='es'?'es':'pt-BR';
+Dados.aoRecuperar(()=>{dlg.onclick=null;dlg.innerHTML=`<h2>${h('Criar nova senha')}</h2><form data-f="senha"><label class="c">${h('Nova senha')}<input id="ns" type="password" minlength="10" required autocomplete="new-password"></label><button class="go">${h('Salvar senha')}</button></form>`;if(!dlg.open)dlg.showModal()});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.fonts?.load('700 100px "Exo 2"').catch(()=>{});
+(async()=>{let u=null;try{u=await Dados.sessao()}catch{}if(u)await entrou(u);else inicio()})();
+window.__t={get cur(){return cur},grava};
+})();

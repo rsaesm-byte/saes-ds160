@@ -1,0 +1,378 @@
+/* Motor do rascunho DS-160: perguntas, regras, porcentagem e dicas.
+   Ordem e perguntas conferidas com o modelo público do DS-160 (B2, F1 e F2). */
+window.DS=(()=>{
+'use strict';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const plus=(days,from)=>{const d=from?new Date(from+'T12:00'):new Date();d.setDate(d.getDate()+days);return iso(d)};
+const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const age=b=>{const n=new Date(),d=new Date(b+'T12:00');let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a};
+const MON='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
+const usDate=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v.slice(8)+'-'+MON[+v.slice(5,7)-1]+'-'+v.slice(0,4):v;
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ºª°]/g,'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-');
+const PAIS='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF MM BI CV KH CM CA CF TD CL CN CO KM CD CG CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ NA NR NP NL NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK KN LC VC SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+const EN={US:'UNITED STATES OF AMERICA',KP:'KOREA, DEMOCRATIC REPUBLIC OF (NORTH)',KR:'KOREA, REPUBLIC OF (SOUTH)',CD:'CONGO, DEMOCRATIC REPUBLIC OF THE',CG:'CONGO, REPUBLIC OF THE',MM:'BURMA',CZ:'CZECH REPUBLIC',TR:'TURKEY',CI:"COTE D'IVOIRE"};
+const nomeEN=new Intl.DisplayNames(['en'],{type:'region'});
+const paisEN=c=>EN[c]||plain(nomeEN.of(c)||c).toUpperCase();
+const STATE=('ALABAMA|ALASKA|ARIZONA|ARKANSAS|CALIFORNIA|COLORADO|CONNECTICUT|DELAWARE|DISTRICT OF COLUMBIA|FLORIDA|GEORGIA|HAWAII|IDAHO|ILLINOIS|INDIANA|IOWA|KANSAS|KENTUCKY|LOUISIANA|MAINE|MARYLAND|MASSACHUSETTS|MICHIGAN|MINNESOTA|MISSISSIPPI|MISSOURI|MONTANA|NEBRASKA|NEVADA|NEW HAMPSHIRE|NEW JERSEY|NEW MEXICO|NEW YORK|NORTH CAROLINA|NORTH DAKOTA|OHIO|OKLAHOMA|OREGON|PENNSYLVANIA|PUERTO RICO|RHODE ISLAND|SOUTH CAROLINA|SOUTH DAKOTA|TENNESSEE|TEXAS|UTAH|VERMONT|VIRGINIA|WASHINGTON|WEST VIRGINIA|WISCONSIN|WYOMING').split('|');
+// opções no formato "INGLÊS=tradução"
+const L=s=>s.split('|');
+const UNIT=L('YEAR(S)=Ano(s)|MONTH(S)=Mês(es)|WEEK(S)=Semana(s)|DAY(S)=Dia(s)|LESS THAN 24 HOURS=Menos de 24 horas');
+const REL=L('PARENT=Pai ou mãe|SPOUSE=Cônjuge|CHILD=Filho(a)|OTHER RELATIVE=Outro parente|FRIEND=Amigo(a)|OTHER=Outro');
+const USSTATUS=L('U.S. CITIZEN=Cidadão americano|U.S. LEGAL PERMANENT RESIDENT (LPR)=Residente permanente (green card)|NONIMMIGRANT=Visto temporário|OTHER/I DON\'T KNOW=Outro / não sei');
+const JOB=L('AGRICULTURE=Agricultura|ARTIST/PERFORMER=Artista|BUSINESS=Negócios / administração|COMMUNICATIONS=Comunicação|COMPUTER SCIENCE=Informática / TI|CULINARY/FOOD SERVICES=Culinária / alimentação|EDUCATION=Educação|ENGINEERING=Engenharia|GOVERNMENT=Governo|HOMEMAKER=Do lar|LEGAL PROFESSION=Direito|MEDICAL/HEALTH=Saúde|MILITARY=Militar|NATURAL SCIENCE=Ciências naturais|NOT EMPLOYED=Sem emprego|PHYSICAL SCIENCES=Ciências físicas|RELIGIOUS VOCATION=Religioso|RESEARCH=Pesquisa|RETIRED=Aposentado|SOCIAL SCIENCE=Ciências sociais|STUDENT=Estudante|OTHER=Outro');
+const NOJOB=['HOMEMAKER','RETIRED','NOT EMPLOYED'];
+const SOCIAL=L('NONE=Nenhuma|FACEBOOK|FLICKR|GOOGLE+|INSTAGRAM|LINKEDIN|MYSPACE|PINTEREST|REDDIT|TUMBLR|TWITTER=X / Twitter|VINE|VKONTAKTE (VK)|YOUTUBE');
+
+/* ───────────── construtores de campo ─────────────
+   k chave · en/pt pergunta · t tipo · na caixa "não se aplica" · opt opcional · w(linha,D) quando aparece · tip dica · c(v,linha,D) checagem extra */
+const F=(t,k,en,pt,o={})=>({t,k,en,pt,...o});
+const T=(...a)=>F('text',...a),DT=(...a)=>F('date',...a),YN=(...a)=>F('yn',...a),AR=(...a)=>F('area',...a);
+const S=(k,en,pt,opts,o)=>F('sel',k,en,pt,{opts,...o});
+const C=(k,en,pt,o)=>F('country',k,en,pt,o),US=(k,en,pt,o)=>S(k,en,pt,STATE,o);
+const R=(k,en,pt,fields,o)=>F('rep',k,en,pt,{fields,...o});
+const H=(en,pt,o={})=>({t:'h',en,pt,...o});
+const DNA='Does Not Apply',DNK='Do Not Know';
+const yes=k=>r=>r[k]==='YES', no=k=>r=>r[k]==='NO';
+const both=(w,o)=>({...o,w:o&&o.w?(r,d)=>w(r,d)&&o.w(r,d):w});
+const when=(w,list)=>list.map(f=>both(w,f));
+const NAME={kind:'name'};
+const past={c:v=>v>today()?'A data não pode ser no futuro.':''};
+const future={c:v=>v<today()?'A data precisa ser no futuro.':''};
+const PHONE={kind:'phone'},MAIL={kind:'mail'};
+const addr=(p,w)=>[T(p+'st1','Street Address (Line 1)','Endereço (linha 1)'),T(p+'st2','Street Address (Line 2)','Endereço (linha 2, opcional)',{opt:1}),T(p+'city','City','Cidade'),
+  T(p+'state','State/Province','Estado',{na:DNA}),T(p+'zip','Postal Zone/ZIP Code','CEP',{na:DNA}),C(p+'country','Country/Region','País')].map(f=>w?both(w,f):f);
+const usAddr=(p,w,zipReq)=>[T(p+'st1','U.S. Street Address (Line 1)','Endereço nos EUA (linha 1)'),T(p+'st2','U.S. Street Address (Line 2)','Endereço nos EUA (linha 2, opcional)',{opt:1}),T(p+'city','City','Cidade'),US(p+'state','State','Estado'),
+  T(p+'zip','ZIP Code (if known)','CEP americano (se souber)',{opt:!zipReq,kind:'zip'})].map(f=>w?both(w,f):f);
+const EXPL='Explain';
+
+const isF=d=>d.visa!=='B2', isF1=d=>d.visa==='F1', isF2=d=>d.visa==='F2';
+const VISA={
+ B2:{n:'Turismo ou tratamento médico',p:'Passeio, visita a família e amigos ou tratamento de saúde.',purpose:'TEMP. BUSINESS OR PLEASURE VISITOR (B)',spec:'TOURISM/MEDICAL TREATMENT (B2)',
+  docs:['Passaporte válido (e os antigos com visto americano, se houver)','Comprovante da taxa e do agendamento','Página de confirmação do DS-160 (nós geramos)','Provas de vínculo com o seu país: emprego, estudo, família, bens','Prova de como a viagem será paga','Tratamento médico: laudo e carta do médico ou hospital nos EUA']},
+ F1:{n:'Estudante',p:'Curso acadêmico ou de idioma, com I‑20 emitido pela escola.',purpose:'ACADEMIC OR LANGUAGE STUDENT (F)',spec:'STUDENT (F1)',
+  docs:['Passaporte válido','Formulário I-20 assinado por você e pela escola','Comprovante da taxa SEVIS (I-901)','Comprovante da taxa do visto e do agendamento','Página de confirmação do DS-160 (nós geramos)','Histórico escolar, diplomas e testes exigidos pela escola','Provas de como vai pagar estudo e moradia']},
+ F2:{n:'Dependente de estudante',p:'Cônjuge ou filho solteiro menor de 21 anos de quem tem F1.',purpose:'ACADEMIC OR LANGUAGE STUDENT (F)',spec:'',
+  docs:['Passaporte válido','I-20 próprio do dependente, emitido pela escola do F1','Cópia do I-20 e do visto do F1 (se já emitido)','Certidão de casamento (cônjuge) ou de nascimento (filho)','Comprovante da taxa do visto e do agendamento','Página de confirmação do DS-160 (nós geramos)','Provas de sustento da família']}};
+
+/* ───────────── perguntas de segurança ───────────── */
+const sec=(n,list)=>({id:'sec'+n,t:'Security and Background: Part '+n,pt:'Segurança e antecedentes, parte '+n,
+ note:'Responda sempre a verdade. Um "Sim" não significa recusa automática, mas uma informação falsa pode impedir vistos futuros. Na dúvida, marque "Tenho dúvida" e nós ajudamos.',
+ f:list.flatMap(([en,pt,vw],i)=>[YN(`s${n}_${i}`,en,pt,vw?{w:(r,d)=>vw(d)}:{}),AR(`s${n}_${i}x`,EXPL,'Explique o que aconteceu, quando e onde',{w:(r,d)=>r[`s${n}_${i}`]==='YES'&&(!vw||vw(d))})])});
+const SEC=[
+sec(1,[['Do you have a communicable disease of public health significance? (Such as active tuberculosis and certain sexually transmitted infections.)','Você tem doença contagiosa de importância para a saúde pública (como tuberculose ativa)?'],
+['Do you have a mental or physical disorder that poses or is likely to pose a threat to the safety or welfare of yourself or others?','Você tem transtorno mental ou físico que represente ameaça à sua segurança ou à de outros?'],
+['Are you or have you ever been a drug abuser or addict?','Você é ou já foi usuário abusivo ou dependente de drogas?']]),
+sec(2,[['Have you ever been arrested or convicted for any offense or crime, even though subject of a pardon, amnesty, or other similar action?','Você já foi preso ou condenado por qualquer crime, mesmo que perdoado ou anistiado?'],
+['Have you ever violated, or engaged in a conspiracy to violate, any law relating to controlled substances?','Você já violou, ou conspirou para violar, lei sobre substâncias controladas?'],
+['Are you coming to the United States to engage in prostitution or unlawful commercialized vice or have you been engaged in prostitution or procuring prostitutes within the past 10 years?','Você vai aos EUA para prostituição ou exploração ilegal, ou esteve envolvido nisso nos últimos 10 anos?'],
+['Have you ever been involved in, or do you seek to engage in, money laundering?','Você já se envolveu, ou pretende se envolver, em lavagem de dinheiro?'],
+['Have you ever committed or conspired to commit a human trafficking offense in the United States or outside the United States?','Você já cometeu ou conspirou para cometer tráfico de pessoas?'],
+['Have you ever knowingly aided, abetted, assisted or colluded with an individual who has committed, or conspired to commit a severe human trafficking offense?','Você já ajudou, de propósito, alguém que cometeu tráfico grave de pessoas?'],
+['Are you the spouse, son, or daughter of an individual who has committed or conspired to commit a human trafficking offense and have you within the last five years, knowingly benefited from the trafficking activities?','Você é cônjuge ou filho de alguém que cometeu tráfico de pessoas e se beneficiou disso nos últimos cinco anos?']]),
+sec(3,[['Do you seek to engage in espionage, sabotage, export control violations, or any other illegal activity while in the United States?','Você pretende praticar espionagem, sabotagem ou outra atividade ilegal nos EUA?'],
+['Do you seek to engage in terrorist activities while in the United States or have you ever engaged in terrorist activities?','Você pretende praticar ou já praticou atividades terroristas?'],
+['Have you ever or do you intend to provide financial assistance or other support to terrorists or terrorist organizations?','Você já deu ou pretende dar apoio financeiro ou outro a terroristas?'],
+['Are you a member or representative of a terrorist organization?','Você é membro ou representante de organização terrorista?'],
+['Are you the spouse, son, or daughter of an individual who has engaged in terrorist activity, including providing financial assistance or other support, in the last five years?','Você é cônjuge ou filho de alguém que praticou ou apoiou terrorismo nos últimos cinco anos?'],
+['Have you ever ordered, incited, committed, assisted, or otherwise participated in genocide?','Você já participou de genocídio?'],
+['Have you ever committed, ordered, incited, assisted, or otherwise participated in torture?','Você já participou de tortura?'],
+['Have you committed, ordered, incited, assisted, or otherwise participated in extrajudicial killings, political killings, or other acts of violence?','Você já participou de execuções, assassinatos políticos ou outros atos de violência?'],
+['Have you ever engaged in the recruitment or the use of child soldiers?','Você já recrutou ou usou crianças-soldado?'],
+['Have you, while serving as a government official, been responsible for or directly carried out, at any time, particularly severe violations of religious freedom?','Como autoridade do governo, você já foi responsável por violações graves da liberdade religiosa?'],
+['Have you ever been directly involved in the establishment or enforcement of population controls forcing a woman to undergo an abortion against her free choice or a man or a woman to undergo sterilization against his or her free will?','Você já participou de controle populacional com aborto ou esterilização forçados?'],
+['Have you ever been directly involved in the coercive transplantation of human organs or bodily tissue?','Você já participou de transplante forçado de órgãos ou tecidos?']]),
+sec(4,[['Have you ever sought to obtain or assist others to obtain a visa, entry into the United States, or any other United States immigration benefit by fraud or willful misrepresentation or other unlawful means?','Você já tentou obter, ou ajudou alguém a obter, visto ou benefício imigratório dos EUA por fraude ou mentira?'],
+['Have you ever been removed or deported from any country?','Você já foi removido ou deportado de algum país?']]),
+sec(5,[['Have you ever withheld custody of a U.S. citizen child outside the United States from a person granted legal custody by a U.S. court?','Você já reteve fora dos EUA uma criança americana cuja guarda legal foi dada a outra pessoa por um tribunal americano?'],
+['Have you voted in the United States in violation of any law or regulation?','Você já votou nos EUA violando a lei?'],
+['Have you ever renounced United States citizenship for the purposes of avoiding taxation?','Você já renunciou à cidadania americana para evitar impostos?'],
+['Have you attended a public elementary school on student (F) status or a public secondary school after November 30, 1996 without reimbursing the school?','Você já estudou em escola pública americana com status F sem reembolsar a escola (ensino médio, após 30/11/1996)?',isF]])];
+
+/* ───────────── cônjuge ───────────── */
+const married=d=>['MARRIED','COMMON LAW MARRIAGE','CIVIL UNION/DOMESTIC PARTNERSHIP'].includes(d.marital);
+const SP=[T('sp_sur','Surnames','Sobrenomes',NAME),T('sp_giv','Given Names','Nomes',NAME),DT('sp_dob','Date of Birth','Data de nascimento',past),C('sp_nat','Country/Region of Origin (Nationality)','Nacionalidade'),T('sp_bcity','City of Birth','Cidade de nascimento',{na:DNK}),C('sp_bcountry','Country/Region of Birth','País de nascimento')];
+
+/* ───────────── páginas do formulário ───────────── */
+const PAGES=[
+{id:'start',t:'Getting Started',pt:'Início',f:[
+ S('post','Select a location where you will be applying for this visa','Onde você vai pedir o visto',L('BRASILIA, BRAZIL|PORTO ALEGRE, BRAZIL|RECIFE, BRAZIL|RIO DE JANEIRO, BRAZIL|SAO PAULO, BRAZIL|OTHER=Outro consulado|TO BE DEFINED=Ainda não sei')),
+ T('postx','Other location','Cidade e país do consulado',{w:r=>r.post==='OTHER'})]},
+{id:'pers1',t:'Personal Information 1',pt:'Dados pessoais 1',f:[
+ T('sur','Surnames','Sobrenomes',{...NAME,tip:'Todos os sobrenomes, como estão no passaporte.'}),
+ T('giv','Given Names','Nomes',{...NAME,tip:'Nome e nomes do meio, como no passaporte. Sem primeiro nome no passaporte? Escreva FNU.'}),
+ T('native','Full Name in Native Alphabet','Nome completo no alfabeto nativo',{na:DNA,kind:'native',tip:'Aqui pode usar acentos.'}),
+ YN('oth','Have you ever used other names (i.e., maiden, religious, professional, alias, etc.)?','Já usou outros nomes (solteira, religioso, profissional, apelido)?',{tip:'Quem mudou de nome ao casar responde Sim e informa o nome de solteiro(a).'}),
+ R('oths','Other Names Used','Outros nomes',[T('sur','Other Surnames Used','Outro sobrenome',NAME),T('giv','Other Given Names Used','Outro nome',NAME)],{w:yes('oth')}),
+ YN('tele','Do you have a telecode that represents your name?','Você tem um telecode que represente seu nome?',{tip:'Telecode são números usados para nomes em alfabetos não latinos. Brasileiros normalmente respondem Não.'}),
+ T('telesur','Telecode Surnames','Telecode do sobrenome',{w:yes('tele')}),T('telegiv','Telecode Given Names','Telecode do nome',{w:yes('tele')}),
+ S('sex','Sex','Sexo',L('MALE=Masculino|FEMALE=Feminino')),
+ S('marital','Marital Status','Estado civil',L('MARRIED=Casado(a)|COMMON LAW MARRIAGE=União estável|CIVIL UNION/DOMESTIC PARTNERSHIP=União civil / parceria doméstica|SINGLE=Solteiro(a)|WIDOWED=Viúvo(a)|DIVORCED=Divorciado(a)|LEGALLY SEPARATED=Separado(a) legalmente|OTHER=Outro'),{tip:'A resposta muda as páginas seguintes: casado abre a página do cônjuge, divorciado abre a do ex-cônjuge.'}),
+ AR('maritalx',EXPL,'Explique',{w:r=>r.marital==='OTHER'}),
+ DT('dob','Date of Birth','Data de nascimento',past),T('bcity','City of Birth','Cidade de nascimento'),T('bstate','State/Province of Birth','Estado de nascimento',{na:DNA}),C('bcountry','Country/Region of Birth','País de nascimento')]},
+{id:'pers2',t:'Personal Information 2',pt:'Dados pessoais 2',f:[
+ C('nat','Country/Region of Origin (Nationality)','País de origem (nacionalidade)'),
+ YN('onat','Do you hold or have you held any nationality other than the one indicated above?','Tem ou já teve outra nacionalidade?'),
+ R('onats','Other Nationalities','Outras nacionalidades',[C('c','Other Country/Region of Origin (Nationality)','País'),YN('p','Do you hold a passport for this country/region?','Tem passaporte desse país?'),T('n','Passport Number','Número do passaporte',{w:yes('p')})],{w:yes('onat')}),
+ YN('pr','Are you a permanent resident of a country/region other than your country/region of origin (nationality) indicated above?','É residente permanente de outro país?'),
+ R('prs','Permanent Residence','Residência permanente',[C('c','Other Permanent Resident Country/Region','País')],{w:yes('pr')}),
+ T('nid','National Identification Number','Número de identificação nacional',{na:DNA,tip:'Brasileiros costumam informar o CPF.'}),
+ T('ssn','U.S. Social Security Number','Número do seguro social americano',{na:DNA,tip:'Só para quem já teve esse número nos EUA. Caso contrário, marque Não se aplica.'}),
+ T('itin','U.S. Taxpayer ID Number','Número de contribuinte nos EUA',{na:DNA})]},
+{id:'travel',t:'Travel Information',pt:'Dados da viagem',f:[
+ F('fix','purpose','Purpose of Trip to the U.S.','Motivo da viagem',{val:d=>VISA[d.visa].purpose}),
+ F('fix','spec','Specify','Especifique',{w:(r,d)=>!isF2(d),val:d=>VISA[d.visa].spec,tip:'Já definido pelo visto escolhido.'}),
+ S('f2rel','Specify','Especifique',L('SPOUSE OF AN F1 (F2)=Cônjuge de F1|CHILD OF AN F1 (F2)=Filho(a) de F1'),{w:(r,d)=>isF2(d)}),
+ H('Principal Applicant Information','Dados de quem tem o F1',{w:(r,d)=>isF2(d)}),
+ T('prsur','Surnames of Principal Applicant','Sobrenomes do titular',{...NAME,w:(r,d)=>isF2(d)}),T('prgiv','Given Names of Principal Applicant','Nomes do titular',{...NAME,w:(r,d)=>isF2(d)}),
+ YN('plans','Have you made specific travel plans?','Já tem planos definidos de viagem?',{tip:'Sem passagem comprada, responda Não e informe datas aproximadas. Evite comprar passagem antes de ter o visto.'}),
+ ...when(yes('plans'),[DT('arr','Date of Arrival in U.S.','Data de chegada',future),T('arrfl','Arrival Flight (if known)','Voo de chegada (se souber)',{opt:1}),T('arrcity','Arrival City','Cidade de chegada'),
+  DT('dep','Date of Departure from U.S.','Data de saída',{c:(v,r)=>r.arr&&v<r.arr?'A saída não pode ser antes da chegada.':''}),T('depfl','Departure Flight (if known)','Voo de saída (se souber)',{opt:1}),T('depcity','Departure City','Cidade de saída'),
+  R('locs','Locations you plan to visit in the U.S.','Lugares que pretende visitar',[T('l','Location','Lugar')])]),
+ ...when(no('plans'),[DT('arr2','Intended Date of Arrival','Data prevista de chegada',{...future,tip:'Aluno F1 só pode entrar nos EUA a partir de 30 dias antes do início do curso indicado no I-20.'}),F('num','stay','Intended Length of Stay in U.S.','Tempo previsto nos EUA',{w:r=>r.stayu!=='LESS THAN 24 HOURS'}),S('stayu','Length of Stay (unit)','Unidade de tempo',UNIT)]),
+ H('Address Where You Will Stay in the U.S.','Endereço onde vai ficar nos EUA',{tip:'Sem planos definidos, preencha só se já souber.'}),...usAddr('us').map(f=>({...f,optw:r=>r.plans!=='YES'})),
+ S('payer','Person/Entity Paying for Your Trip','Quem paga a viagem',L('SELF=Eu mesmo|OTHER PERSON=Outra pessoa|PRESENT EMPLOYER=Empregador atual|EMPLOYER IN THE U.S.=Empregador nos EUA|OTHER COMPANY/ORGANIZATION=Outra empresa ou organização'),{tip:'Precisa combinar com sua renda e com os documentos que você levar.'}),
+ ...when(r=>r.payer==='OTHER PERSON',[T('pysur','Surnames of Person Paying for Trip','Sobrenomes de quem paga',NAME),T('pygiv','Given Names of Person Paying for Trip','Nomes de quem paga',NAME),T('pytel','Telephone Number','Telefone',PHONE),T('pymail','Email Address','E-mail',{...MAIL,na:DNA}),S('pyrel','Relationship to You','Relação com você',REL),
+  YN('pysame','Is the address of the party paying for your trip the same as your Home or Mailing Address?','O endereço de quem paga é o mesmo que o seu?'),...addr('py',no('pysame'))]),
+ ...when(r=>r.payer==='OTHER COMPANY/ORGANIZATION',[T('poname','Name of Company/Organization Paying for Trip','Nome da empresa ou organização'),T('potel','Telephone Number','Telefone',PHONE),T('porel','Relationship to You','Relação com você'),...addr('po')])]},
+{id:'comp',t:'Travel Companions Information',pt:'Quem viaja com você',f:[
+ YN('comp','Are there other persons traveling with you?','Outras pessoas viajam com você?',{tip:'Conte família e amigos, mesmo que já tenham visto.'}),
+ YN('grp','Are you traveling as part of a group or organization?','Viaja como parte de um grupo ou organização?',{w:yes('comp')}),
+ T('grpn','Group Name','Nome do grupo',{w:r=>r.comp==='YES'&&r.grp==='YES'}),
+ R('comps','Persons Traveling with You','Pessoas que viajam com você',[T('sur','Surnames','Sobrenomes',NAME),T('giv','Given Names','Nomes',NAME),S('rel','Relationship with Person','Relação',REL)],{w:r=>r.comp==='YES'&&r.grp==='NO'})]},
+{id:'prev',t:'Previous U.S. Travel Information',pt:'Viagens anteriores aos EUA',f:[
+ YN('been','Have you ever been in the U.S.?','Já esteve nos EUA?'),
+ R('beens','Last U.S. Visits (up to five)','Últimas visitas (até cinco)',[DT('d','Date Arrived','Data de chegada',past),F('num','n','Length of Stay','Tempo de permanência',{w:r=>r.u!=='LESS THAN 24 HOURS'}),S('u','Unit','Unidade',UNIT)],{w:yes('been'),max:5}),
+ YN('dl','Do you or did you ever hold a U.S. Driver\'s License?','Tem ou já teve carteira de motorista americana?',{w:yes('been')}),
+ R('dls','U.S. Driver\'s Licenses','Carteiras de motorista',[T('n','Driver\'s License Number','Número',{na:DNK}),US('s','State of Driver\'s License','Estado')],{w:r=>r.been==='YES'&&r.dl==='YES'}),
+ YN('vis','Have you ever been issued a U.S. Visa?','Já recebeu um visto americano?'),
+ ...when(yes('vis'),[DT('visd','Date Last Visa Was Issued','Data do último visto',past),T('visn','Visa Number','Número do visto',{na:DNK,tip:'É o número vermelho no canto inferior direito do visto.'}),YN('vis1','Are you applying for the same type of visa?','Está pedindo o mesmo tipo de visto?'),YN('vis2','Are you applying in the same country or location where the visa above was issued, and is this country or location your place of principal residence?','Está pedindo no mesmo país em que recebeu o visto, e é onde você mora?'),YN('vis3','Have you been ten-printed?','Já coletaram suas dez digitais?'),
+  YN('vis4','Has your U.S. Visa ever been lost or stolen?','Seu visto já foi perdido ou roubado?'),F('num','vis4y','Enter year visa was lost or stolen','Ano da perda ou roubo',{w:yes('vis4')}),AR('vis4x',EXPL,'Explique',{w:yes('vis4')}),
+  YN('vis5','Has your U.S. Visa ever been cancelled or revoked?','Seu visto já foi cancelado ou revogado?'),AR('vis5x',EXPL,'Explique',{w:yes('vis5')})]),
+ YN('ref','Have you ever been refused a U.S. Visa, or been refused admission to the United States, or withdrawn your application for admission at the port of entry?','Já teve visto negado, entrada recusada ou desistiu da entrada na fronteira?',{tip:'O consulado tem esse histórico. Se já foi negado, responda Sim e conte mês, ano, local e tipo de visto.'}),AR('refx',EXPL,'Explique',{w:yes('ref')}),
+ YN('pet','Has anyone ever filed an immigrant petition on your behalf with the United States Citizenship and Immigration Services?','Alguém já fez petição de imigrante para você no USCIS?'),AR('petx',EXPL,'Explique',{w:yes('pet')})]},
+{id:'contact',t:'Address and Phone Information',pt:'Endereço, telefone e redes sociais',f:[
+ H('Home Address','Endereço residencial'),...addr('h'),
+ YN('same','Is your Mailing Address the same as your Home Address?','O endereço de correspondência é o mesmo?'),...addr('m',no('same')),
+ T('tel','Primary Phone Number','Telefone principal',{...PHONE,tip:'Com código do país e da cidade. Ex.: +55 15 99999-0000.'}),T('tel2','Secondary Phone Number','Telefone secundário',{...PHONE,na:DNA}),T('telw','Work Phone Number','Telefone do trabalho',{...PHONE,na:DNA}),
+ YN('otel','Have you used any other phone numbers during the last five years?','Usou outros números nos últimos cinco anos?'),R('otels','Additional Phone Numbers','Outros telefones',[T('n','Additional Phone Number','Telefone',PHONE)],{w:yes('otel')}),
+ T('mail','Email Address','E-mail',MAIL),
+ YN('omail','Have you used any other email addresses during the last five years?','Usou outros e-mails nos últimos cinco anos?'),R('omails','Additional Email Addresses','Outros e-mails',[T('n','Additional Email Address','E-mail',MAIL)],{w:yes('omail')}),
+ R('soc','Social Media: list each platform used within the last five years','Redes sociais usadas nos últimos cinco anos',[S('p','Social Media Provider/Platform','Rede social',SOCIAL),T('u','Social Media Identifier','Nome de usuário',{kind:'free',w:r=>r.p&&r.p!=='NONE'})],{tip:'Informe o usuário, nunca a senha. Inclua contas antigas usadas nos últimos cinco anos.'}),
+ YN('osoc','Do you wish to provide information about your presence on any other websites or applications you have used within the last five years to create or share content?','Quer informar outros sites ou apps em que publicou conteúdo nos últimos cinco anos?'),
+ R('osocs','Additional Social Media','Outros sites ou apps',[T('p','Additional Social Media Platform','Site ou app'),T('u','Additional Social Media Handle','Nome de usuário',{kind:'free'})],{w:yes('osoc')})]},
+{id:'pass',t:'Passport Information',pt:'Passaporte',f:[
+ S('ptype','Passport/Travel Document Type','Tipo de passaporte',L('REGULAR=Comum|OFFICIAL=Oficial|DIPLOMATIC=Diplomático|LAISSEZ-PASSER|OTHER=Outro'),{tip:'O passaporte de turista é o comum.'}),AR('ptypex',EXPL,'Explique',{w:r=>r.ptype==='OTHER'}),
+ T('pnum','Passport/Travel Document Number','Número do passaporte',{kind:'pass',tip:'No brasileiro: duas letras e seis números.'}),T('pbook','Passport Book Number','Número do livreto',{na:DNA,tip:'O passaporte brasileiro não tem esse número. Marque Não se aplica.'}),
+ C('pcountry','Country/Authority that Issued Passport/Travel Document','País que emitiu'),T('pcity','City Where Issued','Cidade de emissão'),T('pstate','State/Province Where Issued (if shown on passport)','Estado de emissão (se constar)',{opt:1}),C('pwhere','Country/Region Where Issued','País onde foi emitido'),
+ DT('piss','Issuance Date','Data de emissão',past),DT('pexp','Expiration Date','Data de validade',{na:'No Expiration',...future}),
+ YN('lost','Have you ever lost a passport or had one stolen?','Já perdeu ou teve passaporte roubado?'),R('losts','Lost or Stolen Passports','Passaportes perdidos ou roubados',[T('n','Passport/Travel Document Number','Número',{na:DNK}),C('c','Country/Authority that Issued Passport','País emissor'),AR('x',EXPL,'Explique')],{w:yes('lost')})]},
+{id:'uscon',t:'U.S. Point of Contact Information',pt:'Contato nos Estados Unidos',note:'Pode ser pessoa, hotel, empresa ou escola. Preencha a pessoa, a organização ou as duas. Para F1, normalmente é a escola do I-20.',f:[
+ T('csur','Contact Person: Surnames','Sobrenomes do contato',{...NAME,na:DNK}),T('cgiv','Contact Person: Given Names','Nomes do contato',{...NAME,na:DNK}),
+ T('corg','Organization Name','Nome da organização',{na:DNK,cna:r=>r.corg_na&&(r.csur_na||r.cgiv_na)?'Informe uma pessoa ou uma organização.':''}),
+ S('crel','Relationship to You','Relação com você',L('RELATIVE=Parente|SPOUSE=Cônjuge|FRIEND=Amigo(a)|BUSINESS ASSOCIATE=Contato de negócios|EMPLOYER=Empregador|SCHOOL OFFICIAL=Funcionário da escola|OTHER=Outro (ex.: hotel)')),
+ ...usAddr('c'),T('ctel','Phone Number','Telefone',PHONE),T('cmail','Email Address','E-mail',{...MAIL,na:DNA})]},
+{id:'fam',t:'Family Information: Relatives',pt:'Família',f:[
+ ...[['fa',"Father's",'do pai'],['mo',"Mother's",'da mãe']].flatMap(([p,e,b])=>[H(e+' Full Name and Date of Birth','Dados '+b),T(p+'sur','Surnames','Sobrenomes '+b,{...NAME,na:DNK}),T(p+'giv','Given Names','Nomes '+b,{...NAME,na:DNK}),DT(p+'dob','Date of Birth','Nascimento '+b,{...past,na:DNK}),
+  YN(p+'us',`Is your ${p==='fa'?'father':'mother'} in the U.S.?`,p==='fa'?'Seu pai está nos EUA?':'Sua mãe está nos EUA?',{tip:'Se já faleceu, preencha os dados e responda Não.'}),S(p+'st','Status',"Situação nos EUA",USSTATUS,{w:yes(p+'us')})]),
+ YN('rel','Do you have any immediate relatives, not including parents, in the United States?','Tem parentes imediatos nos EUA, sem contar os pais?',{tip:'Imediatos: cônjuge, noivo(a), filhos e irmãos.'}),
+ R('rels','Immediate Relatives in the U.S.','Parentes imediatos nos EUA',[T('sur','Surnames','Sobrenomes',NAME),T('giv','Given Names','Nomes',NAME),S('r','Relationship to You','Relação',L('SPOUSE=Cônjuge|FIANCÉ/FIANCÉE=Noivo(a)|CHILD=Filho(a)|SIBLING=Irmão(ã)')),S('s',"Relative's Status",'Situação',USSTATUS)],{w:yes('rel')}),
+ YN('rel2','Do you have any other relatives in the United States?','Tem outros parentes nos EUA?',{w:no('rel')})]},
+{id:'spouse',t:'Family Information: Spouse or Partner',pt:'Cônjuge ou parceiro(a)',w:married,f:[...SP,
+ S('sp_ad',"Spouse's Address",'Endereço do cônjuge',L('SAME AS HOME ADDRESS=O mesmo da minha casa|SAME AS MAILING ADDRESS=O mesmo da correspondência|SAME AS U.S. CONTACT ADDRESS=O mesmo do contato nos EUA|DO NOT KNOW=Não sei|OTHER (SPECIFY ADDRESS)=Outro')),...addr('spa',r=>String(r.sp_ad).startsWith('OTHER'))]},
+{id:'widow',t:'Family Information: Deceased Spouse',pt:'Cônjuge falecido',w:d=>d.marital==='WIDOWED',f:SP},
+{id:'former',t:'Family Information: Former Spouse',pt:'Ex-cônjuge',w:d=>['DIVORCED','LEGALLY SEPARATED'].includes(d.marital),f:[
+ R('ex','Former Spouses (list all)','Ex-cônjuges (liste todos)',[T('sur','Surnames','Sobrenomes',NAME),T('giv','Given Names','Nomes',NAME),DT('dob','Date of Birth','Data de nascimento',past),C('nat','Country/Region of Origin (Nationality)','Nacionalidade'),T('bc','City of Birth','Cidade de nascimento',{na:DNK}),C('bp','Country/Region of Birth','País de nascimento'),DT('m1','Date of Marriage','Data do casamento',past),DT('m2','Date Marriage Ended','Data do fim do casamento',{c:(v,r)=>v>today()?'A data não pode ser no futuro.':r.m1&&v<r.m1?'O fim não pode ser antes do casamento.':''}),AR('how','How the Marriage Ended','Como o casamento terminou'),C('wh','Country/Region Marriage was Terminated','País onde terminou')])]},
+{id:'work1',t:'Present Work/Education/Training Information',pt:'Trabalho ou estudo atual',f:[
+ S('job','Primary Occupation','Ocupação principal',JOB,{tip:'Só estuda? Escolha Estudante e informe a escola atual.'}),AR('jobx',EXPL,'Explique',{w:r=>['NOT EMPLOYED','OTHER'].includes(r.job)}),
+ ...when(r=>r.job&&!NOJOB.includes(r.job),[T('emp','Present Employer or School Name','Empregador ou escola atual'),...addr('e'),T('etel','Phone Number','Telefone',PHONE),DT('estart','Start Date','Data de início',past),F('num','inc','Monthly Income in Local Currency (if employed)','Renda mensal na moeda do seu país (se empregado)',{na:DNA}),AR('duty','Briefly Describe Your Duties','Descreva o que você faz no trabalho',{tip:'Pode escrever no seu idioma, nós traduzimos. Diga o que faz no dia a dia, em duas ou três frases.'})])]},
+{id:'work2',t:'Previous Work/Education/Training Information',pt:'Trabalho e estudo anteriores',f:[
+ YN('pemp','Were you previously employed?','Já trabalhou antes?',{tip:'Considere os últimos cinco anos. Não repita o emprego atual.'}),
+ R('pemps','Previous Employment','Empregos anteriores',[T('n','Employer Name','Empregador'),...addr('a'),T('tel','Telephone Number','Telefone',PHONE),T('title','Job Title','Cargo'),T('ssur',"Supervisor's Surname",'Sobrenome do supervisor',{...NAME,na:DNK}),T('sgiv',"Supervisor's Given Names",'Nome do supervisor',{...NAME,na:DNK}),DT('d1','Employment Date From','De',past),DT('d2','Employment Date To','Até',{c:(v,r)=>r.d1&&v<r.d1?'A data final é antes da inicial.':past.c(v)}),AR('x','Briefly describe your duties','Descreva suas funções')],{w:yes('pemp')}),
+ YN('edu','Have you attended any educational institutions at a secondary level or above?','Estudou em instituição de nível secundário ou superior?',{tip:'Inclui ensino médio, técnico e faculdade.'}),
+ R('edus','Educational Institutions Attended','Instituições de ensino',[T('n','Name of Institution','Instituição'),...addr('a'),T('c','Course of Study','Curso',{tip:'Ex.: Ensino Médio, Administração, Enfermagem.'}),DT('d1','Date of Attendance From','De',past),DT('d2','Date of Attendance To','Até',{c:(v,r)=>r.d1&&v<r.d1?'A data final é antes da inicial.':''})],{w:yes('edu')})]},
+{id:'work3',t:'Additional Work/Education/Training Information',pt:'Informações adicionais',f:[
+ YN('clan','Do you belong to a clan or tribe?','Pertence a um clã ou tribo?'),T('clann','Clan or Tribe Name','Nome do clã ou tribo',{w:yes('clan')}),
+ R('lang','Languages You Speak','Idiomas que você fala',[T('l','Language Name','Idioma')]),
+ YN('trv','Have you traveled to any countries/regions within the last five years?','Viajou para outros países nos últimos cinco anos?'),R('trvs','Countries/Regions Visited','Países visitados',[C('c','Country/Region','País')],{w:yes('trv')}),
+ YN('org','Have you belonged to, contributed to, or worked for any professional, social, or charitable organization?','Já participou, contribuiu ou trabalhou para organização profissional, social ou beneficente?'),R('orgs','Organizations','Organizações',[T('n','Organization Name','Nome')],{w:yes('org')}),
+ YN('skl','Do you have any specialized skills or training, such as firearms, explosives, nuclear, biological, or chemical experience?','Tem treinamento especializado em armas, explosivos ou materiais nucleares, biológicos ou químicos?'),AR('sklx',EXPL,'Explique',{w:yes('skl')}),
+ YN('mil','Have you ever served in the military?','Já serviu nas forças armadas?',{tip:'Só alistamento com dispensa não é serviço militar prestado.'}),
+ R('mils','Military Service','Serviço militar',[C('c','Name of Country/Region','País'),T('b','Branch of Service','Força'),T('r','Rank/Position','Posto'),T('s','Military Specialty','Especialidade'),DT('d1','Date of Service From','De',past),DT('d2','Date of Service To','Até')],{w:yes('mil')}),
+ YN('par','Have you ever served in, been a member of, or been involved with a paramilitary unit, vigilante unit, rebel group, guerrilla group, or insurgent organization?','Já se envolveu com grupo paramilitar, de justiceiros, rebelde, guerrilheiro ou insurgente?'),AR('parx',EXPL,'Explique',{w:yes('par')})]},
+...SEC,
+{id:'addcon',t:'Additional Point of Contact Information',pt:'Contatos no país onde você mora',w:isF,optPage:isF2,note:'Pelo menos duas pessoas que possam confirmar o que você declarou. Não use parentes nem caixa postal.',f:[
+ R('ac','Contacts','Contatos',[T('sur','Surnames','Sobrenomes',NAME),T('giv','Given Names','Nomes',NAME),...addr('a'),T('tel','Telephone Number','Telefone',{...PHONE,na:DNA}),T('mail','Email Address','E-mail',{...MAIL,na:DNA})],{min:2})]},
+{id:'sevis',t:'SEVIS Information',pt:'Dados do SEVIS e da escola',w:isF,f:[
+ T('sev','SEVIS ID','Seu número SEVIS',{kind:'sevis',na:'Do not have I-20 yet',tip:'Está no alto do seu I-20: letra N e dez números. O dependente F2 tem número próprio.'}),
+ T('sevp','Principal Applicant SEVIS ID','Número SEVIS do titular F1',{kind:'sevis',w:(r,d)=>isF2(d)}),
+ YN('study','Do you intend to study in the U.S.?','Pretende estudar nos EUA?',{w:(r,d)=>isF2(d),tip:'Filhos F2 podem frequentar a escola básica. Cônjuge F2 só pode estudar em tempo parcial; para tempo integral, precisa de status próprio, como F1.'}),
+ ...when((r,d)=>isF1(d)||r.study==='YES',[T('sch','Name of School','Nome da escola'),T('crs','Course of Study','Curso',{tip:'Copie do I-20, no campo Major.'}),...usAddr('sc',null,1)])]},
+{id:'extra',t:'Supporting information (not part of the DS-160)',pt:'Vínculos e documentos',extra:1,note:'Estas perguntas não fazem parte do DS-160. Elas ajudam a nossa equipe a preparar você para a entrevista.',f:[
+ AR('xwhy','Reason for the trip','Conte com suas palavras: por que você quer fazer esta viagem?'),
+ F('multi','xties','Ties to home country','O que prende você ao seu país? Marque tudo o que for verdade',{opts:L('job=Emprego fixo|business=Empresa própria|study=Estudo em andamento|property=Imóvel no meu nome|vehicle=Veículo no meu nome|children=Filhos que ficam|spouse=Cônjuge que fica|parents=Pais que dependem de mim|income=Aluguel ou outra renda|none=Nenhum destes')}),
+ AR('xtiesx','More about ties','Quer contar mais sobre esses vínculos?',{opt:1}),
+ AR('xfund','How the trip will be paid','Como a viagem ou o curso será pago? Poupança, salário, ajuda de alguém?'),
+ AR('xback','Plans after the trip','O que você pretende fazer quando voltar?'),
+ S('xeng','English level','Nível de inglês',L('NONE=Não falo|BASIC=Básico|INTERMEDIATE=Intermediário|ADVANCED=Avançado'),{w:(r,d)=>isF(d)}),
+ F('docs','xdocs','Supporting documents','Documentos: marque a situação de cada um')]}];
+
+
+/* ───────────── validação ───────────── */
+const shown=(f,r,D)=>!f.w||f.w(r,D);
+const pages=D=>PAGES.filter(p=>!p.w||p.w(D));
+const digits=v=>String(v).replace(/\D/g,'');
+function rows(r,f){if(!Array.isArray(r[f.k]))r[f.k]=[];while(r[f.k].length<(f.min||1))r[f.k].push({});return r[f.k]}
+const DOCST=['HAVE','WILL','NO'];
+function check(f,r,D){
+ if(f.t==='h'||f.t==='fix')return'';
+ if(f.na&&r[f.k+'_na'])return f.cna?f.cna(r):'';
+ if(f.t==='multi')return Array.isArray(r[f.k])&&r[f.k].length?'':'Marque pelo menos uma opção.';
+ if(f.t==='docs'){const n=VISA[D.visa].docs.length,o=r[f.k]||{};return VISA[D.visa].docs.every((x,i)=>o[i])?'':'Marque a situação de cada documento.'}
+ const v=String(r[f.k]??'').trim();
+ if(!v)return f.opt||(f.optw&&f.optw(r))?'':f.t==='yn'?'Responda Sim ou Não.':f.t==='sel'||f.t==='country'?'Escolha uma opção.':f.na?'Preencha ou marque a opção abaixo do campo.':'Preencha este campo.';
+ if(f.t==='text'){
+  if(f.kind==='name'&&/[^\p{L} '’\-.]/u.test(v))return'Use só letras neste campo.';
+  if(f.kind==='phone'&&(digits(v).length<8||digits(v).length>15))return'Confira o telefone: inclua o código do país e da cidade.';
+  if(f.kind==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return'Esse e-mail parece incompleto.';
+  if(f.kind==='zip'&&!/^\d{5}(-\d{4})?$/.test(v))return'O ZIP tem 5 números (ou 12345-6789).';
+  if(f.kind==='pass'&&!/^[A-Za-z0-9]{5,20}$/.test(v))return'Use só letras e números, sem espaço.';
+  if(f.kind==='sevis'&&!/^N\d{10}$/i.test(v))return'O número SEVIS é a letra N seguida de 10 números.';
+ }
+ if(f.t==='num'&&!/^\d+$/.test(v))return'Use só números, sem ponto nem vírgula.';
+ if(f.t==='date'&&!/^(19|20)\d\d-\d\d-\d\d$/.test(v))return'Confira a data.';
+ return f.c?f.c(v,r,D):'';
+}
+/* percorre os campos visíveis: cb(campo, linha, caminho) */
+function walk(fields,r,D,cb,pre=''){for(const f of fields||[]){if(!shown(f,r,D))continue;
+ if(f.t==='rep')rows(r,f).forEach((x,i)=>walk(f.fields,x,D,cb,`${pre}${f.k}.${i}.`));else if(f.t!=='h'&&f.t!=='fix')cb(f,r,pre+f.k)}}
+function errors(p,D){const out=[];if(p.optPage&&p.optPage(D))return out;walk(p.f,D,D,(f,r,path)=>{const m=check(f,r,D);if(m)out.push({p,path,f,r,m})});return out}
+/* porcentagem: campos obrigatórios visíveis já respondidos corretamente */
+function stats(D){let tot=0,ok=0;const pend=[];for(const p of pages(D)){if(p.optPage&&p.optPage(D))continue;
+ walk(p.f,D,D,(f,r,path)=>{if(f.opt||(f.optw&&f.optw(r)))return;tot++;const m=check(f,r,D);if(m)pend.push({p,path,f,r,m});else ok++})}
+ return{tot,ok,pend,pct:tot?Math.floor(ok/tot*100):0,duv:Object.keys(D._q||{}).filter(k=>D._q[k])}}
+/* resposta no formato do DS-160: inglês, maiúsculas, sem acento */
+function official(f,r,D){
+ if(f.t==='fix')return f.val(D);
+ if(f.na&&r[f.k+'_na'])return f.na.toUpperCase();
+ const v=r[f.k];if(v==null||v==='')return'';
+ if(f.t==='country')return paisEN(v);if(f.t==='date')return usDate(v);
+ if(f.t==='multi')return v.join(', ').toUpperCase();
+ if(f.t==='yn'||f.t==='sel'||f.t==='num')return String(v);
+ if(f.kind==='native'||f.kind==='mail'||f.kind==='free'||f.t==='area')return String(v).trim();
+ if(f.kind==='phone')return digits(v);
+ return plain(String(v).trim()).toUpperCase().replace(/[^\x20-\x7E]/g,'');
+}
+/* coerência entre respostas */
+function coherence(D){
+ const a=[],add=(p,m)=>a.push({p,m});
+ const arr=D.plans==='YES'?D.arr:D.arr2, n=+D.stay||0;
+ const per={'YEAR(S)':365,'MONTH(S)':30,'WEEK(S)':7,'DAY(S)':1}[D.stayu]||1;
+ const len=D.plans==='YES'?(D.arr&&D.dep?days(D.arr,D.dep):0):n*per, back=arr?plus(len,arr):'';
+ if(D.visa==='B2'&&len>183)add('travel','Estadia maior que seis meses como turista. Costuma gerar dúvida na entrevista.');
+ else if(D.visa==='B2'&&len>60)add('travel','Estadia longa para turismo. Esteja pronto para explicar como fica o trabalho e o custo.');
+ if(!D.pexp_na&&D.pexp&&back){if(D.pexp<back)add('pass','O passaporte vence antes do fim da viagem.');else if(D.pexp<plus(180,back))add('pass','O passaporte vence menos de seis meses depois da viagem. Confirme se a regra dos seis meses vale para o seu país.')}
+ if(D.dob&&D.piss&&D.piss<D.dob)add('pass','O passaporte foi emitido antes do seu nascimento.');
+ if(D.payer==='SELF'&&NOJOB.concat('STUDENT').includes(D.job))add('travel','Você disse que paga a própria viagem, mas não informou emprego. Tenha como explicar a origem do dinheiro.');
+ if(D.payer==='SELF'&&D.dob&&age(D.dob)<16)add('travel','Menor de 16 anos pagando a própria viagem. Não seria um dos pais?');
+ if(D.been==='YES'&&D.vis==='NO')add('prev','Já esteve nos EUA, mas nunca teve visto. Confira se foi isso mesmo.');
+ if(D.marital==='SINGLE'&&(D.comps||[]).some(c=>c.rel==='SPOUSE')&&D.comp==='YES')add('comp','Está como solteiro(a), mas viaja com cônjuge.');
+ if(D.estart&&D.dob&&!NOJOB.includes(D.job)&&D.job!=='STUDENT'&&age(D.dob)-age(D.estart)<14)add('work1','O emprego começou antes dos 14 anos.');
+ if(D.visa==='F2'){
+  if(String(D.f2rel).startsWith('SPOUSE')){if(D.marital&&!married(D))add('pers1','Pediu F2 como cônjuge, mas o estado civil não é casado.');
+   if(D.sp_sur&&D.prsur&&D.sp_sur.toUpperCase()!==D.prsur.toUpperCase())add('spouse','O sobrenome do cônjuge é diferente do titular F1 informado em Viagem.')}
+  if(String(D.f2rel).startsWith('CHILD')){if(D.dob&&age(D.dob)>=21)add('pers1','Filho F2 precisa ter menos de 21 anos.');if(D.marital&&D.marital!=='SINGLE')add('pers1','Filho F2 precisa ser solteiro.')}
+  if(D.sev&&D.sev===D.sevp)add('sevis','Seu SEVIS ID está igual ao do titular. Cada dependente tem o próprio número.');
+  if(D.study==='YES'&&String(D.f2rel).startsWith('SPOUSE'))add('sevis','Cônjuge F2 só pode estudar em tempo parcial.');}
+ if(D.visa==='F1'&&D.sch&&D.corg&&!D.corg_na&&D.sch.toUpperCase()!==D.corg.toUpperCase())add('uscon','O contato nos EUA não é a escola do SEVIS. Pode ser assim, mas confira.');
+ if(isF(D)){const t=(D.ac||[]).map(x=>(x.sur||'')+'|'+(x.giv||'')).filter(x=>x!=='|');if(new Set(t).size<t.length)add('addcon','Os contatos estão repetidos. São necessárias duas pessoas diferentes.')}
+ for(const p of SEC)for(const f of p.f)if(f.t==='yn'&&D[f.k]==='YES')add(p.id,'Há uma resposta "Sim" nesta parte. Se foi engano, corrija. Se é verdade, a nossa equipe vai falar com você antes de seguir.');
+ if(D.ref==='YES')add('prev','Recusa anterior: na entrevista, saiba dizer o que mudou desde então.');
+ if(D.dob&&age(D.dob)<16)add('sign','Menor de 16 anos: um dos pais ou responsável assina por ele.');
+ return a.filter((x,i)=>a.findIndex(y=>y.p===x.p&&y.m===x.m)===i);
+}
+
+const bAddr=(p,st)=>({[p+'st1']:st,[p+'city']:'SOROCABA',[p+'state']:'SAO PAULO',[p+'zip']:'18000000',[p+'country']:'BR'});
+function sample(v){
+ const D={visa:v,post:'SAO PAULO, BRAZIL',secq:"WHAT IS THE NAME OF THE FIRST SCHOOL YOU ATTENDED?",seca:'ESCOLA MODELO',
+ sur:'EXEMPLO PEREIRA',giv:'MARIANA',native:'MARIANA EXEMPLO PEREIRA',oth:'NO',tele:'NO',sex:'FEMALE',marital:'SINGLE',dob:'1996-05-14',bcity:'SOROCABA',bstate:'SAO PAULO',bcountry:'BR',
+ nat:'BR',onat:'NO',pr:'NO',nid:'00000000000',ssn_na:true,itin_na:true,plans:'NO',arr2:plus(150),stay:'15',stayu:'DAY(S)',usst1:'100 EXAMPLE AVENUE',uscity:'ORLANDO',usstate:'FLORIDA',uszip:'32801',payer:'SELF',
+ comp:'NO',been:'NO',vis:'NO',ref:'NO',pet:'NO',...bAddr('h','RUA EXEMPLO 100'),same:'YES',tel:'5515900000000',tel2_na:true,telw_na:true,otel:'NO',mail:'mariana@example.com',omail:'NO',soc:[{p:'INSTAGRAM',u:'mariana.exemplo'}],osoc:'NO',
+ ptype:'REGULAR',pnum:'XX000000',pbook_na:true,pcountry:'BR',pcity:'SOROCABA',pstate:'SAO PAULO',pwhere:'BR',piss:plus(-400),pexp:plus(3250),lost:'NO',
+ csur_na:true,cgiv_na:true,corg:'EXAMPLE HOTEL ORLANDO',crel:'OTHER',cst1:'100 EXAMPLE AVENUE',ccity:'ORLANDO',cstate:'FLORIDA',czip:'32801',ctel:'14070000000',cmail_na:true,
+ fasur:'PEREIRA',fagiv:'CARLOS',fadob:'1966-03-02',faus:'NO',mosur:'EXEMPLO',mogiv:'HELENA',modob:'1969-11-20',mous:'NO',rel:'NO',rel2:'NO',
+ job:'COMPUTER SCIENCE',emp:'EMPRESA MODELO LTDA',...bAddr('e','AVENIDA MODELO 200'),etel:'551530000000',estart:plus(-1100),inc:'6500',duty:'PROVIDE TECHNICAL SUPPORT TO EMPLOYEES AND MAINTAIN COMPUTERS',
+ pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
+ SEC.forEach(p=>p.f.forEach(f=>{if(f.t==='yn')D[f.k]='NO'}));
+ if(v!=='B2'){
+  const school={sch:'EXAMPLE STATE UNIVERSITY',crs:'COMPUTER SCIENCE',scst1:'1 CAMPUS DRIVE',sccity:'AUSTIN',scstate:'TEXAS',sczip:'78701'};
+  Object.assign(D,{stay:'2',stayu:'YEAR(S)',usst1:'500 EXAMPLE STREET',uscity:'AUSTIN',usstate:'TEXAS',uszip:'78701',corg:'EXAMPLE STATE UNIVERSITY',crel:'SCHOOL OFFICIAL',cst1:'1 CAMPUS DRIVE',ccity:'AUSTIN',cstate:'TEXAS',czip:'78701',ctel:'15120000000',cmail:'intl@example.edu',cmail_na:false,sev:'N0000000001',
+   ac:[{sur:'MODELO',giv:'PAULA',...bAddr('a','RUA TESTE 10'),tel:'5515911111111',mail:'paula@example.com'},{sur:'FICTICIO',giv:'RAFAEL',...bAddr('a','RUA TESTE 20'),tel:'5515922222222',mail:'rafael@example.com'}]});
+  if(v==='F1')Object.assign(D,school);
+  else Object.assign(D,{f2rel:'SPOUSE OF AN F1 (F2)',marital:'MARRIED',prsur:'EXEMPLO COSTA',prgiv:'LUCAS',sp_sur:'EXEMPLO COSTA',sp_giv:'LUCAS',sp_dob:'1994-08-09',sp_nat:'BR',sp_bcity:'CAMPINAS',sp_bcountry:'BR',sp_ad:'SAME AS HOME ADDRESS',
+   comp:'YES',grp:'NO',comps:[{sur:'EXEMPLO COSTA',giv:'LUCAS',rel:'SPOUSE'}],payer:'OTHER PERSON',pysur:'EXEMPLO COSTA',pygiv:'LUCAS',pytel:'5515933333333',pymail:'lucas@example.com',pyrel:'SPOUSE',pysame:'YES',sev:'N0000000002',sevp:'N0000000001',study:'NO'});
+ }
+ return D;
+}
+function family(D,visa){
+ const N={},cp=re=>Object.keys(D).forEach(k=>{if(re.test(k))N[k]=typeof D[k]==='object'?structuredClone(D[k]):D[k]});
+ cp(/^(post|plans|arr2?|dep|arrcity|depcity|locs|stayu?|nat|bcountry)$/);cp(/^(us|h|c)(st1|st2|city|state|zip|country)(_na)?$/);cp(/^(csur|cgiv|corg|crel|ctel|cmail)(_na)?$/);
+ if(visa==='F2')Object.assign(N,{prsur:D.sur,prgiv:D.giv,sevp:D.sev});
+ return N;
+}
+
+
+/* ───────────── dicas para a equipe: [assunto, o que pedir, por quê] ───────────── */
+function staffTips(D){
+ const a=[],add=(g,x,y,lv=0)=>a.push({g,x,y,lv}),T1=x=>(D.xties||[]).includes(x),st=D.plans==='YES'?D.arr:D.arr2;
+ // situações sensíveis primeiro
+ const s=SEC.flatMap(p=>p.f).filter(f=>f.t==='yn'&&D[f.k]==='YES');
+ if(s.length)add('Atenção','Há resposta "Sim" em Segurança e antecedentes. Leia a explicação e encaminhe a um advogado de imigração antes de preencher o DS-160.','Pode envolver inadmissibilidade. Não troque a resposta do cliente.',2);
+ if(D.ref==='YES')add('Atenção','Peça data, consulado, tipo de visto e a carta da recusa. Pergunte o que mudou desde então.','O consulado tem o histórico. A resposta precisa bater com ele.',2);
+ if(D.pet==='YES')add('Atenção','Peça cópia da petição (I-130, I-140 ou outra) e a situação atual do processo.','Petição de imigrante pesa na análise da intenção de voltar.',2);
+ if(D.vis==='YES'&&D.vis5==='YES')add('Atenção','Peça a carta ou o carimbo do cancelamento do visto e o motivo.','Precisa ser explicado no formulário.',2);
+ // histórico escolar
+ if(D.visa==='F1'){add('Estudo','Peça o I-20 assinado, a carta de aceitação e o comprovante da taxa SEVIS (I-901).','Nome da escola, curso e número SEVIS precisam ser iguais aos do I-20.',1);
+  add('Estudo','Peça histórico escolar, diplomas e teste de inglês, se a escola exigiu.','Mostra que o curso faz sentido para a trajetória do cliente.');
+  if(D.xeng==='NONE'||D.xeng==='BASIC')add('Estudo','Inglês básico: confirme se o I-20 prevê curso de idioma antes do curso principal.','O oficial pode perguntar como ele vai acompanhar as aulas.')}
+ if(D.visa==='F2')add('Estudo','Peça o I-20 próprio do dependente, cópia do I-20 e do visto do titular F1.','Cada dependente tem o próprio número SEVIS.',1);
+ if(D.edu==='NO'&&D.dob&&age(D.dob)>15)add('Estudo','Confirme se não fez mesmo o ensino médio, técnico ou faculdade, nem incompletos.','O DS-160 pede qualquer curso de nível secundário ou acima, mesmo sem concluir.');
+ (D.edus||[]).some(e=>!e.d1||!e.d2)&&D.edu==='YES'&&add('Estudo','Faltam datas de início ou fim de algum curso.','Diploma ou histórico escolar resolve.');
+ // trabalho
+ if(NOJOB.includes(D.job))add('Trabalho','Sem emprego informado: peça como se sustenta e provas de renda, aposentadoria ou apoio da família.','Sem emprego, os outros vínculos pesam mais.',1);
+ else if(D.job&&D.job!=='STUDENT')add('Trabalho','Peça carta do empregador (cargo, salário, data de entrada, férias aprovadas), três últimos holerites e carteira de trabalho.','Confirma emprego, renda e motivo para voltar.');
+ if(T1('business'))add('Trabalho','Empresa própria: peça contrato social, cartão CNPJ ou registro equivalente e declaração de imposto da empresa.','Prova o negócio e a renda.');
+ if(D.estart&&D.pemp==='NO'&&days(D.estart,today())<1825&&D.job!=='STUDENT')add('Trabalho','Emprego atual tem menos de cinco anos e nenhum anterior foi informado. Pergunte o que fazia antes.','O DS-160 pede o histórico dos últimos cinco anos.',1);
+ // viagens
+ if(D.been==='YES'||D.vis==='YES')add('Viagens','Peça cópia do visto anterior, carimbos de entrada e saída e o histórico do I-94.','Datas e tempo de permanência precisam bater com o registro oficial.',1);
+ if((D.beens||[]).some(b=>+b.n*({'YEAR(S)':365,'MONTH(S)':30,'WEEK(S)':7}[b.u]||1)>180))add('Viagens','Uma visita anterior passou de seis meses. Confirme a data-limite no I-94 e se houve extensão.','Permanência irregular muda a resposta de segurança e pode gerar barreira de entrada.',2);
+ if(D.trv==='YES')add('Viagens','Peça cópia dos passaportes, inclusive vencidos, para conferir os países dos últimos cinco anos.','Viagens com retorno no prazo ajudam a mostrar bom histórico.');
+ if(D.trv==='NO'&&D.been!=='YES')add('Viagens','Confirme se não houve viagem nem a países vizinhos nos últimos cinco anos.','Passeio curto na fronteira também conta.');
+ // família
+ if(D.rel==='YES'||D.rel2==='YES'||D.faus==='YES'||D.mous==='YES')add('Família nos EUA','Peça nome completo, parentesco, cidade e situação imigratória de cada parente nos EUA.','É preciso declarar mesmo que não vá visitar. Omissão é tratada como informação falsa.',1);
+ if((D.rels||[]).some(x=>x.s&&x.s.startsWith('OTHER')))add('Família nos EUA','A situação de um parente está como "não sei". Peça ao cliente para confirmar com a família.','O oficial costuma perguntar.',1);
+ if(married(D))add('Família','Peça a certidão de casamento ou de união. Pergunte se o cônjuge viaja junto ou fica.','Cônjuge que fica é vínculo. Se viaja, precisa do próprio DS-160.');
+ if(D.visa==='F2')add('Família',String(D.f2rel).startsWith('CHILD')?'Peça a certidão de nascimento com o nome do titular F1.':'Peça a certidão de casamento com o titular F1.','Prova o parentesco que dá direito ao F2.',1);
+ if(D.dob&&age(D.dob)<18)add('Família','Menor de idade: peça certidão de nascimento, documentos dos pais e autorização de viagem.','Se tiver menos de 16 anos, um dos pais ou responsável pode assinar o DS-160 por ele.',1);
+ // vínculos
+ const v=(D.xties||[]).filter(x=>x!=='none');
+ if((D.xties||[]).length&&v.length<2)add('Vínculos com o país','Poucos vínculos informados. Explore emprego, estudo, imóvel, veículo, filhos, pais dependentes e renda.','Quem decide é o conjunto da história, e não um documento só.',1);
+ if(T1('property'))add('Vínculos com o país','Imóvel: peça matrícula ou escritura e IPTU ou imposto equivalente.','Mostra patrimônio que fica no país.');
+ if(T1('vehicle'))add('Vínculos com o país','Veículo: peça o documento em nome do cliente.','Vínculo complementar.');
+ if(T1('children')||T1('spouse')||T1('parents'))add('Vínculos com o país','Família que fica: peça certidões e comprovante de dependência.','Mostra motivo concreto para voltar.');
+ if(T1('study'))add('Vínculos com o país','Estudo em andamento: peça declaração de matrícula e trancamento ou férias previstas.','Mostra compromisso com data para voltar.');
+ if(T1('income'))add('Vínculos com o país','Aluguel ou outra renda: peça contrato e comprovantes de recebimento.','Mostra renda que continua no país.');
+ // dinheiro
+ add('Dinheiro','Peça extratos dos últimos três a seis meses e a última declaração de imposto de renda.','Precisa cobrir a viagem ou o valor anual que aparece no I-20.');
+ if(D.payer==='OTHER PERSON'||D.payer==='OTHER COMPANY/ORGANIZATION')add('Dinheiro','Outra pessoa ou empresa paga: peça carta de apoio, renda, extratos e prova da relação com o cliente.','O oficial avalia se quem paga tem condições e por que está pagando.',1);
+ // passaporte, redes, regras
+ if(D.pexp&&st&&D.pexp<plus(180,st))add('Passaporte','Passaporte perto do vencimento. Avalie renovar antes de preencher o DS-160.','Se renovar depois, o número muda e o formulário precisa ser corrigido.',1);
+ if(D.lost==='YES')add('Passaporte','Peça o boletim de ocorrência do passaporte perdido ou roubado.','O número antigo entra no formulário, se for conhecido.');
+ if(isF(D))add('Redes sociais','Confira a lista de contas dos últimos cinco anos e oriente a deixar os perfis públicos.','É exigência atual para vistos F, M e J.',1);else add('Redes sociais','Confira a lista de contas dos últimos cinco anos, inclusive as que não usa mais.','O DS-160 pede o nome de usuário, nunca a senha.');
+ add('Assinatura','Informe a Saes como quem ajudou, na página Sign and Submit. O próprio cliente revisa e clica em Sign Application.','Regra do Departamento de Estado para formulários preenchidos com ajuda de terceiros.',1);
+ const o=D.xdocs||{};VISA[D.visa].docs.forEach((d,i)=>{if(o[i]==='NO')add('Documentos','O cliente marcou que não tem: '+'§'+d,'Combine como conseguir ou o que pode substituir.',1)});
+ return a.sort((x,y)=>y.lv-x.lv);
+}
+
+return{VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
+})();
