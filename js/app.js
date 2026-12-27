@@ -44,13 +44,13 @@ function posiciona(){if(tela!=='entrada')return;const a=alvo(pP),k=kP,x=mis(0,a.
 function tween(dur,f,fim){cancelAnimationFrame(anim);if(POUCO.matches){f(1);posiciona();fim?.();return}const t0=performance.now();const n=()=>{const x=Math.min(1,(performance.now()-t0)/dur);f(suave(x));posiciona();if(x<1)anim=requestAnimationFrame(n);else fim?.()};n()}
 const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset.l!==modo);
 function abrirCena(direto){if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
- try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,parado:POUCO.matches,onCaption:i=>{const p=$('.intro');if(!p)return;p.classList.add('roda');p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
+ try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,parado:POUCO.matches,onCarga:c=>$('.carga')?.style.setProperty('--c',c),onCaption:i=>{const p=$('.intro');if(!p)return;p.classList.add('roda');p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
   onEnd:()=>{cl();if(!tela)abrePortal()}});window.__ani=ani;const eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();if(!tela){kP=1;entrada()}}}
 function abrePortal(){kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
 function inicio(ver){tela='';cena.hidden=false;const pula=!ver&&(POUCO.matches||loja.g('saes_viu',sessionStorage));loja.s('saes_viu','1',sessionStorage);
  if(pula){kP=1;pP=modo==='equipe'?1:0;entrada();return}
- cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><div class="carga">${logo()}<span></span></div><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;abrirCena(false)}
+ cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><div class="carga" role="status">${logo()}<span></span><em>${h('Preparando o voo')}</em></div><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;abrirCena(false)}
 function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci'&&modo===l,s=eq?'2':'';
  return`<section class="lado ${eq?'eqp':'cli'}" data-l="${l}">${logo()}<h1>${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
  <p class="p">${h(esq?'Enviaremos um link para o seu e-mail.':eq?'Acesso exclusivo para colaboradores da Saes.':'Reúna aqui o seu histórico, com calma e em um só lugar. A nossa equipe usa essas respostas para preencher o DS-160 oficial.')}</p>

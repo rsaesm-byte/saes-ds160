@@ -862,5 +862,6 @@ window.ES={
 "Fonte": "Fuente",
 "regras oficiais": "reglas oficiales",
 "medidas": "medidas",
-"exemplos": "ejemplos"
+"exemplos": "ejemplos",
+"Preparando o voo": "Preparando el vuelo"
 };
