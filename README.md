@@ -31,6 +31,12 @@ Um token entregue ao navegador pode ser copiado por qualquer cliente. Como seria
 
 O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilhado.
 
+## Explicação e foto
+
+A tela inicial do cliente explica para que serve o rascunho. Na página "Sua foto" ele vê as regras oficiais (travel.state.gov, conferidas em 27/12/2026), recorta a imagem no próprio aparelho e baixa um JPEG quadrado de até 240 KB. A foto não fica guardada no sistema: chega por WhatsApp ou e-mail.
+
+As páginas "Filhos e casamentos anteriores", "Como você se mantém", "Vínculos e documentos" e "Sua foto" não fazem parte do DS-160. São informações para a equipe.
+
 ## PDF
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
@@ -46,7 +52,7 @@ Suba os arquivos novos no GitHub e aumente o número `?v=5` no `index.html` (ass
 | `js/dados.js` | nuvem e demonstração |
 | `js/app.js` | telas |
 | `js/terra.js` | imagens da Terra (NASA Blue Marble, domínio público) |
-| `src/` | abertura 3D aberta para editar: `rio.js`, `globo.js`, `novayork.js`, `comum.js` e o diretor `intro.src.js` |
+| `src/` | abertura 3D aberta para editar: `rio.js`, `globo.js`, `cidade.js` (voo sobre Nova York), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js` e o diretor `intro.src.js` |
 | `sql/supabase.sql` | tabelas e regras de acesso |
 
 Para mudar a abertura: `npm i three esbuild` e depois
