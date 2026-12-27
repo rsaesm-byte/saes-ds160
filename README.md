@@ -32,7 +32,7 @@ Um token entregue ao navegador pode ser copiado por qualquer cliente. Como seria
 O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilhado.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub. O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=3` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
