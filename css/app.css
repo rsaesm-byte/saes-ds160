@@ -21,7 +21,11 @@ button.lk{border:0;background:none;text-decoration:underline;padding:8px 4px;min
 .intro{position:fixed;inset:0;z-index:4;color:#fff;pointer-events:none}.intro>button{pointer-events:auto;position:absolute;right:max(20px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));background:#0008;color:#fff;border-color:#ffffff90}
 .intro p{position:absolute;left:24px;right:24px;bottom:92px;margin:auto;text-align:center;font:600 clamp(24px,4vw,42px)/1.15 "Exo 2",sans-serif;text-shadow:0 2px 18px #000b,0 0 3px #0007;max-width:none;animation:sobe .6s}@keyframes sobe{from{opacity:0;transform:translateY(12px)}}
 .barra{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));z-index:7}
-.idi{padding:6px 16px 6px 8px;background:#fff;border-color:var(--fina);color:var(--tinta)}.idi svg{width:30px;height:21px;border-radius:3px;flex:none}
+.idi{position:relative;flex:none;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:21px;background:#dfe6e6;box-shadow:inset 0 1px 3px rgba(19,56,56,.22)}
+.idi i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(19,56,56,.32)}.idi.es i{transform:translateX(100%)}
+.idi.virou i{animation:pra-pt .26s ease-out}.idi.es.virou i{animation-name:pra-es}@keyframes pra-pt{from{transform:translateX(100%)}}@keyframes pra-es{from{transform:none}}
+.idi button{position:relative;min-height:36px;padding:4px 12px;border:0;border-radius:18px;background:none;color:var(--escuro);font-size:14px;gap:7px}.idi button::after{content:"";position:absolute;inset:-5px 0}.idi button:hover{background:none}.idi svg{width:21px;height:14.7px;border-radius:2px;flex:none}
+.idi button b{font-weight:500}.idi button[aria-pressed=true]{cursor:default}.idi button[aria-pressed=false] svg{filter:grayscale(.75);opacity:.5}.idi button[aria-pressed=false] b{color:#56636a}.idi button[aria-pressed=false]:hover svg{filter:none;opacity:.85}
 .palco{position:fixed;inset:0;z-index:1;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0,#2b7270,#133838 70%)}
 .portal{width:min(1060px,calc(100vw - 48px));height:min(700px,calc(100dvh - 32px));background:linear-gradient(90deg,#fff 50%,#fff 0);border-radius:30px;box-shadow:0 30px 80px #061a1c80;overflow:hidden;position:relative}
 .trilho{display:grid;grid-template-columns:1fr 1fr;height:100%}
@@ -50,7 +54,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{mi
 .topo .meio{flex:1}.sinc{border-color:var(--fina);color:var(--tinta);background:#fff;font-size:14.5px;padding:6px 16px}.sinc i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--menta)}.sinc.pend i{background:var(--ouro)}.sinc.off i{background:var(--erro)}
 .fdemo{background:var(--ouro);color:var(--escuro);padding:6px 18px;font-size:14px;text-align:center}
 .wrap{max-width:1180px;margin:auto;padding:28px 18px 70px}
-@media(max-width:700px){.topo{gap:6px;padding-inline:12px}.topo .logo{height:38px}.topo .idi b,.barra .idi b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.idi{padding:6px 8px}.ic{flex-direction:column;gap:0;border:0;background:none;padding:2px 6px;border-radius:10px}.ic b{font-size:11.5px;line-height:1.2}.ic svg{order:-1}.sinc{padding:6px 12px}}
+@media(max-width:700px){.topo{gap:6px;padding-inline:12px}.topo .logo{height:38px}.topo .idi b,.barra .idi b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.idi button{padding:4px 9px}.ic{flex-direction:column;gap:0;border:0;background:none;padding:2px 6px;border-radius:10px}.ic b{font-size:11.5px;line-height:1.2}.ic svg{order:-1}.sinc{padding:6px 12px}}
 
 .ic{padding:6px 16px;font-size:14.5px}.ic b{font-weight:500}
 
@@ -150,3 +154,7 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(540px,calc(100vw - 28p
 .barras{list-style:none;padding:0;margin:14px 0}.barras li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0;font-size:15px}.barras i{height:12px;border-radius:6px;background:var(--menta);transition:width .3s}.barras b{font-weight:500}
 .resu blockquote,.treino details blockquote{margin:8px 0;background:var(--papel);border-radius:12px;padding:14px 18px;white-space:pre-line;overflow-wrap:anywhere}.treino details summary{cursor:pointer}.docp .p{font-size:14px}
 .rec{max-width:760px;margin:-10px 0 18px}
+
+@media(max-width:480px){.topo{gap:4px}.topo .idi button{padding:4px 7px}.topo .sinc{flex:0 1 auto;overflow:hidden}.topo .ic{flex:none;padding:2px 4px}}
+@media(max-width:350px){.topo .sinc{font-size:0;padding:6px 12px;flex:none}}
+@media(min-width:351px) and (max-width:380px){.topo .sinc{padding:6px 5px;gap:4px;font-size:12.5px}}
