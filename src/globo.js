@@ -4,8 +4,8 @@ import GEO from './fronteiras.js';import EST from './estados.js';
 import * as C from './comum.js';const{V,sm,mix,clamp,mat}=C;
 export const ll=(la,lo,r=1)=>{const f=la*Math.PI/180,l=lo*Math.PI/180;return V(Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l)).multiplyScalar(r)};
 const slerp=(a,b,t)=>{const w=a.angleTo(b);if(w<1e-4)return a.clone();return a.clone().multiplyScalar(Math.sin((1-t)*w)/Math.sin(w)).addScaledVector(b,Math.sin(t*w)/Math.sin(w))};
-// instantes da versão Light: decola, pousa em Nova York, decola de novo, pousa em Massachusetts, abre o globo
-export const CURTA={SAI:.3,NY:5.8,VAI:6.5,MA:8.3,FIM:9.1};
+// instantes da versão Light: decola, pousa e abre o globo
+export const CURTA={SAI:.3,POUSO:5.9,FIM:7.2};
 const rota=(a,b,h,b0=1.012,b1=b0)=>{class K extends T.Curve{getPoint(t){t=clamp(t);return slerp(a,b,t).multiplyScalar(mix(b0,b1,t)+h*Math.pow(Math.sin(Math.PI*t),1.2))}}return new K()};
 function balao(txt,sub,cor,fundo){const t=C.tela(512,320,x=>{x.fillStyle=fundo;x.beginPath();x.roundRect(12,12,488,232,70);x.fill();x.beginPath();x.moveTo(120,230);x.lineTo(96,308);x.lineTo(214,236);x.fill();x.fillStyle=cor;x.textAlign='center';x.textBaseline='middle';x.font='700 124px "Exo 2","Trebuchet MS",sans-serif';x.fillText(txt,256,112);x.font='500 40px Poppins,sans-serif';x.fillText(sub,256,198)});const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.userData.k=[.24,.15];return s}
 function marco(nome){const G=new T.Group(),t=C.tela(640,140,x=>{x.font='600 62px "Exo 2",sans-serif';const w=x.measureText(nome).width+80;x.fillStyle='#133838e8';x.beginPath();x.roundRect(320-w/2,16,w,100,50);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(nome,320,68)}),s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));const p=new T.Sprite(C.luz('#ffc45c').material);G.add(p,s);G.userData={s,p};return G}
@@ -22,7 +22,7 @@ function pais(aneis,[x0,x1,y0,y1],desenha){const W=1400,H=Math.round(W*(y1-y0)/(
 const bEUA=(x,W,H)=>{for(let i=0;i<13;i++){x.fillStyle=i%2?'#fff':'#B22234';x.fillRect(0,i*H/13,W,H/13+1)}const w=W*.42,h=H*7/13;x.fillStyle='#2f3266';x.fillRect(0,0,w,h);x.fillStyle='#fff';for(let r=0;r<9;r++)for(let k=0;k<(r%2?5:6);k++){const X=w*(k*2+1+(r%2))/12,Y=h*(r+1)/10;x.beginPath();for(let i=0;i<10;i++){const a=-1.5708+i*.6283,d=i%2?6.5:16;x.lineTo(X+Math.cos(a)*d,Y+Math.sin(a)*d)}x.fill()}};
 export const bBR=(x,W,H)=>{x.fillStyle='#0a9a48';x.fillRect(0,0,W,H);x.fillStyle='#ffdf22';x.beginPath();x.moveTo(W*.5,H*.1);x.lineTo(W*.93,H*.48);x.lineTo(W*.5,H*.86);x.lineTo(W*.07,H*.48);x.fill();x.fillStyle='#123a86';x.beginPath();x.arc(W*.5,H*.48,H*.17,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=H*.028;x.save();x.clip();x.beginPath();x.arc(W*.42,H*.86,H*.4,-2.2,-.6);x.stroke();x.restore()};
 
-export function globo(R,tex,rj=false,curta=false){
+export function globo(R,tex,rj=false,curta=false,destino='MA'){
  const S=new T.Scene();S.background=new T.Color('#06151b');S.add(new T.HemisphereLight('#e8f3f6','#23404a',1.5));const sol=new T.DirectionalLight('#fff3dc',2.6),SD=V(-.75,.42,.55).normalize();sol.position.copy(SD).multiplyScalar(5);S.add(sol);
  {const p=[],c=[];const a=C.sorte(7);for(let i=0;i<1500;i++){const v=V(a()-.5,a()-.5,a()-.5).normalize().multiplyScalar(26+a()*8);p.push(v.x,v.y,v.z);const b=.25+a()**4*.75;c.push(b,b,b*(1.05))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));S.add(new T.Points(g,new T.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true})))}
  const lc=new T.DirectionalLight('#ffffff',1.7);S.add(lc,lc.target);
@@ -39,7 +39,7 @@ export function globo(R,tex,rj=false,curta=false){
  const fr=li(GEO.fr,'#fff3d6',1.0025),st=li(GEO.st,'#fff',1.0045);
  const us=pais(GEO.us,[-125.5,-66,24,50],bEUA),br=pais(GEO.br,[-74.5,-34,-34.2,5.6],bBR);G.add(us,br);
  // rotas
- const A=rj?ll(-22.9,-43.2):ll(-23.4,-46.5),B=ll(40.7,-73.9),RT=curta?rota(A,B,.13,1.009,1.0056):rota(A,B,.13),NT=280,tb=new T.TubeGeometry(RT,NT,.0032,8),tm=new T.Mesh(tb,new T.MeshBasicMaterial({color:'#ffc65e',toneMapped:false}));G.add(tm);
+ const A=rj?ll(-22.9,-43.2):ll(-23.4,-46.5),MAS=curta&&destino==='MA',B=MAS?ll(42.36,-71.06):ll(40.7,-73.9),RT=curta?rota(A,B,.13,1.009,1.0056):rota(A,B,.13),NT=280,tb=new T.TubeGeometry(RT,NT,.0032,8),tm=new T.Mesh(tb,new T.MeshBasicMaterial({color:'#ffc65e',toneMapped:false}));G.add(tm);
  // voos do mundo: começam no Brasil e seguem sem parar, de outras regiões para os EUA
  const D={NY:[40.7,-73.9],MIA:[25.8,-80.2],BOS:[42.4,-71],CHI:[41.9,-87.6],HOU:[29.8,-95.4],LA:[34,-118.2]};
  const VOOS=[rj?[-23.5,-46.6,'São Paulo','BOS']:[-22.9,-43.2,'Rio de Janeiro','BOS'],[4.7,-74,'Bogotá','MIA'],[38.7,-9.1,'Lisboa','BOS'],[-8.8,13.2,'Luanda','NY'],[19.4,-99.1,'Ciudad de México','HOU'],[40.4,-3.7,'Madrid','MIA'],[-12,-77,'Lima','HOU'],[6.5,3.4,'Lagos','NY'],[51.5,-.1,'London','CHI'],[-34.6,-58.4,'Buenos Aires','MIA'],[14.7,-17.4,'Dakar','NY'],[48.9,2.3,'Paris','NY'],[10.5,-66.9,'Caracas','MIA'],[-1.3,36.8,'Nairobi','BOS'],[-33.4,-70.6,'Santiago','LA'],[41.9,12.5,'Roma','CHI'],[18.5,-69.9,'Santo Domingo','NY'],[33.6,-7.6,'Casablanca','BOS'],[-16.5,-68.1,'La Paz','HOU'],[52.5,13.4,'Berlin','NY'],[-33.9,18.4,'Cape Town','MIA'],[30,31.2,'Cairo','NY']];
@@ -59,35 +59,34 @@ export function globo(R,tex,rj=false,curta=false){
  const pos=u=>{const p=RT.getPoint(u),f=RT.getPoint(Math.min(1,u+.004)).sub(RT.getPoint(Math.max(0,u-.004))).normalize(),r=p.clone().normalize(),up=r.clone().addScaledVector(f,-r.dot(f)).normalize();return{p,f,r,up,s:f.clone().cross(up).normalize()}};
  const alvoEUA=ll(39.5,-90,1);
 
- /* versão Light: só o globo. O avião sai do Brasil, pousa em Nova York, segue até Massachusetts e a Terra vira a janela do login */
+ /* versão Light: só o globo. O avião sai do Brasil, pousa em Massachusetts (ao carregar) ou em Nova York (ao rever) e a Terra vira a janela do login */
  const sua=u=>{u=clamp(u);return u*u*u*(u*(u*6-15)+10)};let L=null;
- if(curta){const BO=ll(42.36,-71.06),R2=rota(B,BO,.013,1.0056);
+ if(curta){
   // o rastro afina perto do pouso, porque a câmera chega bem mais perto
   const afina=(g,c,n,f)=>{const p=g.attributes.position,o=[];for(let i=0;i<=n;i++)o.push(c.getPointAt(i/n));for(let i=0;i<p.count;i++){const a=i/9|0,q=o[a],k=f(a/n);p.setXYZ(i,mix(q.x,p.getX(i),k),mix(q.y,p.getY(i),k),mix(q.z,p.getZ(i),k))}};
-  afina(tb,RT,NT,u=>mix(1,.24,sm(.55,.97,u)));const g2=new T.TubeGeometry(R2,60,.00077,8),t2=new T.Mesh(g2,new T.MeshBasicMaterial({color:'#ffc65e',toneMapped:false,transparent:true}));G.add(t2);
-  const liso=c=>(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H)},eNY=pais(EST.NY,[-79.9,-71.7,40.4,45.1],liso('#E2AE53')),eMA=pais(EST.MA,[-73.6,-69.8,41.1,43],liso('#4fc3a1'));
-  for(const e of[eNY,eMA]){e.renderOrder=3;G.add(e)}
-  const mNY=marco('Nova York'),mMA=marco('Massachusetts');mNY.position.copy(B).multiplyScalar(1.006);mMA.position.copy(BO).multiplyScalar(1.006);mNY.userData.s.center.set(.84,.2);mMA.userData.s.center.set(estreito()?.52:.2,estreito()?-.5:-.1);for(const m of[mNY,mMA])m.userData.s.renderOrder=m.userData.p.renderOrder=6;G.add(mNY,mMA);
+  afina(tb,RT,NT,u=>mix(1,.24,sm(.55,.97,u)));
+  const liso=c=>(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H)},est=MAS?pais(EST.MA,[-73.6,-69.8,41.1,43],liso('#E2AE53')):pais(EST.NY,[-79.9,-71.7,40.4,45.1],liso('#E2AE53'));est.renderOrder=3;G.add(est);
+  const placa=marco(MAS?'Massachusetts':'Nova York');placa.position.copy(B).multiplyScalar(1.006);if(MAS)placa.userData.s.center.set(estreito()?.52:.2,estreito()?-.5:-.1);else placa.userData.s.center.set(.84,.2);placa.userData.s.renderOrder=placa.userData.p.renderOrder=6;G.add(placa);
   // onda no ponto do pouso
   const onda=(p,t0)=>[0,.28].map(d=>{const m=new T.Mesh(new T.RingGeometry(.82,1,56),new T.MeshBasicMaterial({color:'#fff1cf',transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));m.position.copy(p).multiplyScalar(1.0048);m.quaternion.setFromUnitVectors(V(0,0,1),p.clone().normalize());m.renderOrder=4;G.add(m);return{m,t0:t0+d}});
-  L={BO,R2,t2,eNY,eMA,mNY,mMA,on:[...onda(B,CURTA.NY-.12),...onda(BO,CURTA.MA-.12)],qa:new T.Quaternion(),qb:new T.Quaternion()}}
+  L={est,placa,on:onda(B,CURTA.POUSO-.12),qa:new T.Quaternion()}}
  const rumo=(c,u,q)=>{const p=c.getPoint(u),r=p.clone().normalize(),f=c.getPoint(Math.min(1,u+.006)).sub(c.getPoint(Math.max(0,u-.006))).normalize();f.addScaledVector(r,-r.dot(f)*.45).normalize();const up=r.clone().addScaledVector(f,-r.dot(f)).normalize(),s=f.clone().cross(up).normalize();if(q){M.makeBasis(s.clone().negate(),up,f);q.setFromRotationMatrix(M)}return{p,f,r,s}};
- function voa(t,cam,rel,fim,lp,giro){const e0=estreito(),Q=CURTA,k1=clamp((t-Q.SAI)/(Q.NY-Q.SAI)),u1=sua(k1)*.45+sm(0,1,k1)*.55,k2=clamp((t-Q.VAI)/(Q.MA-Q.VAI)),u2=sm(0,1,k2),kc=sua((t-2.5)/3.3),z=sm(0,1,fim),ap=1-fim;
-  const a=rumo(RT,u1,L.qa),b=rumo(L.R2,u2,L.qb),p=t<Q.VAI?a.p:b.p;tb.setDrawRange(0,Math.floor(NT*u1)*48);L.t2.geometry.setDrawRange(0,Math.floor(60*u2)*48);
-  av.position.copy(p);av.quaternion.copy(L.qa).slerp(L.qb,sua((t-Q.NY+.05)/(Q.VAI-Q.NY+.25)));av.rotateZ(Math.sin(k1*Math.PI*2)*-.13*(1-kc));av.scale.setScalar(mix(mix(.03,.055,sm(.2,1.8,t))*(e0?.85:1),e0?.0165:.0125,kc)*(1-sm(.0,.35,fim)));av.visible=fim<.34;av.userData.estado(rel,{});
+ function voa(t,cam,rel,fim,lp,giro){const e0=estreito(),Q=CURTA,k1=clamp((t-Q.SAI)/(Q.POUSO-Q.SAI)),u1=sua(k1)*.45+sm(0,1,k1)*.55,kc=sua((t-2.5)/3.3),z=sm(0,1,fim),ap=1-fim;
+  const a=rumo(RT,u1,L.qa),p=a.p;tb.setDrawRange(0,Math.floor(NT*u1)*48);
+  av.position.copy(p);av.quaternion.copy(L.qa);av.rotateZ(Math.sin(k1*Math.PI*2)*-.13*(1-kc));av.scale.setScalar(mix(mix(.03,.055,sm(.2,1.8,t))*(e0?.85:1),(e0?.0165:.0125)*(MAS?.8:1),kc)*(1-sm(.0,.35,fim)));av.visible=fim<.34;av.userData.estado(rel,{});
   for(const it of itens){const o=sm(it.t-.17,it.t-.08,u1)*(1-sm(it.t+.015,it.t+.07,u1))*(1-kc),e=Math.max(1e-4,(e0?.5:1)*o);it.m.scale.set(it.m.userData.k[0]*e,it.m.userData.k[1]*e,1);it.m.visible=o>.001}
   // câmera: decola junto, acompanha por trás e desce sobre o nordeste dos EUA
-  const pe=mix(.5,1,sua(t/2.4)),seg=a.p.clone().addScaledVector(a.f,-.44*pe).addScaledVector(a.r,.29*pe).addScaledVector(a.s,-.08),x2=sua((t-Q.NY-.2)/2.2);
-  let c=seg.lerp(ll(e0?34:34.6,-76.4+x2*2.6,e0?1.205:1.135),kc),al=a.p.clone().addScaledVector(a.f,.1*pe).addScaledVector(a.r,-.05*pe).lerp(ll(e0?40.7:41.1,-74.3).lerp(ll(41.9,-72.4),x2),kc),ci=a.r.clone().lerp(V(0,1,0),kc).normalize();if(c.length()<1.06)c.setLength(1.06);al.lerp(p,4*kc*(1-kc)*(e0?.85:.5));
+  const pe=mix(.5,1,sua(t/2.4)),seg=a.p.clone().addScaledVector(a.f,-.44*pe).addScaledVector(a.r,.29*pe).addScaledVector(a.s,-.08),x2=MAS?1:0;
+  let c=seg.lerp(ll((e0?34:34.6)+x2*1.6,-76.4+x2*2.9,(e0?1.205:1.135)-x2*(e0?.045:.032)),kc),al=a.p.clone().addScaledVector(a.f,.1*pe).addScaledVector(a.r,-.05*pe).lerp(ll(e0?40.7:41.1,-74.3).lerp(ll(41.9,-72.4),x2),kc),ci=a.r.clone().lerp(V(0,1,0),kc).normalize();if(c.length()<1.06)c.setLength(1.06);al.lerp(p,4*kc*(1-kc)*(e0?.85:.5));
   const w=innerWidth/innerHeight,lon=-49-29*Math.cos((lp-2)*2*Math.PI/(CICLO*2)+.55)-giro*30,e=ll(17+3*Math.sin(lp*.12),lon,w>1.1?4.05:w>.7?4.5:5.1);
   if(z>0){const h=c.length();c=slerp(c.clone().normalize(),e.clone().normalize(),z).multiplyScalar(1+Math.exp(mix(Math.log(h-1),Math.log(e.length()-1),z)));al.lerp(V(0,0,0),z);ci.lerp(V(0,1,0),z).normalize()}
   lc.position.copy(c);lc.target.position.copy(al);lc.intensity=1.7*(1-z);cam.up.copy(ci);cam.position.copy(c);cam.lookAt(al);const alt=c.length()-1;
-  trafego(lp,cam);tm.material.transparent=true;tm.material.opacity=1-sm(1.5,3.5,lp);tm.visible=tm.material.opacity>.01;L.t2.material.opacity=ap;L.t2.visible=t>Q.VAI&&fim<.98;
+  trafego(lp,cam);tm.material.transparent=true;tm.material.opacity=1-sm(1.5,3.5,lp);tm.visible=tm.material.opacity>.01;
   br.material.opacity=.8*(1-sm(1.6,3,t))*ap;us.material.opacity=Math.max(.92*sm(2.2,3.4,t)*(1-kc)*ap,.55*fim);st.material.opacity=.6*sm(3,4.4,t)*ap;fr.material.opacity=mix(.42,.2,fim);
-  L.eNY.material.opacity=(.18*sm(3.6,5,t)+.55*sm(Q.NY-.2,Q.NY+.5,t))*ap;L.eMA.material.opacity=(.18*sm(3.6,5,t)+.6*sm(Q.MA-.2,Q.MA+.4,t))*ap;L.eNY.visible=L.eMA.visible=t>3.5&&fim<.99;
+  L.est.material.opacity=(.2*sm(3.6,5,t)+.6*sm(Q.POUSO-.2,Q.POUSO+.4,t))*ap;L.est.visible=t>3.5&&fim<.99;
   for(const{m,t0}of L.on){const k=(t-t0)/1.1;m.visible=k>0&&k<1;if(m.visible){m.scale.setScalar((e0?.016:.0125)*(.15+1.1*(1-(1-k)**3)));m.material.opacity=.95*(1-k)**1.3}}
   U.pt.value=1-sm(.5,1.6,alt);U.g.value=nu.material.opacity=mix(.12,.85,sm(.18,2,alt));nu.rotation.y=-Math.PI/2+rel*.004;ny.visible=false;
-  for(const[m,k]of[[sai,1-sm(1.5,2.6,t)],[L.mNY,sm(4.3,5.1,t)],[L.mMA,sm(Q.VAI+.1,Q.VAI+.9,t)]]){const o=k*(1-sm(0,.5,fim)),q=cam.position.distanceTo(m.position);m.visible=o>.01;m.userData.s.scale.set((e0?.27:.2)*q,(e0?.0594:.044)*q,1);m.userData.s.position.copy(m.position).normalize().multiplyScalar(.045*q);m.userData.s.material.opacity=o;m.userData.p.scale.setScalar((.055+.02*Math.sin(rel*5))*q*o+1e-5)}
+  for(const[m,k]of[[sai,1-sm(1.5,2.6,t)],[L.placa,sm(4.3,5.1,t)]]){const o=k*(1-sm(0,.5,fim)),q=cam.position.distanceTo(m.position);m.visible=o>.01;m.userData.s.scale.set((e0?.27:.2)*q,(e0?.0594:.044)*q,1);m.userData.s.position.copy(m.position).normalize().multiplyScalar(.045*q);m.userData.s.material.opacity=o;m.userData.p.scale.setScalar((.055+.02*Math.sin(rel*5))*q*o+1e-5)}
   return z}
 
  // t: tempo dentro do ato (0 a 5.7); fim: 0 a 1, recuo até o globo inteiro

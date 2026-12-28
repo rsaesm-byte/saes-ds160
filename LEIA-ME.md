@@ -37,7 +37,7 @@ Roda em tela cheia a cada carregamento: decolagem, volta ao mundo, Nova York, Ce
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
-**Light ou Full.** O interruptor no topo da abertura e do login escolhe a versão, e o aparelho lembra da escolha. A *Full* é a descrita acima, com cerca de 45 segundos. A *Light* tem cerca de 12 segundos e mostra só o globo: o avião sai de São Paulo ou do Rio, pousa em Nova York, segue até Massachusetts e abre o login. Ela não carrega aeroportos, cidade nem estátua. Quem nunca escolheu começa na Full; se o aparelho não aguentar, o sistema passa para a Light na próxima vez. Os tempos da Light ficam em `CURTA`, em `src/globo.js`.
+**Light ou Full.** O interruptor no topo da abertura e do login escolhe a versão. Toda visita começa na *Light*, com cerca de 10 segundos e só o globo: o avião sai de São Paulo ou do Rio e pousa em Massachusetts. Ao clicar em *Rever abertura* ou no logo, ele pousa em Nova York. A *Full* é a descrita acima, com cerca de 45 segundos, e vale até a página ser recarregada. A Light não carrega aeroportos, cidade nem estátua. Os tempos dela ficam em `CURTA`, em `src/globo.js`.
 
 ## Explicação e foto
 
@@ -67,7 +67,7 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=24` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=25` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |

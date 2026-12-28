@@ -29,7 +29,7 @@ window.ES={
 "Entrar como cliente": "Entrar como cliente",
 "Rever abertura": "Ver la apertura",
 "Versão da animação": "Versión de la animación",
-"Curta e leve, cerca de 12 segundos": "Corta y ligera, unos 12 segundos",
+"Curta e leve, cerca de 10 segundos": "Corta y ligera, unos 10 segundos",
 "Completa, cerca de 45 segundos": "Completa, unos 45 segundos",
 "Versão Light escolhida. Toque em Rever abertura para assistir.": "Versión Light elegida. Toque Ver la apertura para mirarla.",
 "Versão Full escolhida. Toque em Rever abertura para assistir.": "Versión Full elegida. Toque Ver la apertura para mirarla.",

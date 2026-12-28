@@ -16,8 +16,8 @@ let virou='';
 // interruptores: as duas opções sempre à vista; a escolhida fica acesa e a outra apagada
 const chave=(id,nome,dir,ops)=>`<div class="idi ${id}${dir?' dir':''}${virou===id?' virou':''}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma','Idioma',lg==='es',[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es']]);
-let light=loja.g('saes_versao')==='light';
-const btVer=()=>chave('versao',h('Versão da animação'),!light,[['light',light,h('Curta e leve, cerca de 12 segundos'),'<span>Light</span>'],['full',!light,h('Completa, cerca de 45 segundos'),'<span>Full</span>']]);
+let light=true,destino='MA'; // toda visita começa na Light, pousando em Massachusetts; ao rever, o pouso é em Nova York
+const btVer=()=>chave('versao',h('Versão da animação'),!light,[['light',light,h('Curta e leve, cerca de 10 segundos'),'<span>Light</span>'],['full',!light,h('Completa, cerca de 45 segundos'),'<span>Full</span>']]);
 const barra=()=>`<div class="barra">${btVer()}${btIdi()}</div>`;
 const NAS={'Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Do not have I-20 yet':'Ainda não tenho o I-20'};
 const SIT={editando:'Em preenchimento',enviado:'Enviado',analise:'Em análise',devolvido:'Devolvido para ajuste',concluido:'Concluído'};
@@ -52,7 +52,7 @@ function tween(dur,f,fim){cancelAnimationFrame(anim);if(POUCO.matches){f(1);posi
 const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset.l!==modo);
 let perdas=0;
 function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
- try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,saida:Espera.saida,leve:light,onLenta:()=>{if(!loja.g('saes_versao')){light=true;loja.s('saes_versao','light')}},parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
+ try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,saida:Espera.saida,leve:light,destino,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
   onEnd:()=>{cl();Espera.sai(true);if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();Espera.sai(true);if(!tela){kP=1;entrada()}}}
 function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
@@ -350,7 +350,7 @@ const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copia
 const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa,foto:telaFoto,apoio:telaApoio,treino:telaTreino}[tela]||inicioTxt)();
 const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btVer()+btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
 const A={
- versao(b){const l=b.dataset.v==='light';if(l===light)return;light=l;loja.s('saes_versao',b.dataset.v);
+ versao(b){const l=b.dataset.v==='light';if(l===light)return;light=l;
   if(!tela){fecharCena();virou='versao';inicio(true,true);virou='';return}
   document.querySelectorAll('.versao').forEach(e=>{e.classList.toggle('dir',!light);e.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='light')===light))});
   aviso(t(light?'Versão Light escolhida. Toque em Rever abertura para assistir.':'Versão Full escolhida. Toque em Rever abertura para assistir.'))},
@@ -359,7 +359,7 @@ const A={
  async ftgira(){const c=document.createElement('canvas');c.width=FT.im.height;c.height=FT.im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(FT.im,0,0);FT.im=await createImageBitmap(c);FT.x=.5;FT.y=.45;ftPinta()},
  async ftbaixa(){let f;try{f=await ftArquivo()}catch{ftPinta();return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);aviso(t('Foto salva. Agora envie para a Saes.'))},
  async ftmanda(){let f;try{f=await ftArquivo()}catch{ftPinta();return}if(!navigator.canShare({files:[f]})){await A.ftbaixa();return}try{await navigator.share({files:[f]})}catch{}},
- pular(){ani?.skip()},modo(b){const v=b.dataset.v;if(v===modo)return;modo=v;const de=pP,para=v==='equipe'?1:0;acorda();document.querySelectorAll('.err').forEach(e=>e.textContent='');tween(1050,x=>pP=mis(de,para,x),()=>{if(aba!=='entrar'){aba='entrar';entrada()}if(!estreita())$(`.lado[data-l=${modo}] input`)?.focus({preventScroll:true})})},async rever(){if(cur&&sinc!=='ok')await grava();cur=null;fecharCena();kP=0;inicio(true)},aba(b){aba=b.dataset.v;entrada()},
+ pular(){ani?.skip()},modo(b){const v=b.dataset.v;if(v===modo)return;modo=v;const de=pP,para=v==='equipe'?1:0;acorda();document.querySelectorAll('.err').forEach(e=>e.textContent='');tween(1050,x=>pP=mis(de,para,x),()=>{if(aba!=='entrar'){aba='entrar';entrada()}if(!estreita())$(`.lado[data-l=${modo}] input`)?.focus({preventScroll:true})})},async rever(){if(cur&&sinc!=='ok')await grava();cur=null;fecharCena();kP=0;destino='NY';inicio(true)},aba(b){aba=b.dataset.v;entrada()},
  async demo(b){await entrou(await Dados.entrar(b.dataset.v==='equipe'?'equipe@exemplo.com':'cliente@exemplo.com','saes-demo'))},
  async casa(){history.pushState({v:'casa'},'');await casa()},
  async sinc(){try{if(cur){await grava();const s=await Dados.um(cur.id);cur.dados=Dados.juntar(base,cur.dados,s.dados);base=JSON.parse(JSON.stringify(s.dados));cur.rev=s.rev;formulario(true)}else if(tela==='detalhe')await detalhe(det.id);else if(tela!=='entrada')await casa();(await navigator.serviceWorker?.getRegistration())?.update();ultimo=new Date().toISOString();if(sinc!=='off'){sinc='ok';pintaSinc();aviso(t('Tudo atualizado'))}}catch(e){falhou(e)}},
