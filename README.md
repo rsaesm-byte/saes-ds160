@@ -33,9 +33,9 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 
 ## Abertura
 
-Roda em tela cheia a cada carregamento: decolagem no Aeroporto Internacional de São Paulo (Guarulhos), volta ao mundo, Nova York, Central Park, pouso. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. Em celular de pé, a câmera abre e recentraliza para mostrar avião, faixa, barcos e balões por inteiro. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo, dentro ou fora da conta.
+Roda em tela cheia a cada carregamento: decolagem, volta ao mundo, Nova York, Central Park, pouso. A saída alterna a cada abertura: uma vez o Aeroporto Internacional de São Paulo (Guarulhos), na outra o Rio de Janeiro. Em Nova York, o jato passa ao lado da Estátua da Liberdade, a câmera o alcança e segue em primeira pessoa até a ponte. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. Em celular de pé, a câmera abre e recentraliza para mostrar avião, faixa, barcos e balões por inteiro. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo, dentro ou fora da conta.
 
-Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota São Paulo > Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
+Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
 ## Explicação e foto
 
@@ -43,13 +43,19 @@ A tela inicial do cliente explica para que serve o rascunho. Na página "Sua fot
 
 As páginas "Recusa anterior", "Filhos e casamentos anteriores", "Como você se mantém", "O motivo da viagem", "Vínculos com o seu país", "Plano de viagem", "Documentos de apoio" e "Sua foto" não fazem parte do DS-160. São informações para a equipe.
 
-## Igual ao documento
+## Documentos no lugar das respostas
 
-O cliente pode marcar "Igual ao documento" em respostas que já estão no passaporte, I-20, diploma, carta do empregador e outros. A pergunta conta como respondida e a equipe vê a lista em *Pendências > Copiar dos documentos*. Ao digitar a resposta, a marca some.
+A segunda página, *Documentos que vou enviar*, lista o que pode substituir respostas: passaporte, comprovante de endereço, certidões de casamento, divórcio, óbito e nascimento, carta do empregador, diploma, I-20, reserva e outros. A lista muda conforme as respostas. Ao marcar um documento, as perguntas ligadas a ele ficam resolvidas em todas as páginas e recolhidas em uma linha. O que o cliente já digitou continua valendo, e ele pode responder qualquer uma se quiser.
 
-Nome e sobrenome são sempre digitados. O endereço de casa e o endereço nos EUA também, e o cliente precisa confirmar os dois. Se mudar o endereço, confirma de novo. O sistema não recebe arquivos: os documentos chegam por WhatsApp ou e-mail.
+A equipe vê tudo em *Pendências > Copiar dos documentos*. Ao digitar a resposta, a marca some.
 
-Para mudar quais perguntas aceitam a marca, edite o bloco "igual ao documento" em `js/formulario.js`.
+Nome e sobrenome do cliente são sempre digitados. O endereço de casa e o dos EUA podem vir do documento, mas o cliente confirma os dois. O sistema não recebe arquivos: os documentos chegam por WhatsApp ou e-mail.
+
+Para mudar nomes, instruções ou perguntas ligadas, edite `DOC`, `DOCX` e `M` em `js/formulario.js`.
+
+## Plano e custos da viagem
+
+*Plano de viagem* reúne datas, folga no trabalho, objetivos, hospedagem e roteiro. *Custos da viagem* soma os gastos e mostra média por dia e quanto sobra ou falta. As duas páginas avisam o que não fecha, como noites sem hospedagem, e montam um resumo falado que aparece também no treino da entrevista. As datas vêm de *Dados da viagem* quando já foram respondidas.
 
 ## Documentos e treino da entrevista
 
@@ -59,7 +65,7 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=18` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=19` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -72,7 +78,7 @@ Suba os arquivos novos no GitHub e aumente o número `?v=18` no `index.html` (as
 | `js/dados.js` | nuvem e demonstração |
 | `js/app.js` | telas |
 | `js/terra.js` | imagens da Terra (NASA Blue Marble, domínio público) |
-| `src/` | abertura 3D aberta para editar: `saopaulo.js`, `globo.js`, `modelos.js` (carros, pessoas, teco-teco, lancha, casais, maçã), `cidade.js` (voo sobre Nova York), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js` e o diretor `intro.src.js` |
+| `src/` | abertura 3D aberta para editar: `saopaulo.js`, `rio.js`, `globo.js`, `modelos.js` (carros, pessoas, teco-teco, lancha, casais, maçã), `cidade.js` (voo sobre Nova York), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js` e o diretor `intro.src.js` |
 | `sql/supabase.sql` | tabelas e regras de acesso |
 
 Para mudar a abertura: `npm i three esbuild` e depois

@@ -144,3 +144,9 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(540px,calc(100vw - 28p
 .doq :is(input:not([type=checkbox]),select):disabled{background:var(--mclaro);border-style:dashed}.dcm{max-width:100%}.conf{font-weight:500;align-items:flex-start}
 .docp{max-width:760px}.it .docp{max-width:none}
 @media(max-width:480px){.topo .marca small{display:none}.topo .marca{font-size:21px}.topo .logo{height:34px;max-width:92px;object-fit:contain}.sinc{flex:none;font-size:13px;padding:6px 9px;gap:6px;white-space:nowrap}}
+
+/* resumo do plano */
+.resu{border-left:6px solid var(--ouro);max-width:760px}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:14px 0}.nums dt{font-size:14.5px;color:var(--cinza)}.nums dd{margin:0;font:600 23px/1.2 "Exo 2",sans-serif;color:var(--verde)}.nums .neg dd{color:var(--erro)}
+.barras{list-style:none;padding:0;margin:14px 0}.barras li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0;font-size:15px}.barras i{height:12px;border-radius:6px;background:var(--menta);transition:width .3s}.barras b{font-weight:500}
+.resu blockquote,.treino details blockquote{margin:8px 0;background:var(--papel);border-radius:12px;padding:14px 18px;white-space:pre-line;overflow-wrap:anywhere}.treino details summary{cursor:pointer}.docp .p{font-size:14px}
+.rec{max-width:760px;margin:-10px 0 18px}

@@ -7,7 +7,7 @@ const erro=(cod,m)=>Object.assign(new Error(m||cod),{cod});
 /* junta duas versões: o que mudou aqui vale; o resto vem do servidor */
 function juntar(base,meu,srv){const o={...srv},ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  for(const k of new Set([...Object.keys(base),...Object.keys(meu)])){if(ig(base[k],meu[k]))continue;
-  if(k==='_q'||k==='_s'||k==='xdocs'||k==='xsup')o[k]={...(srv[k]||{}),...(meu[k]||{})};else if(meu[k]===undefined)delete o[k];else o[k]=meu[k]}
+  if(k==='_q'||k==='_s'||k==='xdocs'||k==='xsup'||k==='_d')o[k]={...(srv[k]||{}),...(meu[k]||{})};else if(meu[k]===undefined)delete o[k];else o[k]=meu[k]}
  return o}
 
 function criarNuvem(){

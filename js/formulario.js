@@ -100,6 +100,7 @@ const PAGES=[
 {id:'start',t:'Getting Started',pt:'Início',f:[
  S('post','Select a location where you will be applying for this visa','Onde você vai pedir o visto',L('BRASILIA, BRAZIL|PORTO ALEGRE, BRAZIL|RECIFE, BRAZIL|RIO DE JANEIRO, BRAZIL|SAO PAULO, BRAZIL|OTHER=Outro consulado|TO BE DEFINED=Ainda não sei')),
  T('postx','Other location','Cidade e país do consulado',{w:r=>r.post==='OTHER'})]},
+{id:'papel',t:'Documents you will send (not part of the DS-160)',pt:'Documentos que vou enviar',extra:1,note:'Comece por aqui para escrever menos. Marque os documentos que você vai mandar para a Saes. As perguntas que já estão neles ficam resolvidas em todas as páginas, e a nossa equipe copia as respostas.',f:[F('dlist','_d','Documents you will send','Documentos que vou enviar')]},
 {id:'pers1',t:'Personal Information 1',pt:'Dados pessoais 1',f:[
  T('sur','Surnames','Sobrenomes',{...NAME,tip:'Todos os sobrenomes, como estão no passaporte.'}),
  T('giv','Given Names','Nomes',{...NAME,tip:'Nome e nomes do meio, como no passaporte. Sem primeiro nome no passaporte? Escreva FNU.'}),
@@ -207,7 +208,7 @@ const PAGES=[
  YN('rel2','Do you have any other relatives in the United States?','Tem outros parentes nos EUA?',{w:no('rel')})]},
 {id:'spouse',t:'Family Information: Spouse or Partner',pt:'Cônjuge ou parceiro(a)',w:married,f:[...SP,
  S('sp_ad',"Spouse's Address",'Endereço do cônjuge',L('SAME AS HOME ADDRESS=O mesmo da minha casa|SAME AS MAILING ADDRESS=O mesmo da correspondência|SAME AS U.S. CONTACT ADDRESS=O mesmo do contato nos EUA|DO NOT KNOW=Não sei|OTHER (SPECIFY ADDRESS)=Outro')),...addr('spa',r=>String(r.sp_ad).startsWith('OTHER'))]},
-{id:'widow',t:'Family Information: Deceased Spouse',pt:'Cônjuge falecido',w:d=>d.marital==='WIDOWED',f:SP},
+{id:'widow',t:'Family Information: Deceased Spouse',pt:'Cônjuge falecido',w:d=>d.marital==='WIDOWED',f:SP.map(f=>({...f}))},
 {id:'former',t:'Family Information: Former Spouse',pt:'Ex-cônjuge',w:d=>['DIVORCED','LEGALLY SEPARATED'].includes(d.marital),f:[
  R('ex','Former Spouses (list all)','Ex-cônjuges (liste todos)',[T('sur','Surnames','Sobrenomes',NAME),T('giv','Given Names','Nomes',NAME),DT('dob','Date of Birth','Data de nascimento',past),C('nat','Country/Region of Origin (Nationality)','Nacionalidade'),T('bc','City of Birth','Cidade de nascimento',{na:DNK}),C('bp','Country/Region of Birth','País de nascimento'),DT('m1','Date of Marriage','Data do casamento',past),DT('m2','Date Marriage Ended','Data do fim do casamento',{c:(v,r)=>v>today()?'A data não pode ser no futuro.':r.m1&&v<r.m1?'O fim não pode ser antes do casamento.':''}),AR('how','How the Marriage Ended','Como o casamento terminou'),C('wh','Country/Region Marriage was Terminated','País onde terminou')])]},
 {id:'work1',t:'Present Work/Education/Training Information',pt:'Trabalho ou estudo atual',f:[
@@ -271,11 +272,31 @@ const PAGES=[
  YN('xob','Obligations with a return date','Você tem algum compromisso com data para voltar?',{tip:'Trabalho, aulas, prova, audiência, tratamento, casamento, entrega para cliente.'}),
  R('xobs','Obligations','Compromissos',[S('t','Type','Tipo',L('WORK=Trabalho|SCHOOL=Aulas ou prova|LEGAL=Audiência ou obrigação legal|CARE=Cuidar de alguém|TREATMENT=Tratamento de saúde|LOAN=Pagamento ou contrato|EVENT=Evento ou festa|OTHER=Outro')),T('n','Description','Qual compromisso?',{kind:'free'}),DT('d','Date','Data')],{w:yes('xob')}),
  AR('xtiesx','More about ties','Quer contar mais sobre esses vínculos?',{opt:1})]},
-{id:'plano',t:'Travel plan (not part of the DS-160)',pt:'Plano de viagem',extra:1,note:'Monte o roteiro de ida e volta. Não compre passagem antes de ter o visto: use datas previstas. Estudante: coloque a chegada, o início das aulas, as férias e o fim do curso.',f:[
+{id:'plano',t:'Travel plan (not part of the DS-160)',pt:'Plano de viagem',extra:1,note:'Vamos montar a sua viagem do começo ao fim. Um plano claro ajuda você a decidir e vira a base das suas respostas na entrevista. Use datas previstas e não compre passagem antes de ter o visto. Estudante: planeje a chegada, o curso, as férias e a volta.',f:[
+ H('When','Quando'),
  DT('xpi','Planned departure','Data prevista de ida',future),DT('xpv','Planned return','Data prevista de volta',{c:(v,r)=>r.xpi&&v<r.xpi?'A volta não pode ser antes da ida.':''}),
+ S('xfer','Time off','Como você conseguiu esses dias livres?',L('APPROVED=Férias já aprovadas|WILL ASK=Vou pedir férias|SELF-EMPLOYED=Trabalho por conta própria e organizo a agenda|SCHOOL BREAK=Férias da escola ou faculdade|NOT WORKING=Não trabalho no momento|STUDY=Vou estudar nos EUA|OTHER=Outro')),
  AR('xpr','Reason for the return date','Por que você precisa voltar nessa data?',{tip:'Ex.: as férias terminam, as aulas começam, tenho uma obra em andamento.'}),
- R('xrot','Itinerary','Roteiro, etapa por etapa',[DT('a','From','De'),DT('b','To','Até',{c:(v,r)=>r.a&&v<r.a?'A data final é antes da inicial.':''}),T('c','City and state','Cidade e estado',{kind:'free'}),T('h','Accommodation','Onde vai dormir',{kind:'free'}),AR('o','Activities','O que vai fazer nesses dias?'),T('g','Estimated cost','Gasto previsto',{kind:'free',opt:1})]),
- T('xcus','Total estimated cost','Custo total previsto, com passagem',{kind:'free',tip:'Precisa caber no valor que você disse ter disponível.'})]},
+ AR('xcob','Who covers while away','Quem cuida do seu trabalho, da casa, dos filhos ou dos animais enquanto você viaja?',{tip:'Ex.: um colega cobre as minhas tarefas e a minha mãe fica com as crianças.'}),
+ H('Where and what for','Para onde e para quê'),
+ F('multi','xobj','Goals','O que você quer fazer lá? Marque tudo o que for verdade',{opts:L('parks=ir a parques e atrações|city=conhecer cidades e pontos famosos|museums=visitar museus e cultura|nature=conhecer a natureza|shopping=fazer compras|family=visitar família ou amigos|event=participar de um evento|celebrate=comemorar uma data especial|english=praticar ou estudar inglês|course=fazer o meu curso|health=fazer tratamento de saúde|school=visitar escolas ou universidades')}),
+ AR('xdes','Why this destination','Por que esse lugar, e não outro?',{tip:'Um motivo ligado à sua vida convence mais do que "é bonito".'}),
+ YN('xcon','Meeting someone','Vai visitar ou encontrar alguém que mora lá?'),AR('xconx','Who','Quem é, o que é seu, em que cidade mora e qual a situação dessa pessoa nos EUA?',{w:yes('xcon'),tip:'Precisa ser igual ao que você respondeu na página Família.'}),
+ H('Where you will stay','Onde você vai ficar'),
+ R('xhos','Accommodation','Hospedagem (uma ficha para cada lugar)',[S('t','Type','Tipo',L('HOTEL=Hotel ou pousada|RENTAL=Casa ou apartamento alugado|HOST=Casa de parente ou amigo|SCHOOL=Moradia da escola|OTHER=Outro')),T('n','Name','Nome do hotel ou de quem recebe você',{kind:'free'}),T('c','City and state','Cidade e estado',{kind:'free'}),DT('a','Check-in','Entrada'),DT('b','Check-out','Saída',{c:(v,r)=>r.a&&v<r.a?'A data final é antes da inicial.':''}),S('r','Booking','Situação',L('BOOKED=Reservado, com cancelamento grátis|CHOSEN=Escolhido, ainda sem reserva|LOOKING=Ainda procurando|AGREED=Combinado com quem me recebe'))]),
+ H('What you will do','O que você vai fazer'),
+ R('xrot','Itinerary','Roteiro, etapa por etapa',[DT('a','From','De'),DT('b','To','Até',{c:(v,r)=>r.a&&v<r.a?'A data final é antes da inicial.':''}),T('c','City and state','Cidade e estado',{kind:'free'}),S('m','Transport','Como você chega lá?',L('PLANE=Avião|RENTAL CAR=Carro alugado|BUS OR TRAIN=Ônibus ou trem|RIDE=Aplicativo ou táxi|HOST=Carona de quem me recebe')),AR('o','Activities','O que vai fazer nesses dias?')]),
+ S('xseg','Travel insurance','Seguro de viagem',L('HAVE=Já tenho|WILL=Vou contratar|NO=Não pretendo|SCHOOL=A escola inclui'),{tip:'Não é exigido para o visto, mas atendimento médico nos EUA é muito caro.'}),
+ F('calc','plano','','')]},
+{id:'custo',t:'Trip budget (not part of the DS-160)',pt:'Custos da viagem',extra:1,note:'Coloque uma estimativa sincera, somando todos os dias e todas as pessoas que você paga. Use só números, sem centavos. O total aparece no fim da página.',f:[
+ S('gmo','Currency','Em que moeda você quer calcular?',L('USD=Dólar americano|BRL=Real|COP=Peso colombiano|MXN=Peso mexicano|PEN=Sol peruano|ARS=Peso argentino|EUR=Euro')),
+ F('num','gpas','Flights','Passagens de ida e volta',{tip:'Pesquise sem comprar.'}),F('num','ghos','Accommodation','Hospedagem',{tip:'Vai ficar na casa de alguém? Coloque 0.'}),F('num','gali','Food','Alimentação'),F('num','gtra','Transportation','Transporte lá: carro, gasolina, ônibus, aplicativo'),F('num','gpsi','Tours and tickets','Passeios e ingressos'),
+ F('num','gcur','Tuition and school fees','Curso, taxas da escola e material, no primeiro ano',{w:(r,d)=>isF1(d)}),
+ F('num','gseg','Insurance','Seguro de viagem ou de saúde',{opt:1}),F('num','gcom','Shopping','Compras',{opt:1}),F('num','gvis','Visa fees','Taxas do visto e deslocamento até o consulado',{opt:1}),F('num','gout','Other','Outros gastos e reserva para imprevistos',{opt:1}),
+ H('How you will pay','Como você vai pagar'),
+ F('num','gtem','Money available today','Quanto já existe hoje para esta viagem, na mesma moeda?',{tip:'Some a sua parte e a de quem ajuda. Precisa aparecer nos extratos.'}),F('num','gmes','Savings until the trip','Quanto ainda vai juntar até a data da viagem?',{opt:1}),
+ F('multi','gpg','Payment method','Como vai pagar? Marque tudo o que for verdade',{opts:L('credit=Cartão de crédito|debit=Conta ou cartão internacional|cash=Dinheiro em espécie|paid=Uma parte já está paga|other=Outra pessoa paga direto')}),
+ F('calc','custo','','')]},
 {id:'extra',t:'Supporting documents (not part of the DS-160)',pt:'Documentos de apoio',extra:1,note:'A lista abaixo foi montada com as suas respostas. Marque a situação de cada documento. Ninguém precisa ter todos: poucos papéis, verdadeiros e bem organizados, valem mais que uma pilha.',f:[
  F('docs','xdocs','Required documents','Obrigatórios'),
  F('docs','xsup','Supporting documents','Os que contam a sua história',{sup:1})]},
@@ -286,17 +307,42 @@ const PAGES=[
 /* ───────────── "igual ao documento" ─────────────
    Respostas que já estão em um documento que o cliente vai enviar: ele marca e a equipe copia de lá.
    Endereços de casa, de estadia e de contato ficam de fora de propósito. */
-const DOC={PASS:'Passaporte',ID:'Documento com o número (CPF ou identidade)',VISA:'Visto americano anterior',CNH:'Carteira de motorista americana',CONJ:'Passaporte ou identidade do cônjuge',CDIV:'Certidão de casamento ou de divórcio',PAIS:'Identidade ou certidão de nascimento',WORK:'Carta do empregador, comprovante de salário ou declaração da escola',CTPS:'Carteira de trabalho ou carta do antigo empregador',DIPL:'Diploma ou histórico escolar',I20:'Formulário I-20',I20T:'I-20 de quem tem o F1',NASC:'Certidão de nascimento',CARTA:'Carta da recusa'};
-{const M={pers1:{'':['PASS','sex dob bcity bstate bcountry']},pers2:{'':['PASS','nat']},pass:{'':['PASS','ptype pnum pcountry pcity pstate pwhere piss pexp']},prev:{'':['VISA','visd visn'],dls:['CNH','n s']},neg:{negs:['CARTA','v d lei']},
- fam:{'':['PAIS','fasur fagiv mosur mogiv']},spouse:{'':['CONJ','sp_dob sp_nat sp_bcity sp_bcountry']},widow:{'':['CONJ','sp_dob sp_nat sp_bcity sp_bcountry']},former:{ex:['CDIV','dob nat bc bp m1 m2 wh']},
- work1:{'':['WORK','emp etel estart inc']},work2:{pemps:['CTPS','n title d1 d2'],edus:['DIPL','n c d1 d2']},travel:{'':['I20T','prsur prgiv']},sevis:{'':['I20','sev sch crs scst1 sccity scstate sczip']},hist:{xkids:['NASC','d'],xmars:['CDIV','m1 m2']}};
- for(const p of PAGES)for(const[g,[d,ks]]of Object.entries(M[p.id]||{})){const L=g?p.f.find(f=>f.k===g).fields:p.f;for(const k of ks.split(' ')){const fs=L.filter(x=>x.k===k);if(!fs.length)console.warn('sem campo',p.id,k);fs.forEach(f=>f.doc=d)}}
- PAGES.find(p=>p.id==='pers2').f.find(f=>f.k==='nid').doc='ID';PAGES.find(p=>p.id==='sevis').f.find(f=>f.k==='sevp').doc='I20T'}
-const doDoc=(f,r)=>!!(f.doc&&r[f.k+'_doc']&&!String(r[f.k]??'').trim());
+const DOC={PASS:'Passaporte',RES:'Comprovante de endereço atual',ID:'Documento com o número (CPF ou identidade)',PAIS:'Identidade ou certidão de nascimento',CASAM:'Certidão de casamento ou de união estável',CDIV:'Certidão de casamento com o divórcio',OBITO:'Certidões de casamento e de óbito do cônjuge',NASC:'Certidão de nascimento dos filhos',WORK:'Carta do empregador, comprovante de salário ou declaração da escola',CTPS:'Carteira de trabalho ou carta do antigo empregador',DIPL:'Diploma ou histórico escolar',RESV:'Reserva da hospedagem ou dados de quem recebe você',PAGA:'Documentos de quem paga a viagem',I20:'Formulário I-20',I20T:'I-20 de quem tem o F1',VISA:'Visto americano anterior',CNH:'Carteira de motorista americana',CARTA:'Carta da recusa',MIL:'Certificado militar',INSC:'Inscrição no evento'};
+/* o que mandar e quando o documento aparece na lista */
+const DOCX={PASS:{env:'Foto da página com a sua foto, inteira e sem reflexo. Mande também as páginas com vistos e carimbos, inclusive dos passaportes antigos.',w:D=>1},
+ RES:{env:'Conta de luz, água, internet ou fatura do banco, dos últimos três meses, com o endereço completo. Está no nome de outra pessoa? Mande também uma declaração simples dela dizendo que você mora lá.',w:D=>1},
+ ID:{env:'Foto da frente e do verso.',w:D=>1},
+ PAIS:{env:'O documento precisa mostrar o nome completo do seu pai e da sua mãe.',w:D=>1},
+ CASAM:{env:'Certidão legível, frente e verso. Se faltar algum dado do cônjuge, mande também a identidade ou o passaporte dele.',w:D=>!D.marital||married(D)},
+ CDIV:{env:'Certidão com a averbação do divórcio ou a sentença. Ela precisa mostrar a data do casamento e a data do fim. Uma para cada casamento.',w:D=>!D.marital||['DIVORCED','LEGALLY SEPARATED'].includes(D.marital)||D.xmar==='YES'},
+ OBITO:{env:'As duas certidões, frente e verso.',w:D=>D.marital==='WIDOWED'},
+ NASC:{env:'Uma para cada filho, mesmo que ele não viaje.',w:D=>D.xkid!=='NO'},
+ WORK:{env:'Precisa mostrar nome, endereço e telefone da empresa ou escola, a data de entrada e o salário, se houver.',w:D=>!D.job||!NOJOB.includes(D.job)},
+ CTPS:{env:'PDF completo da carteira de trabalho digital. Se não aparecer o endereço da empresa, a nossa equipe procura.',w:D=>D.pemp!=='NO'},
+ DIPL:{env:'Do ensino médio em diante. Precisa mostrar o curso e as datas de início e fim.',w:D=>D.edu!=='NO'},
+ RESV:{env:'Reserva com cancelamento grátis, ou uma mensagem de quem vai receber você. Precisa ter nome, endereço completo com ZIP e telefone.',w:D=>1},
+ PAGA:{env:'Identidade e comprovante de endereço de quem paga, com telefone e e-mail.',w:D=>D.payer==='OTHER PERSON'},
+ I20:{env:'Todas as páginas, com as assinaturas.',w:D=>isF(D)},
+ I20T:{env:'Todas as páginas do I-20 do titular.',w:D=>isF2(D)},
+ VISA:{env:'Foto nítida do visto, mesmo vencido.',w:D=>D.vis!=='NO'},
+ CNH:{env:'Foto da frente e do verso.',w:D=>D.dl==='YES'},
+ CARTA:{env:'A folha que o oficial entregou no dia.',w:D=>D.ref==='YES'},
+ MIL:{env:'Certificado de reservista ou carta patente.',w:D=>D.mil==='YES'},
+ INSC:{env:'Comprovante com nome do evento, data e cidade.',w:D=>D.xev==='YES'}};
+{const M={"pers1": {"": [["PASS", "native sex dob bcity bstate bcountry"]], "oths": [["CASAM", "sur giv"]]}, "pers2": {"": [["PASS", "nat"], ["ID", "nid"]]}, "pass": {"": [["PASS", "ptype pnum pcountry pcity pstate pwhere piss pexp"]]}, "travel": {"": [["I20T", "prsur prgiv"], ["RESV", "usst1 usst2 uscity usstate uszip"], ["PAGA", "pysur pygiv pytel pymail pyst1 pyst2 pycity pystate pyzip pycountry"]]}, "prev": {"": [["VISA", "visd visn"]], "beens": [["PASS", "d"]], "dls": [["CNH", "n s"]]}, "neg": {"negs": [["CARTA", "v d lei"]]}, "contact": {"": [["RES", "hst1 hst2 hcity hstate hzip hcountry"]]}, "uscon": {"": [["RESV", "csur cgiv corg cst1 cst2 ccity cstate czip ctel cmail"]]}, "fam": {"": [["PAIS", "fasur fagiv mosur mogiv"]]}, "spouse": {"": [["CASAM", "sp_sur sp_giv sp_dob sp_nat sp_bcity sp_bcountry"]]}, "widow": {"": [["OBITO", "sp_sur sp_giv sp_dob sp_nat sp_bcity sp_bcountry"]]}, "former": {"ex": [["CDIV", "sur giv dob nat bc bp m1 m2 how wh"]]}, "work1": {"": [["WORK", "emp est1 est2 ecity estate ezip ecountry etel estart inc"]]}, "work2": {"pemps": [["CTPS", "n ast1 ast2 acity astate azip acountry tel title d1 d2"]], "edus": [["DIPL", "n ast1 ast2 acity astate azip acountry c d1 d2"]]}, "work3": {"mils": [["MIL", "c b r s d1 d2"]], "trvs": [["PASS", "c"]]}, "sevis": {"": [["I20", "sev sch crs scst1 scst2 sccity scstate sczip"], ["I20T", "sevp"]]}, "hist": {"xkids": [["NASC", "n d"]], "xmars": [["CDIV", "n m1 m2 h"]]}, "porq": {"xevs": [["INSC", "n d c"]]}};
+ for(const p of PAGES)for(const[g,G]of Object.entries(M[p.id]||{})){const L=g?p.f.find(f=>f.k===g).fields:p.f;for(const[d,ks]of G)for(const k of ks.split(' ')){const fs=L.filter(x=>x.k===k);if(!fs.length)console.warn('sem campo',p.id,g,k);fs.forEach(f=>f.doc=d)}}}
+/* vale a marca da pergunta; sem ela, vale a lista da página "Documentos que vou enviar" */
+const doDoc=(f,r,D)=>!!(f.doc&&(r[f.k+'_doc']??(D._d||{})[f.doc])&&!String(r[f.k]??'').trim());
+const papeis=D=>Object.keys(DOC).filter(k=>(D._d||{})[k]||DOCX[k].w(D));
+/* perguntas que cada documento resolve, para mostrar na lista */
+const cobre=(D,k)=>{const o=[];for(const p of pages(D))for(const f of p.f){if(!shown(f,D,D))continue;for(const x of f.t==='rep'?f.fields:[f])if(x.doc===k)o.push(x.pt)}return[...new Set(o)]};
+/* marca ou desmarca o documento e apaga exceções antigas, para a lista valer em todas as páginas */
+const promete=(D,k,on)=>{(D._d??={})[k]=on;for(const p of PAGES)for(const f of p.f)for(const[g,r]of f.t==='rep'?(D[f.k]||[]).flatMap(x=>f.fields.map(y=>[y,x])):[[f,D]])if(g.doc===k)delete r[g.k+'_doc']};
 /* { PASS:[{f,path,p}], ... } com tudo o que a equipe vai copiar dos documentos */
-const porDoc=D=>{const o={};for(const p of pages(D))walk(p.f,D,D,(f,r,path)=>{if(doDoc(f,r)&&!(f.na&&r[f.k+'_na']))(o[f.doc]??=[]).push({f,path,p})});return o};
+const porDoc=D=>{const o={};for(const p of pages(D))walk(p.f,D,D,(f,r,path)=>{if(doDoc(f,r,D)&&!(f.na&&r[f.k+'_na']))(o[f.doc]??=[]).push({f,path,p})});return o};
 
 /* ───────────── validação ───────────── */
+const MUDO=['h','fix','calc','dlist'];
 const shown=(f,r,D)=>!f.w||f.w(r,D);
 const pages=D=>PAGES.filter(p=>!p.w||p.w(D));
 const digits=v=>String(v).replace(/\D/g,'');
@@ -304,11 +350,11 @@ function rows(r,f){if(!Array.isArray(r[f.k]))r[f.k]=[];while(r[f.k].length<(f.mi
 /* documentos de uma pergunta: os do visto ou os de apoio, escolhidos pelas respostas */
 const docl=(f,D)=>f.sup?GUIA.itens(D).map(x=>[x.k,x.n,x]):VISA[D.visa].docs.map((d,i)=>[String(i),d]);
 function check(f,r,D){
- if(f.t==='h'||f.t==='fix')return'';
+ if(MUDO.includes(f.t))return'';
  if(f.na&&r[f.k+'_na'])return f.cna?f.cna(r):'';
  if(f.t==='multi')return f.opt||Array.isArray(r[f.k])&&r[f.k].length?'':'Marque pelo menos uma opção.';
  if(f.t==='docs'){const o=r[f.k]||{};return docl(f,D).every(([k])=>o[k])?'':'Marque a situação de cada documento.'}
- if(doDoc(f,r))return'';
+ if(doDoc(f,r,D))return'';
  const v=String(r[f.k]??'').trim();
  if(f.t==='conf')return v==='YES'?'':'Confira o endereço e marque a confirmação.';
  if(!v)return f.opt||(f.optw&&f.optw(r))?'':f.t==='yn'?'Responda Sim ou Não.':f.t==='sel'||f.t==='country'?'Escolha uma opção.':f.na?'Preencha ou marque a opção abaixo do campo.':'Preencha este campo.';
@@ -326,7 +372,7 @@ function check(f,r,D){
 }
 /* percorre os campos visíveis: cb(campo, linha, caminho) */
 function walk(fields,r,D,cb,pre=''){for(const f of fields||[]){if(!shown(f,r,D))continue;
- if(f.t==='rep')rows(r,f).forEach((x,i)=>walk(f.fields,x,D,cb,`${pre}${f.k}.${i}.`));else if(f.t!=='h'&&f.t!=='fix')cb(f,r,pre+f.k)}}
+ if(f.t==='rep')rows(r,f).forEach((x,i)=>walk(f.fields,x,D,cb,`${pre}${f.k}.${i}.`));else if(!MUDO.includes(f.t))cb(f,r,pre+f.k)}}
 function errors(p,D){const out=[];if(p.optPage&&p.optPage(D))return out;walk(p.f,D,D,(f,r,path)=>{const m=check(f,r,D);if(m)out.push({p,path,f,r,m})});return out}
 /* porcentagem: campos obrigatórios visíveis já respondidos corretamente */
 function stats(D){let tot=0,ok=0;const pend=[];for(const p of pages(D)){if(p.optPage&&p.optPage(D))continue;
@@ -344,6 +390,19 @@ function official(f,r,D){
  if(f.kind==='phone')return digits(v);
  return plain(String(v).trim()).toUpperCase().replace(/[^\x20-\x7E]/g,'');
 }
+/* números do plano: dias, noites sem hospedagem, total, sobra e avisos */
+const GASTO=['gpas','ghos','gali','gtra','gpsi','gcur','gseg','gcom','gvis','gout'];
+function viagem(D){const n=k=>/^\d+$/.test(String(D[k]??'').trim())?+D[k]:0,av=[],noites=D.xpi&&D.xpv&&D.xpv>=D.xpi?days(D.xpi,D.xpv):0,g=GASTO.filter(k=>k!=='gcur'||isF1(D)),total=g.reduce((a,k)=>a+n(k),0),tem=n('gtem')+n('gmes'),
+ set=new Set();for(const h of D.xhos||[])if(h.a&&h.b&&h.b>h.a&&days(h.a,h.b)<800)for(let d=h.a;d<h.b;d=plus(1,d))if(d>=(D.xpi||'')&&d<(D.xpv||'9'))set.add(d);const faltam=(D.xhos||[]).some(h=>h.a&&h.b)?Math.max(0,noites-set.size):0;
+ if(faltam)av.push(['Ainda faltam {n} noites sem lugar para ficar.',{n:faltam}]);
+ if(D.xfer==='WILL ASK')av.push(['Peça as férias antes da entrevista e guarde a aprovação por escrito.']);
+ if(noites>30&&!isF(D)&&['APPROVED','WILL ASK'].includes(D.xfer))av.push(['São {n} dias de viagem. Confira se as suas férias cobrem tudo isso.',{n:noites}]);
+ if((D.xhos||[]).some(h=>h.t==='HOST')&&D.xcon==='NO')av.push(['Você vai ficar na casa de alguém, mas respondeu que não vai encontrar ninguém.']);
+ if(total&&tem&&tem<total)av.push(['O custo passa do dinheiro disponível. Reduza dias ou gastos, ou explique quem completa o valor.']);
+ if(total&&!n('gali'))av.push(['Falta estimar a alimentação.']);
+ return{noites,faltam,total,tem,saldo:tem-total,dia:noites?Math.round(total/noites):0,moeda:D.gmo||'USD',partes:g.map(k=>[k,n(k)]).filter(x=>x[1]),av}}
+/* traz para o plano as datas já respondidas em "Dados da viagem" */
+function prep(D){const i=D.plans==='YES'?D.arr:D.arr2,u={'YEAR(S)':365,'MONTH(S)':30,'WEEK(S)':7,'DAY(S)':1}[D.stayu];if(!D.xpi&&i)D.xpi=i;if(!D.xpv&&D.xpi){if(D.plans==='YES'&&D.dep)D.xpv=D.dep;else if(D.arr2&&+D.stay&&u)D.xpv=plus(+D.stay*u,D.xpi)}}
 /* coerência entre respostas */
 function coherence(D){
  const a=[],add=(p,m)=>a.push({p,m});
@@ -377,6 +436,7 @@ function coherence(D){
  if(D.xpi&&arr&&D.xpi!==arr&&Math.abs(days(D.xpi,arr))>3)add('plano','A ida no Plano de viagem é diferente da chegada em Dados da viagem.');
  if(D.xpv&&(D.xrot||[]).some(x=>x.b&&x.b>D.xpv))add('plano','Uma etapa do roteiro termina depois da data de volta.');
  if(D.visa==='B2'&&D.xev==='YES'&&(D.xevs||[]).some(x=>x.t==='SHORT COURSE'))add('porq','Curso nos EUA pode exigir visto de estudante. Confirme com a nossa equipe antes de se inscrever.');
+ for(const[m,o]of viagem(D).av)if(!o)add(m.startsWith('O custo')||m.startsWith('Falta')?'custo':'plano',m);
  if((D.xties||[]).includes('none')&&D.xfic!=='YES'&&D.xbem!=='YES')add('laco','Você não marcou nenhum vínculo. Pense em família, estudo, trabalho informal e compromissos: quase todo mundo tem algum.');
  if((D.xbens||[]).some(x=>x.p==='LATE')&&D.xbem==='YES')add('laco','Financiamento com atraso não ajuda como prova. Fale com a nossa equipe antes de levar esse documento.');
  if(D.dob&&age(D.dob)<16)add('sign','Menor de 16 anos: um dos pais ou responsável assina por ele.');
@@ -393,7 +453,7 @@ function sample(v){
  csur_na:true,cgiv_na:true,corg:'EXAMPLE HOTEL ORLANDO',crel:'OTHER',cst1:'100 EXAMPLE AVENUE',ccity:'ORLANDO',cstate:'FLORIDA',czip:'32801',ctel:'14070000000',cmail_na:true,
  fasur:'PEREIRA',fagiv:'CARLOS',fadob:'1966-03-02',faus:'NO',mosur:'EXEMPLO',mogiv:'HELENA',modob:'1969-11-20',mous:'NO',rel:'NO',rel2:'NO',
  job:'COMPUTER SCIENCE',emp:'EMPRESA MODELO LTDA',...bAddr('e','AVENIDA MODELO 200'),etel:'551530000000',estart:plus(-1100),inc:'6500',duty:'PROVIDE TECHNICAL SUPPORT TO EMPLOYEES AND MAINTAIN COMPUTERS',
- pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xnow:'As férias já foram aprovadas para essa data.',xev:'NO',xsau:'NO',ximp:'Vou usar o inglês no trabalho com clientes de fora.',ximpo:'Um colega cobre as minhas tarefas nos dez dias. Vou contar à equipe o que aprendi.',xopp:'Vaga de analista pleno prevista para o próximo ano.',xfic:'YES',xfics:[{n:'HELENA EXEMPLO',r:'Mãe',d:'YES'}],xbem:'YES',xbens:[{t:'VEHICLE',n:'Carro 2019',p:'PAID'}],xob:'YES',xobs:[{t:'WORK',n:'Fim das férias',d:plus(166)}],xpi:plus(150),xpv:plus(165),xpr:'As férias terminam e eu volto ao trabalho.',xrot:[{a:plus(150),b:plus(158),c:'Orlando, Florida',h:'Example Hotel Orlando',o:'Parques e compras.'},{a:plus(158),b:plus(165),c:'Miami, Florida',h:'Example Hotel Miami',o:'Praia, museus e volta.'}],xcus:'US$ 3,200',xkid:'NO',xmar:'NO',xlive:['salary','savings'],xdep:'NO',xusa:['savings','income'],xamt:'R$ 20.000',xphoto:'WILL',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
+ pemp:'NO',edu:'YES',edus:[{n:'FACULDADE MODELO',...bAddr('a','RUA DO CAMPUS 300'),c:'INFORMATION SYSTEMS',d1:'2015-02-01',d2:'2018-12-15'}],clan:'NO',lang:[{l:'PORTUGUESE'},{l:'ENGLISH'}],trv:'NO',org:'NO',skl:'NO',mil:'NO',par:'NO',xnow:'As férias já foram aprovadas para essa data.',xev:'NO',xsau:'NO',ximp:'Vou usar o inglês no trabalho com clientes de fora.',ximpo:'Um colega cobre as minhas tarefas nos dez dias. Vou contar à equipe o que aprendi.',xopp:'Vaga de analista pleno prevista para o próximo ano.',xfic:'YES',xfics:[{n:'HELENA EXEMPLO',r:'Mãe',d:'YES'}],xbem:'YES',xbens:[{t:'VEHICLE',n:'Carro 2019',p:'PAID'}],xob:'YES',xobs:[{t:'WORK',n:'Fim das férias',d:plus(166)}],xpi:plus(150),xpv:plus(165),xpr:'As férias terminam e eu volto ao trabalho.',xfer:'APPROVED',xcob:'Um colega cobre as minhas tarefas e a minha mãe cuida da casa.',xobj:v==='F1'?['course','english']:['parks','city','shopping'],xdes:'Sempre quis conhecer os parques e a passagem cabe no meu orçamento.',xcon:'NO',xhos:[{t:'HOTEL',n:'Example Hotel Orlando',c:'Orlando, Florida',a:plus(150),b:plus(158),r:'BOOKED'},{t:'HOTEL',n:'Example Hotel Miami',c:'Miami, Florida',a:plus(158),b:plus(165),r:'CHOSEN'}],xrot:[{a:plus(150),b:plus(158),c:'Orlando, Florida',m:'PLANE',o:'Parques e compras.'},{a:plus(158),b:plus(165),c:'Miami, Florida',m:'BUS OR TRAIN',o:'Praia, museus e volta.'}],xseg:'WILL',gmo:'USD',gpas:'800',ghos:'1100',gali:'600',gtra:'250',gpsi:'500',gcur:'12000',gseg:'60',gcom:'200',gtem:v==='F1'?'18000':'3800',gpg:['credit','debit'],xkid:'NO',xmar:'NO',xlive:['salary','savings'],xdep:'NO',xusa:['savings','income'],xamt:'R$ 20.000',xphoto:'WILL',xwhy:'Quero conhecer os parques de Orlando e praticar o inglês.',xties:['job','parents'],xfund:'Com o meu salário e uma poupança.',xback:'Voltar ao trabalho na empresa.',xeng:'INTERMEDIATE',xdocs:{0:'HAVE',1:'WILL',2:'WILL',3:'HAVE',4:'HAVE',5:'HAVE',6:'HAVE'}};
  SEC.forEach(p=>p.f.forEach(f=>{if(f.t==='yn')D[f.k]='NO'}));
  if(v!=='B2'){
   const school={sch:'EXAMPLE STATE UNIVERSITY',crs:'COMPUTER SCIENCE',scst1:'1 CAMPUS DRIVE',sccity:'AUSTIN',scstate:'TEXAS',sczip:'78701'};
@@ -408,7 +468,8 @@ function sample(v){
 }
 function family(D,visa){
  const N={},cp=re=>Object.keys(D).forEach(k=>{if(re.test(k))N[k]=typeof D[k]==='object'?structuredClone(D[k]):D[k]});
- cp(/^(post|plans|arr2?|dep|arrcity|depcity|locs|stayu?|nat|bcountry)$/);cp(/^(us|h|c)(st1|st2|city|state|zip|country)(_na)?$/);cp(/^(csur|cgiv|corg|crel|ctel|cmail)(_na)?$/);
+ cp(/^(post|plans|arr2?|dep|arrcity|depcity|locs|stayu?|nat|bcountry)$/);cp(/^(us|h|c)(st1|st2|city|state|zip|country)(_na|_doc)?$/);cp(/^(csur|cgiv|corg|crel|ctel|cmail)(_na)?$/);
+ if(D._d?.RES)N._d={RES:true};
  if(visa==='F2')Object.assign(N,{prsur:D.sur,prgiv:D.giv,sevp:D.sev});
  return N;
 }
@@ -482,5 +543,5 @@ function staffTips(D){
  return a.sort((x,y)=>y.lv-x.lv);
 }
 
-return{DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
+return{DOCX,papeis,cobre,promete,viagem,prep,DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
 })();
