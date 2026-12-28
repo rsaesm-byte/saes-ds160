@@ -12,9 +12,13 @@ const tr=(l,s,o)=>{let x=s;if(l==='es'&&s){x=ES[s];if(x===undefined){falta.add(s
 const t=(s,o)=>tr(lg,s,o),h=(s,o)=>esc(t(s,o));
 const BAND={pt:'<svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" fill="#009739"/><path d="M15 2.4 27 10.5 15 18.6 3 10.5z" fill="#FEDD00"/><circle cx="15" cy="10.5" r="4.4" fill="#012169"/><path d="M10.8 9.6c3-.5 6 .4 8.2 2.5" stroke="#fff" stroke-width=".9" fill="none"/></svg>',
  es:'<svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" fill="#AA151B"/><rect y="5.25" width="30" height="10.5" fill="#F1BF00"/><rect x="6.5" y="8" width="4" height="5" rx="1" fill="#AA151B"/></svg>'};
-let virou=false;
-// interruptor: os dois idiomas sempre à vista; o escolhido fica aceso e o outro apagado
-const btIdi=()=>`<div class="idi${lg==='es'?' es':''}${virou?' virou':''}" role="group" aria-label="Idioma"><i aria-hidden="true"></i>${[['pt','Português'],['es','Español']].map(([l,n])=>`<button data-a="idioma" data-v="${l}" lang="${l==='pt'?'pt-BR':'es'}" title="${n}" aria-pressed="${l===lg}">${BAND[l]}<b>${n}</b></button>`).join('')}</div>`;
+let virou='';
+// interruptores: as duas opções sempre à vista; a escolhida fica acesa e a outra apagada
+const chave=(id,nome,dir,ops)=>`<div class="idi ${id}${dir?' dir':''}${virou===id?' virou':''}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
+const btIdi=()=>chave('idioma','Idioma',lg==='es',[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es']]);
+let light=loja.g('saes_versao')==='light';
+const btVer=()=>chave('versao',h('Versão da animação'),!light,[['light',light,h('Curta e leve, cerca de 12 segundos'),'<span>Light</span>'],['full',!light,h('Completa, cerca de 45 segundos'),'<span>Full</span>']]);
+const barra=()=>`<div class="barra">${btVer()}${btIdi()}</div>`;
 const NAS={'Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Do not have I-20 yet':'Ainda não tenho o I-20'};
 const SIT={editando:'Em preenchimento',enviado:'Enviado',analise:'Em análise',devolvido:'Devolvido para ajuste',concluido:'Concluído'};
 const ERR={login:'E-mail ou senha incorretos.',confirmar:'Confirme seu e-mail pelo link que enviamos e tente de novo.',existe:'Já existe uma conta com esse e-mail. Use a opção Entrar.',senha:'Escolha uma senha mais forte, com pelo menos 10 caracteres.',espera:'Muitas tentativas. Espere alguns minutos.',rede:'Sem conexão. Verifique a internet.',sessao:'Sua sessão terminou. Entre de novo.',demo:'Na demonstração não há envio de e-mail.',outro:'Não foi possível concluir. Tente de novo em instantes.'};
@@ -48,13 +52,13 @@ function tween(dur,f,fim){cancelAnimationFrame(anim);if(POUCO.matches){f(1);posi
 const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset.l!==modo);
 let perdas=0;
 function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
- try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,saida:Espera.saida,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
+ try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,saida:Espera.saida,leve:light,onLenta:()=>{if(!loja.g('saes_versao')){light=true;loja.s('saes_versao','light')}},parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
   onEnd:()=>{cl();Espera.sai(true);if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();Espera.sai(true);if(!tela){kP=1;entrada()}}}
 function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
-function inicio(ver){tela='';cena.hidden=false;const pula=!ver&&POUCO.matches;
+function inicio(ver,mesma){tela='';cena.hidden=false;const pula=!ver&&POUCO.matches;
  if(pula){kP=1;pP=modo==='equipe'?1:0;entrada();return}
- Espera.mostra();cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><button data-a="pular">${h('Pular abertura')}</button></div><div class="barra">${btIdi()}</div>`;abrirCena(false)}
+ Espera.mostra(mesma);cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><button data-a="pular">${h('Pular abertura')}</button></div>${barra()}`;abrirCena(false)}
 function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci'&&modo===l,s=eq?'2':'';
  return`<section class="lado ${eq?'eqp':'cli'}" data-l="${l}">${logoBt()}<h1>${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
  <p class="p">${h(esq?'Enviaremos um link para o seu e-mail.':eq?'Acesso exclusivo para colaboradores da Saes.':'Reúna aqui o seu histórico, com calma e em um só lugar. A nossa equipe usa essas respostas para preencher o DS-160 oficial.')}</p>
@@ -67,7 +71,7 @@ function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='e
  <div class="linha" style="justify-content:center">${eq?'':`<button class="lk" data-a="aba" data-v="${nov?'entrar':'nova'}">${h(nov?'Já tenho conta':'Criar minha conta')}</button>`}${nov?'':`<button class="lk" data-a="aba" data-v="${esq?'entrar':'esqueci'}">${h(esq?'Voltar':'Esqueci a senha')}</button>`}</div>
  ${Dados.nuvem?'':`<div class="demo"><b>${h('Modo demonstração')}</b><br>${h('Dados fictícios, salvos só neste navegador. Não use informações reais.')}<button class="larga" data-a="demo" data-v="${l}">${h(eq?'Entrar como equipe de exemplo':'Entrar como cliente de exemplo')}</button></div>`}</section>`}
 function entrada(){tela='entrada';if(cena.hidden){cena.hidden=false;kP=1;pP=modo==='equipe'?1:0}
- raiz.innerHTML=`<div class="barra">${btIdi()}</div><div class="palco"><div class="portal"><div class="trilho">${formEntrada('cliente')}${formEntrada('equipe')}</div></div></div>`;
+ raiz.innerHTML=`<div class="palco">${barra()}<div class="portal"><div class="trilho">${formEntrada('cliente')}${formEntrada('equipe')}</div></div></div>`;
  capa?.remove();capa=document.createElement('div');capa.className='capa';capa.innerHTML=[['cliente','Trabalha na Saes?','Acompanhe os rascunhos dos clientes.','equipe','Entrar como equipe'],['equipe','É cliente da Saes?','Comece ou continue o seu DS-160.','cliente','Entrar como cliente']].map(([de,a,b,v,c])=>`<div class="cx ${de}"><h2>${h(a)}</h2><p>${h(b)}</p><button data-a="modo" data-v="${v}">${h(c)}</button></div>`).join('')+`<button class="rever" data-a="rever">${h('Rever abertura')}</button>`;document.body.append(capa);
  acorda();if(!ani)abrirCena(true);posiciona()}
 addEventListener('resize',()=>requestAnimationFrame(posiciona));
@@ -266,7 +270,7 @@ function campo(f,r,pre,curto){const D=cur.dados;if(!DS.shown(f,r,D))return'';con
  else if(f.t==='docs'){let g='';c=DS.docl(f,D).map(([k,n,x])=>{const cab=x&&x.g!==g?`<h3 class="dg">${h(GUIA.G[g=x.g])}</h3>`:'';return`${cab}<div class="doc"><div><label for="${id}-${k}">${h(n)}</label>${x?`<p class="dica">${h(x.pq)}</p><details class="cmo"><summary>${h('Como apresentar')}</summary><p>${h(x.como)}</p></details>`:''}</div><select id="${id}-${k}" data-d="${k}" data-k="${path}">${[['','Escolha'],['HAVE','Já tenho'],['WILL','Vou providenciar'],['NO','Não tenho']].map(([k2,n2])=>`<option value="${k2}" ${(v[k]||'')===k2?'selected':''}>${h(n2)}</option>`).join('')}</select></div>`}).join('')}
  else c=`<input ${b} type="${f.t==='date'?'date':f.kind==='mail'?'email':f.kind==='phone'?'tel':'text'}" ${f.t==='date'?'min="1900-01-01" max="2099-12-31"':'maxlength="140"'} ${f.t==='num'?'inputmode="numeric"':''} autocomplete="off" value="${esc(v)}" ${na?'disabled':''}>`;
  const op=(f.opt||f.optw&&f.optw(r))&&!/opcional/.test(f.pt)?` <span class="p">(${h('opcional')})</span>`:'';
- return`<div class="q ${m?'ruim':''} ${du?'duv':''} ${dc?'doq':''}" data-c="${path}">${['yn','multi','docs'].includes(f.t)?`<span class="t">${h(f.pt)}${op}</span>`:`<label class="t" for="${id}">${h(f.pt)}${op}</label>`}${en}${c}${tip}<div class="erro" id="${id}-e">${m?h(m):''}</div>
+ return`<div class="q ${m?'ruim':''} ${du?'duv':''} ${dc?'doq':''} ${f.cola?.(r)?'cola':''}" data-c="${path}">${['yn','multi','docs'].includes(f.t)?`<span class="t">${h(f.pt)}${op}</span>`:`<label class="t" for="${id}">${h(f.pt)}${op}</label>`}${en}${c}${tip}<div class="erro" id="${id}-e">${m?h(m):''}</div>
  <div class="pe">${f.na?`<label class="na"><input type="checkbox" id="${id}-na" data-na="${path}" ${na?'checked':''}>${h(NAS[f.na])}</label>`:''}${f.doc&&!na?`<label class="na dcm"><input type="checkbox" id="${id}-doc" data-doc="${path}" ${dc?'checked':''}>${h('Igual ao documento')}${curto?'':': '+h(DS.DOC[f.doc])}</label>`:''}<label class="dv"><input type="checkbox" id="${id}-dv" data-dv="${path}" ${du?'checked':''}>${h('Tenho dúvida')}</label></div></div>`}
 function formulario(mantem){tela='form';if(pag==='plano'&&!mantem)DS.prep(cur.dados);const L=lista();let i=L.findIndex(p=>p.id===pag);if(i<0){i=0;pag=L[0].id}const p=L[i],s=DS.stats(cur.dados),foco=mantem&&document.activeElement?.id,y=scrollY;
  const corpo=p.id==='fim'?fim(s):`${p.note?`<div class="nota">${h(p.note)}</div>`:''}${p.optPage&&p.optPage(cur.dados)?`<div class="nota">${h('Página opcional para dependentes. Preencha se puder.')}</div>`:''}${p.id==='foto'?guiaFoto():p.id==='extra'?`<p><button data-a="apoio">${h('Ver como organizar e apresentar')}</button></p>`:''}<form autocomplete="off">${campos(p.f,cur.dados,'')}</form>`;
@@ -344,9 +348,13 @@ const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copia
 
 /* ── ações ── */
 const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa,foto:telaFoto,apoio:telaApoio,treino:telaTreino}[tela]||inicioTxt)();
-const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
+const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btVer()+btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
 const A={
- idioma(b){if(b.dataset.v===lg)return;lg=b.dataset.v;virou=true;loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','em2','pw','pw2','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();virou=false;v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x});$(`.idi [data-v=${lg}]`)?.focus({preventScroll:true})},
+ versao(b){const l=b.dataset.v==='light';if(l===light)return;light=l;loja.s('saes_versao',b.dataset.v);
+  if(!tela){fecharCena();virou='versao';inicio(true,true);virou='';return}
+  document.querySelectorAll('.versao').forEach(e=>{e.classList.toggle('dir',!light);e.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='light')===light))});
+  aviso(t(light?'Versão Light escolhida. Toque em Rever abertura para assistir.':'Versão Full escolhida. Toque em Rever abertura para assistir.'))},
+ idioma(b){if(b.dataset.v===lg)return;lg=b.dataset.v;virou='idioma';loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','em2','pw','pw2','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();virou='';v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x});$(`.idioma [data-v=${lg}]`)?.focus({preventScroll:true})},
  foto(){history.pushState({v:'foto'},'');telaFoto()},
  async ftgira(){const c=document.createElement('canvas');c.width=FT.im.height;c.height=FT.im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(FT.im,0,0);FT.im=await createImageBitmap(c);FT.x=.5;FT.y=.45;ftPinta()},
  async ftbaixa(){let f;try{f=await ftArquivo()}catch{ftPinta();return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);aviso(t('Foto salva. Agora envie para a Saes.'))},
