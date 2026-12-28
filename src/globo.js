@@ -5,7 +5,8 @@ import * as C from './comum.js';const{V,sm,mix,clamp,mat}=C;
 export const ll=(la,lo,r=1)=>{const f=la*Math.PI/180,l=lo*Math.PI/180;return V(Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l)).multiplyScalar(r)};
 const slerp=(a,b,t)=>{const w=a.angleTo(b);if(w<1e-4)return a.clone();return a.clone().multiplyScalar(Math.sin((1-t)*w)/Math.sin(w)).addScaledVector(b,Math.sin(t*w)/Math.sin(w))};
 // instantes da versão Light: decola, pousa e abre o globo
-export const CURTA={SAI:.3,POUSO:5.9,FIM:7.2};
+// RITMO acelera o voo inteiro: com 1.516, o total até o login aberto fica em 7,5 s
+export const CURTA={SAI:.3,POUSO:5.9,FIM:7.2,RITMO:1.516};
 const rota=(a,b,h,b0=1.012,b1=b0)=>{class K extends T.Curve{getPoint(t){t=clamp(t);return slerp(a,b,t).multiplyScalar(mix(b0,b1,t)+h*Math.pow(Math.sin(Math.PI*t),1.2))}}return new K()};
 function balao(txt,sub,cor,fundo){const t=C.tela(512,320,x=>{x.fillStyle=fundo;x.beginPath();x.roundRect(12,12,488,232,70);x.fill();x.beginPath();x.moveTo(120,230);x.lineTo(96,308);x.lineTo(214,236);x.fill();x.fillStyle=cor;x.textAlign='center';x.textBaseline='middle';x.font='700 124px "Exo 2","Trebuchet MS",sans-serif';x.fillText(txt,256,112);x.font='500 40px Poppins,sans-serif';x.fillText(sub,256,198)});const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.userData.k=[.24,.15];return s}
 function marco(nome){const G=new T.Group(),t=C.tela(640,140,x=>{x.font='600 62px "Exo 2",sans-serif';const w=x.measureText(nome).width+80;x.fillStyle='#133838e8';x.beginPath();x.roundRect(320-w/2,16,w,100,50);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(nome,320,68)}),s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));const p=new T.Sprite(C.luz('#ffc45c').material);G.add(p,s);G.userData={s,p};return G}
@@ -107,7 +108,7 @@ vec3 V=normalize(cameraPosition-W),M=normalize(N);
   return z}
 
  // t: tempo dentro do ato (0 a 5.7); fim: 0 a 1, recuo até o globo inteiro
- return{S,aviao:av,novaTerra,tamanho(){itens.forEach(i=>i.poe(estreito()?.31:curta?.74:1))},quadro(t,cam,rel,fim=0,lp=0,giro=0,mg=0){if(curta)return voa(t,cam,rel,fim,lp,giro);
+ return{S,aviao:av,novaTerra,tamanho(){itens.forEach(i=>i.poe(estreito()?.31:curta?.74:1))},quadro(t,cam,rel,fim=0,lp=0,giro=0,mg=0){if(curta)return voa(t*CURTA.RITMO,cam,rel,fim,lp,giro);
   const u=.05+.93*(sm(0,5.7,t)*.45+clamp(t/5.7)*.55),{p,f,r,up,s}=pos(u);tb.setDrawRange(0,Math.floor(NT*u)*48);
   av.visible=fim<.02&&mg<.6;tm.visible=mg<.75;av.position.copy(p);M.makeBasis(s.clone().negate(),up,f);av.quaternion.setFromRotationMatrix(M);av.rotateZ(Math.sin(t*1.2)*.12);av.scale.setScalar(.055*(1-sm(.15,.6,mg))*(estreito()?.85:1));av.userData.estado(rel,{});
   for(const it of itens){const a=sm(it.t-.17,it.t-.08,u)*(1-sm(it.t+.015,it.t+.07,u))*(1-fim),e=Math.max(1e-4,(estreito()?.5:1)*a);if(it.m.isSprite)it.m.scale.set(it.m.userData.k[0]*e,it.m.userData.k[1]*e,1);else{it.m.scale.setScalar(it.e*e);it.m.quaternion.copy(it.q);it.m.rotateY(rel*.7+it.t*9);it.m.rotateX(.35)}it.m.visible=a>.001}

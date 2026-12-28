@@ -17,7 +17,7 @@ let virou='';
 const chave=(id,nome,dir,ops)=>`<div class="idi ${id}${dir?' dir':''}${virou===id?' virou':''}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma','Idioma',lg==='es',[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es']]);
 // toda visita abre na Light, pousando em Massachusetts; ao rever, o pouso é em Nova York. A Full só toca quando a pessoa pede
-let light=true,destino='MA';const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=26';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+let light=true,destino='MA';const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=27';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const btFull=()=>`<button class="vfull" data-a="full">${h('Versão full da animação')}</button>`;
 const barra=()=>`<div class="barra">${btIdi()}</div>`;
 const NAS={'Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Do not have I-20 yet':'Ainda não tenho o I-20'};
@@ -56,7 +56,7 @@ function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.quer
  if(cheia&&!window.Completa){traz('completa').catch(()=>{light=true}).then(()=>{if(!tela&&!ani)abrirCena(false)});return}
  try{cena.classList.toggle('some',direto);ani=(cheia?Completa:Abertura).start(cena,{direto,saida:Espera.saida,leve:light,destino,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
   onEnd:()=>{cl();Espera.sai(true);if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();Espera.sai(true);if(!tela){kP=1;entrada()}}}
-function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x,()=>ani?.nitido())}
+function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(light?1300:1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
 function inicio(ver,mesma){tela='';cena.hidden=false;const pula=!ver&&POUCO.matches;
  if(pula){kP=1;pP=modo==='equipe'?1:0;entrada();return}

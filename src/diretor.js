@@ -3,11 +3,11 @@
 import * as T from 'three';
 import {sm,clamp,RUIDO} from './comum.js';
 import {globo,CURTA} from './globo.js';
-const XF=.75,cheia=DUR=>{const T1=4.05,T2=9.75,TC=T2+DUR,T3=TC+7;return{T1,T2,TC,T3,T4:T3+2.5,MOSTRA:T3+5}},LIGHT={T1:-9,T2:1e9,TC:1e9,T3:CURTA.FIM,T4:CURTA.FIM+2.3,MOSTRA:CURTA.FIM+2.4};   // trocas de cena, sempre por fusão entre duas imagens parecidas; depois de T4 o tráfego mundial roda sem parar
+const XF=.75,cheia=DUR=>{const T1=4.05,T2=9.75,TC=T2+DUR,T3=TC+7;return{T1,T2,TC,T3,T4:T3+2.5,MOSTRA:T3+5}},LIGHT={T1:-9,T2:1e9,TC:1e9,T3:CURTA.FIM/CURTA.RITMO,T4:CURTA.FIM/CURTA.RITMO+1.45,MOSTRA:CURTA.FIM/CURTA.RITMO+1.45};   // trocas de cena, sempre por fusão entre duas imagens parecidas; depois de T4 o tráfego mundial roda sem parar
 /* Fusão entre a cidade e o aeroporto: as duas cenas correm juntas, com o avião no mesmo ponto da tela.
    A cidade já ficou para trás e só há água à frente; o porto surge aos poucos dentro da névoa. */
 const fusao=()=>{const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{q:{value:null},k:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RUIDO+'varying vec2 v;uniform sampler2D q;uniform float k,a;void main(){float f=fbm(vec2(v.x*a*1.6,v.y*3.2)+vec2(k*.5,2.));gl_FragColor=vec4(texture2D(q,v).rgb,1.-smoothstep(f*.42,f*.42+.58,k));}'}),s=new T.Scene(),o=new T.Mesh(new T.PlaneGeometry(2,2),m);o.frustumCulled=false;s.add(o);return{s,m,x:null}};
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=26';s.onload=ok;s.onerror=no;document.head.append(s)});
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=27';s.onload=ok;s.onerror=no;document.head.append(s)});
 // imagens da Terra: pela rede vêm como arquivos e são decodificadas fora da linha principal; em file:// o navegador exige o formato embutido
 const imagem=async p=>{const m=await createImageBitmap(await p,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new T.Texture(m);t.flipY=false;t.needsUpdate=true;return t};
 // em rede lenta o voo começa com a Terra pequena; a grande entra assim que chega
@@ -15,7 +15,7 @@ const pelaRede=async()=>{const P=window.Espera?.terra;if(!P)throw 0;const g=imag
 const embutida=()=>traz('TERRA','terra').then(()=>Promise.all(['dia','agua','nuvens'].map(k=>new T.TextureLoader().loadAsync(window.TERRA[k]))));
 const carrega=()=>pelaRede().catch(embutida).then(([dia,agua,nuvens,g])=>{const pr=t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;return t},cor=t=>{t.colorSpace=T.SRGBColorSpace;return pr(t)};cor(dia);pr(agua);pr(nuvens);const r={dia,agua,nuvens};Object.defineProperty(r,'maior',{value:g&&g.then(t=>t===dia?null:cor(t),()=>null)});return r});
 export const cria=({saopaulo,rio,novayork,cidade,DUR=0}={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false,saida='sp',leve=false,destino='MA'}={}){
- const curta=leve&&!direto,FULL=cheia(DUR),{T1,T2,TC,T3,T4,MOSTRA}=curta?LIGHT:FULL,LEG=curta?[[.4,0],[2.3,1],[4.2,3],[CURTA.POUSO-.2,-1]]:[[.4,0],[4.9,1],[7.3,2],[10.4,-1],[TC+.9,3],[T3-.65,-1]];
+ const curta=leve&&!direto,FULL=cheia(DUR),{T1,T2,TC,T3,T4,MOSTRA}=curta?LIGHT:FULL,LEG=curta?[[.3,0],[2.1,3],[CURTA.POUSO/CURTA.RITMO,-1]]:[[.4,0],[4.9,1],[7.3,2],[10.4,-1],[TC+.9,3],[T3-.65,-1]];
  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);R.setPixelRatio(pr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=!!cidade;R.shadowMap.type=T.PCFSoftShadowMap;R.autoClear=false;el.appendChild(R.domElement);
  const fus=fusao(),cam=new T.PerspectiveCamera(38,1,.02,1500);let A=null,G=null,N=null,M=null,vivo=true,manual=false,raf=0,t0=0,t=0,li=-2,fim=false,ult=0,am=[],tm=0,id='',lerdo=0;const prMax=pr,fraca=!!window.__fraca||/Intel|Mali|Adreno|PowerVR|Iris|UHD/i.test((x=>{const e=x.getExtension('WEBGL_debug_renderer_info');return e?x.getParameter(e.UNMASKED_RENDERER_WEBGL):''})(R.getContext()));
  // janela: retângulo da tela em que o globo aparece. k=0 tela cheia, k=1 encaixado no portal do login
