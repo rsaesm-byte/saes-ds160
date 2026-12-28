@@ -1,20 +1,25 @@
-// Abertura 3D da Saes Professional Services (WebGL + three.js)
+// Abertura 3D da Saes Professional Services (WebGL + three.js): o diretor, comum às versões Light e Full
 // São Paulo (Guarulhos) ou Rio de Janeiro, uma vez cada > sobrevoo da Terra > voo sobre Nova York > pouso > globo com a tela de entrada
 import * as T from 'three';
 import {sm,clamp,RUIDO} from './comum.js';
-import {saopaulo} from './saopaulo.js';import {rio} from './rio.js';import {globo,CURTA} from './globo.js';import {novayork} from './novayork.js';import {cidade,DUR} from './cidade.js';
-const XF=.75,FULL=(()=>{const T1=4.05,T2=9.75,TC=T2+DUR,T3=TC+7;return{T1,T2,TC,T3,T4:T3+2.5,MOSTRA:T3+5}})(),LIGHT={T1:-9,T2:1e9,TC:1e9,T3:CURTA.FIM,T4:CURTA.FIM+2.3,MOSTRA:CURTA.FIM+2.4};   // trocas de cena, sempre por fusão entre duas imagens parecidas; depois de T4 o tráfego mundial roda sem parar
+import {globo,CURTA} from './globo.js';
+const XF=.75,cheia=DUR=>{const T1=4.05,T2=9.75,TC=T2+DUR,T3=TC+7;return{T1,T2,TC,T3,T4:T3+2.5,MOSTRA:T3+5}},LIGHT={T1:-9,T2:1e9,TC:1e9,T3:CURTA.FIM,T4:CURTA.FIM+2.3,MOSTRA:CURTA.FIM+2.4};   // trocas de cena, sempre por fusão entre duas imagens parecidas; depois de T4 o tráfego mundial roda sem parar
 /* Fusão entre a cidade e o aeroporto: as duas cenas correm juntas, com o avião no mesmo ponto da tela.
    A cidade já ficou para trás e só há água à frente; o porto surge aos poucos dentro da névoa. */
 const fusao=()=>{const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{q:{value:null},k:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RUIDO+'varying vec2 v;uniform sampler2D q;uniform float k,a;void main(){float f=fbm(vec2(v.x*a*1.6,v.y*3.2)+vec2(k*.5,2.));gl_FragColor=vec4(texture2D(q,v).rgb,1.-smoothstep(f*.42,f*.42+.58,k));}'}),s=new T.Scene(),o=new T.Mesh(new T.PlaneGeometry(2,2),m);o.frustumCulled=false;s.add(o);return{s,m,x:null}};
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=25';s.onload=ok;s.onerror=no;document.head.append(s)});
-const carrega=()=>traz('TERRA','terra').then(()=>Promise.all(['dia','agua','nuvens'].map(k=>new T.TextureLoader().loadAsync(window.TERRA[k])))).then(([dia,agua,nuvens])=>{dia.colorSpace=T.SRGBColorSpace;for(const t of[dia,agua,nuvens]){t.anisotropy=8;t.wrapS=T.RepeatWrapping}return{dia,agua,nuvens}});
-export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false,saida='sp',leve=false,destino='MA'}={}){
- const curta=leve&&!direto,{T1,T2,TC,T3,T4,MOSTRA}=curta?LIGHT:FULL,LEG=curta?[[.4,0],[2.3,1],[4.2,3],[CURTA.POUSO-.2,-1]]:[[.4,0],[4.9,1],[7.3,2],[10.4,-1],[TC+.9,3],[T3-.65,-1]];
- const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);R.setPixelRatio(pr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.autoClear=false;el.appendChild(R.domElement);
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=26';s.onload=ok;s.onerror=no;document.head.append(s)});
+// imagens da Terra: pela rede vêm como arquivos e são decodificadas fora da linha principal; em file:// o navegador exige o formato embutido
+const imagem=async p=>{const m=await createImageBitmap(await p,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new T.Texture(m);t.flipY=false;t.needsUpdate=true;return t};
+// em rede lenta o voo começa com a Terra pequena; a grande entra assim que chega
+const pelaRede=async()=>{const P=window.Espera?.terra;if(!P)throw 0;const g=imagem(P.dia),[agua,nuvens,dia]=await Promise.all([imagem(P.agua),imagem(P.nuvens),Promise.race([g.catch(()=>imagem(P['dia-p'])),imagem(P['dia-p']).then(async p=>{await new Promise(r=>setTimeout(r,1200));return p})])]);return[dia,agua,nuvens,g]};
+const embutida=()=>traz('TERRA','terra').then(()=>Promise.all(['dia','agua','nuvens'].map(k=>new T.TextureLoader().loadAsync(window.TERRA[k]))));
+const carrega=()=>pelaRede().catch(embutida).then(([dia,agua,nuvens,g])=>{const pr=t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;return t},cor=t=>{t.colorSpace=T.SRGBColorSpace;return pr(t)};cor(dia);pr(agua);pr(nuvens);const r={dia,agua,nuvens};Object.defineProperty(r,'maior',{value:g&&g.then(t=>t===dia?null:cor(t),()=>null)});return r});
+export const cria=({saopaulo,rio,novayork,cidade,DUR=0}={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false,saida='sp',leve=false,destino='MA'}={}){
+ const curta=leve&&!direto,FULL=cheia(DUR),{T1,T2,TC,T3,T4,MOSTRA}=curta?LIGHT:FULL,LEG=curta?[[.4,0],[2.3,1],[4.2,3],[CURTA.POUSO-.2,-1]]:[[.4,0],[4.9,1],[7.3,2],[10.4,-1],[TC+.9,3],[T3-.65,-1]];
+ const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);R.setPixelRatio(pr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=!!cidade;R.shadowMap.type=T.PCFSoftShadowMap;R.autoClear=false;el.appendChild(R.domElement);
  const fus=fusao(),cam=new T.PerspectiveCamera(38,1,.02,1500);let A=null,G=null,N=null,M=null,vivo=true,manual=false,raf=0,t0=0,t=0,li=-2,fim=false,ult=0,am=[],tm=0,id='',lerdo=0;const prMax=pr,fraca=!!window.__fraca||/Intel|Mali|Adreno|PowerVR|Iris|UHD/i.test((x=>{const e=x.getExtension('WEBGL_debug_renderer_info');return e?x.getParameter(e.UNMASKED_RENDERER_WEBGL):''})(R.getContext()));
  // janela: retângulo da tela em que o globo aparece. k=0 tela cheia, k=1 encaixado no portal do login
- let jan=null,giro=0,pula=0,espera=0,vivoA=true;
+ let jan=null,mexe=0,giro=0,pula=0,espera=0,vivoA=true;
  const foco=()=>{const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight;if(!jan){cam.clearViewOffset();R.setScissorTest(false);return}
   const{x,y,w,h,k}=jan,dg=2*H*.5*Math.tan(Math.asin(1/cam.position.length()))/Math.tan(cam.fov*Math.PI/360),alvo=Math.min(w,h)*.9/dg,s=Math.pow(alvo,k);
   cam.setViewOffset(W*s,H*s,W*s/2-x-w/2,H*s/2-y-h/2,W,H);R.setScissorTest(true);R.setScissor(Math.max(0,x-2),Math.max(0,H-y-h-2),w+4,h+4)};
@@ -41,14 +46,16 @@ export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=(
  function passo(tt,rel){{const q=qual(tt);if(q!==id){id=q;if(!manual&&PR[q]!==pr){pr=PR[q];am=[];tm=0;R.setPixelRatio(pr);tam()}}}let l=-1;for(const[a,i]of LEG)if(tt>=a)l=i;if(l!==li){li=l;onCaption(l)}quadro(tt,rel);if(tt>=(pula||MOSTRA)&&!fim){fim=true;onEnd();setTimeout(()=>{if(!manual){solta(A);solta(N);solta(M);A=N=M=null}},2500)}}
  const solta=c=>c?.S.traverse(m=>{m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>{q.map?.dispose();q.dispose()})});
  function anda(n){if(!vivo)return;raf=requestAnimationFrame(anda);if(document.hidden){ult=0;return}if(manual)return;
+  // globo do login em repouso: 30 quadros por segundo bastam e poupam bateria; ao deslizar o portal volta ao máximo
+  const calma=fim&&t>MOSTRA+1&&n-mexe>900;if(calma&&ult&&n-ult<30)return;
   if(!ult)t0=n-t*1000; // primeiro quadro, ou volta de outra aba: o relógio só anda quando a tela anda
-  if(ult){const d=n-ult;if(d>80)t0+=d-80;lerdo=d>130?lerdo+Math.min(d,400):Math.max(0,lerdo-d*2);if(lerdo>3500&&t<MOSTRA-1.6&&!fim&&!window.__semMedida){lerdo=-1e9;api.skip()}if(d<700){am.push(d);tm+=d;if(am.length>8&&tm>1400){const m=am.sort((a,b)=>a-b)[am.length*.6|0];am=[];tm=0;const mn=Math.min(1,prMax)*.66;if(m>27&&pr>mn){PR[id]=pr=Math.max(mn,pr*(m>45?.74:.86));R.setPixelRatio(pr);tam()}else if(m>40&&id==='M')M?.nivel(.5)}}}ult=n;t=(n-t0)/1000;if((!vivoA||fim)&&t<T3){if(!okG)return;t0=n-(T4+.7)*1000;t=T4+.7}const e=t>=T1-.55&&t<T2&&!okG?T1-.55:t>=T2-.5&&t<TC&&!okM?T2-.5:t>=TC-XF&&t<T3&&!okN?TC-XF:0;if(e){t0=n-e*1000;t=e;espera+=.012}if(!curta&&t>=T1+.9&&okG&&!pM&&t<T2)fazM().catch(falha);if(okM&&!pN&&t>=T2+.9&&t<T3)fazN().catch(falha);passo(t,t+espera)}
+  if(ult){const d=n-ult;if(d>80)t0+=d-80;lerdo=d>130?lerdo+Math.min(d,400):Math.max(0,lerdo-d*2);if(lerdo>3500&&t<MOSTRA-1.6&&!fim&&!window.__semMedida){lerdo=-1e9;api.skip()}if(d<700&&!calma){am.push(d);tm+=d;if(am.length>8&&tm>1400){const m=am.sort((a,b)=>a-b)[am.length*.6|0];am=[];tm=0;const mn=Math.min(1,prMax)*.66;if(m>27&&pr>mn){PR[id]=pr=Math.max(mn,pr*(m>45?.74:.86));R.setPixelRatio(pr);tam()}else if(m>40&&id==='M')M?.nivel(.5)}}}ult=n;t=(n-t0)/1000;if((!vivoA||fim)&&t<T3){if(!okG)return;t0=n-(T4+.7)*1000;t=T4+.7}const e=t>=T1-.55&&t<T2&&!okG?T1-.55:t>=T2-.5&&t<TC&&!okM?T2-.5:t>=TC-XF&&t<T3&&!okN?TC-XF:0;if(e){t0=n-e*1000;t=e;espera+=.012}if(!curta&&t>=T1+.9&&okG&&!pM&&t<T2)fazM().catch(falha);if(okM&&!pN&&t>=T2+.9&&t<T3)fazN().catch(falha);passo(t,t+espera)}
  // Preparo: tudo é montado antes do voo começar, para nada travar no meio. Se o aparelho for lento demais,
  // o voo começa com o que já está pronto e espera dentro das nuvens pela cena seguinte.
  const alvoT=new T.WebGLRenderTarget(64,64),resp=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
  const aquece=async(c,fs)=>{c.S.traverse(o=>{if(o.isLight)o.layers.enable(1)});c.aviao?.traverse(o=>o.layers.enable(1));await R.compileAsync(c.S,cam);if(!vivo)return;await resp();const g=jan;jan=null;R.setScissorTest(false);cam.clearViewOffset();for(const f of fs){f();R.setRenderTarget(alvoT);R.render(c.S,cam);R.setRenderTarget(null);await resp()}jan=g};
  let tx=null,pG=null,pN=null,pM=null,okG=false,okN=false,okM=false,roda=false,passa=null;const pulado=new Promise(r=>passa=r);
- const fazG=()=>pG??=(async()=>{tx=tx||await carrega();if(!vivo)return;const g=globo(R,tx,saida==='rio',curta,destino);for(const k in tx)R.initTexture(tx[k]);await aquece(g,[()=>{lim(.01,60);g.quadro(2,cam,0)}]);if(!vivo)return;G=g;G.tamanho();okG=true})();
+ const fazG=()=>pG??=(async()=>{tx=tx||await carrega();if(!vivo)return;const g=globo(R,tx,saida==='rio',curta,destino);for(const k in tx)R.initTexture(tx[k]);await aquece(g,[()=>{lim(.01,60);g.quadro(2,cam,0)}]);if(!vivo)return;G=g;G.tamanho();okG=true;tx.maior?.then(t=>{if(t&&vivo){R.initTexture(t);g.novaTerra(t)}})})();
  const fazM=()=>pM??=(async()=>{await Promise.all([fazG(),traz('ESTATUA','estatua')]);await resp();if(!vivo)return;const n=cidade(R,innerWidth<700,fraca),q=t=>()=>{lim(.03,1200);n.quadro(t,cam,0)};await aquece(n,[q(1),q(4),q(9.5),q(14.6),q(17.5)]);if(!vivo)return;M=n;okM=true})();
  const fazN=()=>pN??=(async()=>{await fazM();await resp();if(!vivo)return;const n=novayork(R),q=t=>()=>{lim(.2,1400);n.quadro(t,cam,0,false)};await aquece(n,[q(1),q(4)]);if(!vivo)return;N=n;okN=true})();
  const falha=e=>{console.warn('abertura',e);if(!fim){fim=true;onEnd()}};
@@ -65,5 +72,5 @@ export function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=(
   if(!vivo)return;tam();roda=true;t=direto?T4+.7:0;ult=0;t0=performance.now()-(direto?(T4+.7)*1000:0);if(parado)quadro(T4+6,T4+6);else raf=requestAnimationFrame(anda)})();pronto.catch(falha);
  addEventListener('resize',tam);
  const api={FIM:MOSTRA,pronto,tudo:()=>curta?pronto:pronto.then(fazN),nitido(){const p=PR.G;if(pr<p){pr=p;am=[];R.setPixelRatio(pr);tam()}},skip(){if(!roda||!G){vivoA=false;passa();if(!fim){fim=true;onEnd()}return}if(t<MOSTRA-.6){const n=t<T3?T4-1.5:t;t=n;t0=performance.now()-n*1000;pula=n+1.5}},
-  janela(r){jan=r;if(parado&&G)quadro(T4+6,T4+6)},gira(g){giro=g},get cedo(){return !G},get _d(){return{R,A,G,N,M,cam}},seek(x){manual=true;t=x;passo(x,x)},
+  janela(r){jan=r;mexe=performance.now();if(parado&&G)quadro(T4+6,T4+6)},gira(g){giro=g},get cedo(){return !G},get _d(){return{R,A,G,N,M,cam}},seek(x){manual=true;t=x;passo(x,x)},
   dispose(){vivo=false;cancelAnimationFrame(raf);removeEventListener('resize',tam);[A,G,N,M].forEach(solta);R.dispose();R.forceContextLoss();R.domElement.remove()}};return api}

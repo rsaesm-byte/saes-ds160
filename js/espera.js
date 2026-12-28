@@ -5,6 +5,8 @@ window.Espera=(()=>{
 let es=false;try{es=localStorage.getItem('saes_idioma')==='es'}catch{}
 const TX={pt:['Preparando o seu voo','','Estados Unidos',['Tudo o que você escreve é salvo sozinho.','Pode parar e continuar depois, no celular ou no computador.','Deixe o passaporte por perto. Ele ajuda em várias perguntas.','A nossa equipe usa o seu rascunho para preencher o DS-160 oficial.']],
  es:['Preparando su vuelo','','Estados Unidos',['Todo lo que escribe se guarda solo.','Puede parar y continuar después, en el celular o en la computadora.','Tenga el pasaporte cerca. Ayuda en varias preguntas.','Nuestro equipo usa su borrador para llenar el DS-160 oficial.']]};
+const ver=(document.currentScript?.src.match(/\?.*/)||[''])[0];
+const terra=/^http/.test(location.protocol)&&window.createImageBitmap?Object.fromEntries(['dia-p','agua','nuvens','dia'].map(k=>{const p=fetch('img/terra/'+k+'.webp'+ver,{priority:k==='dia'?'low':'high'}).then(r=>{if(!r.ok)throw 0;return r.blob()});p.catch(()=>{});return[k,p]})):null;
 let el=null,p=0,meta=0,tm=0;
 const nuv=(n,y,s,o)=>`<i class="nv" style="--y:${y}%;--s:${s};--d:${n}s;--o:${o}"></i>`;
 const pinta=()=>{if(!el)return;const x=TX[es?'es':'pt'];el.querySelector('h1').textContent=x[0];const r=el.querySelectorAll('.rota b');r[0].textContent=E.saida==='rio'?'Rio de Janeiro':'São Paulo';r[1].textContent=x[2];el.querySelectorAll('.dicas span').forEach((e,i)=>e.textContent=x[3][i])};
@@ -19,6 +21,6 @@ function mostra(mesma){if(el)return;if(!mesma)troca();p=0;meta=.22;el=document.c
  // enquanto os arquivos chegam, a rota anda devagar; depois segue o preparo real das cenas
  clearInterval(tm);tm=setInterval(()=>poe(p+Math.max(0,meta-p)*.09),300)}
 function sai(rapido){clearInterval(tm);if(!el)return;const e=el;el=null;e.style.setProperty('--c',1);e.classList.add(rapido?'fim':'vai');setTimeout(()=>e.remove(),rapido?450:1300)}
-const E={saida:'sp',mostra,sai,idioma(l){es=l==='es';pinta()},progresso(c){meta=Math.min(.99,.22+c*.78+.05);poe(.22+c*.76)}};
+const E={saida:'sp',terra,mostra,sai,idioma(l){es=l==='es';pinta()},progresso(c){meta=Math.min(.99,.22+c*.78+.05);poe(.22+c*.76)}};
 mostra();return E;
 })();

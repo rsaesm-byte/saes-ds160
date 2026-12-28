@@ -16,9 +16,10 @@ let virou='';
 // interruptores: as duas opções sempre à vista; a escolhida fica acesa e a outra apagada
 const chave=(id,nome,dir,ops)=>`<div class="idi ${id}${dir?' dir':''}${virou===id?' virou':''}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma','Idioma',lg==='es',[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es']]);
-let light=true,destino='MA'; // toda visita começa na Light, pousando em Massachusetts; ao rever, o pouso é em Nova York
-const btVer=()=>chave('versao',h('Versão da animação'),!light,[['light',light,h('Curta e leve, cerca de 10 segundos'),'<span>Light</span>'],['full',!light,h('Completa, cerca de 45 segundos'),'<span>Full</span>']]);
-const barra=()=>`<div class="barra">${btVer()}${btIdi()}</div>`;
+// toda visita abre na Light, pousando em Massachusetts; ao rever, o pouso é em Nova York. A Full só toca quando a pessoa pede
+let light=true,destino='MA';const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=26';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+const btFull=()=>`<button class="vfull" data-a="full">${h('Versão full da animação')}</button>`;
+const barra=()=>`<div class="barra">${btIdi()}</div>`;
 const NAS={'Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Do not have I-20 yet':'Ainda não tenho o I-20'};
 const SIT={editando:'Em preenchimento',enviado:'Enviado',analise:'Em análise',devolvido:'Devolvido para ajuste',concluido:'Concluído'};
 const ERR={login:'E-mail ou senha incorretos.',confirmar:'Confirme seu e-mail pelo link que enviamos e tente de novo.',existe:'Já existe uma conta com esse e-mail. Use a opção Entrar.',senha:'Escolha uma senha mais forte, com pelo menos 10 caracteres.',espera:'Muitas tentativas. Espere alguns minutos.',rede:'Sem conexão. Verifique a internet.',sessao:'Sua sessão terminou. Entre de novo.',demo:'Na demonstração não há envio de e-mail.',outro:'Não foi possível concluir. Tente de novo em instantes.'};
@@ -51,14 +52,15 @@ function posiciona(){if(tela!=='entrada')return;const a=alvo(pP),k=kP,x=mis(0,a.
 function tween(dur,f,fim){cancelAnimationFrame(anim);if(POUCO.matches){f(1);posiciona();fim?.();return}const t0=performance.now();const n=()=>{const x=Math.min(1,(performance.now()-t0)/dur);f(suave(x));posiciona();if(x<1)anim=requestAnimationFrame(n);else fim?.()};n()}
 const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset.l!==modo);
 let perdas=0;
-function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.querySelector('.intro')?.remove();
- try{cena.classList.toggle('some',direto);ani=Abertura.start(cena,{direto,saida:Espera.saida,leve:light,destino,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
+function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.querySelector('.intro')?.remove(),cheia=!direto&&!light;
+ if(cheia&&!window.Completa){traz('completa').catch(()=>{light=true}).then(()=>{if(!tela&&!ani)abrirCena(false)});return}
+ try{cena.classList.toggle('some',direto);ani=(cheia?Completa:Abertura).start(cena,{direto,saida:Espera.saida,leve:light,destino,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<4){const x=document.createElement('p');x.textContent=t(LEG[i]);x.dataset.i=i;p.prepend(x)}},
   onEnd:()=>{cl();Espera.sai(true);if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();Espera.sai(true);if(!tela){kP=1;entrada()}}}
 function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
 function inicio(ver,mesma){tela='';cena.hidden=false;const pula=!ver&&POUCO.matches;
  if(pula){kP=1;pP=modo==='equipe'?1:0;entrada();return}
- Espera.mostra(mesma);cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><button data-a="pular">${h('Pular abertura')}</button></div>${barra()}`;abrirCena(false)}
+ Espera.mostra(mesma);cena.style.clipPath='none';raiz.innerHTML=`<div class="intro"><div class="acoes">${light?btFull():''}<button data-a="pular">${h('Pular abertura')}</button></div></div>${barra()}`;abrirCena(false)}
 function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='esqueci'&&modo===l,s=eq?'2':'';
  return`<section class="lado ${eq?'eqp':'cli'}" data-l="${l}">${logoBt()}<h1>${h(esq?'Criar nova senha':eq?'Painel da equipe':nov?'Crie sua conta':'Seu rascunho do DS-160')}</h1>
  <p class="p">${h(esq?'Enviaremos um link para o seu e-mail.':eq?'Acesso exclusivo para colaboradores da Saes.':'Reúna aqui o seu histórico, com calma e em um só lugar. A nossa equipe usa essas respostas para preencher o DS-160 oficial.')}</p>
@@ -72,7 +74,7 @@ function formEntrada(l){const eq=l==='equipe',nov=aba==='nova'&&!eq,esq=aba==='e
  ${Dados.nuvem?'':`<div class="demo"><b>${h('Modo demonstração')}</b><br>${h('Dados fictícios, salvos só neste navegador. Não use informações reais.')}<button class="larga" data-a="demo" data-v="${l}">${h(eq?'Entrar como equipe de exemplo':'Entrar como cliente de exemplo')}</button></div>`}</section>`}
 function entrada(){tela='entrada';if(cena.hidden){cena.hidden=false;kP=1;pP=modo==='equipe'?1:0}
  raiz.innerHTML=`<div class="palco">${barra()}<div class="portal"><div class="trilho">${formEntrada('cliente')}${formEntrada('equipe')}</div></div></div>`;
- capa?.remove();capa=document.createElement('div');capa.className='capa';capa.innerHTML=[['cliente','Trabalha na Saes?','Acompanhe os rascunhos dos clientes.','equipe','Entrar como equipe'],['equipe','É cliente da Saes?','Comece ou continue o seu DS-160.','cliente','Entrar como cliente']].map(([de,a,b,v,c])=>`<div class="cx ${de}"><h2>${h(a)}</h2><p>${h(b)}</p><button data-a="modo" data-v="${v}">${h(c)}</button></div>`).join('')+`<button class="rever" data-a="rever">${h('Rever abertura')}</button>`;document.body.append(capa);
+ capa?.remove();capa=document.createElement('div');capa.className='capa';capa.innerHTML=[['cliente','Trabalha na Saes?','Acompanhe os rascunhos dos clientes.','equipe','Entrar como equipe'],['equipe','É cliente da Saes?','Comece ou continue o seu DS-160.','cliente','Entrar como cliente']].map(([de,a,b,v,c])=>`<div class="cx ${de}"><h2>${h(a)}</h2><p>${h(b)}</p><button data-a="modo" data-v="${v}">${h(c)}</button></div>`).join('')+`<div class="rv"><button data-a="rever">${h('Rever abertura')}</button>${btFull()}</div>`;document.body.append(capa);
  acorda();if(!ani)abrirCena(true);posiciona()}
 addEventListener('resize',()=>requestAnimationFrame(posiciona));
 async function entrou(u){eu=u;if(!u){entrada();return}fecharCena();if(u.idioma!==lg&&!loja.g('saes_idioma')){lg=u.idioma}document.documentElement.lang=lg==='es'?'es':'pt-BR';
@@ -348,18 +350,15 @@ const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copia
 
 /* ── ações ── */
 const redesenha=()=>({entrada,cliente:pintaCliente,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,leitura:casa,foto:telaFoto,apoio:telaApoio,treino:telaTreino}[tela]||inicioTxt)();
-const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btVer()+btIdi();const s=$('.intro button');if(s)s.textContent=t('Pular abertura');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
+const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro [data-a=pular]');if(s)s.textContent=t('Pular abertura');const f=$('.intro .vfull');if(f)f.textContent=t('Versão full da animação');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
 const A={
- versao(b){const l=b.dataset.v==='light';if(l===light)return;light=l;
-  if(!tela){fecharCena();virou='versao';inicio(true,true);virou='';return}
-  document.querySelectorAll('.versao').forEach(e=>{e.classList.toggle('dir',!light);e.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='light')===light))});
-  aviso(t(light?'Versão Light escolhida. Toque em Rever abertura para assistir.':'Versão Full escolhida. Toque em Rever abertura para assistir.'))},
+ async full(){if(cur&&sinc!=='ok')await grava();cur=null;fecharCena();kP=0;light=false;inicio(true,!tela)},
  idioma(b){if(b.dataset.v===lg)return;lg=b.dataset.v;virou='idioma';loja.s('saes_idioma',lg);document.documentElement.lang=lg==='es'?'es':'pt-BR';if(eu)Dados.idioma(eu.id,lg).catch(()=>{});const v=['em','em2','pw','pw2','nm','msg','nota','np'].map(i=>[i,document.getElementById(i)?.value]);redesenha();virou='';v.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&i!=='msg')e.value=x});$(`.idioma [data-v=${lg}]`)?.focus({preventScroll:true})},
  foto(){history.pushState({v:'foto'},'');telaFoto()},
  async ftgira(){const c=document.createElement('canvas');c.width=FT.im.height;c.height=FT.im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(FT.im,0,0);FT.im=await createImageBitmap(c);FT.x=.5;FT.y=.45;ftPinta()},
  async ftbaixa(){let f;try{f=await ftArquivo()}catch{ftPinta();return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);aviso(t('Foto salva. Agora envie para a Saes.'))},
  async ftmanda(){let f;try{f=await ftArquivo()}catch{ftPinta();return}if(!navigator.canShare({files:[f]})){await A.ftbaixa();return}try{await navigator.share({files:[f]})}catch{}},
- pular(){ani?.skip()},modo(b){const v=b.dataset.v;if(v===modo)return;modo=v;const de=pP,para=v==='equipe'?1:0;acorda();document.querySelectorAll('.err').forEach(e=>e.textContent='');tween(1050,x=>pP=mis(de,para,x),()=>{if(aba!=='entrar'){aba='entrar';entrada()}if(!estreita())$(`.lado[data-l=${modo}] input`)?.focus({preventScroll:true})})},async rever(){if(cur&&sinc!=='ok')await grava();cur=null;fecharCena();kP=0;destino='NY';inicio(true)},aba(b){aba=b.dataset.v;entrada()},
+ pular(){if(ani)ani.skip();else if(!tela){Espera.sai(true);if(eu){abrePortal();return}kP=1;entrada()}},modo(b){const v=b.dataset.v;if(v===modo)return;modo=v;const de=pP,para=v==='equipe'?1:0;acorda();document.querySelectorAll('.err').forEach(e=>e.textContent='');tween(1050,x=>pP=mis(de,para,x),()=>{if(aba!=='entrar'){aba='entrar';entrada()}if(!estreita())$(`.lado[data-l=${modo}] input`)?.focus({preventScroll:true})})},async rever(){if(cur&&sinc!=='ok')await grava();cur=null;fecharCena();kP=0;destino='NY';light=true;inicio(true)},aba(b){aba=b.dataset.v;entrada()},
  async demo(b){await entrou(await Dados.entrar(b.dataset.v==='equipe'?'equipe@exemplo.com':'cliente@exemplo.com','saes-demo'))},
  async casa(){history.pushState({v:'casa'},'');await casa()},
  async sinc(){try{if(cur){await grava();const s=await Dados.um(cur.id);cur.dados=Dados.juntar(base,cur.dados,s.dados);base=JSON.parse(JSON.stringify(s.dados));cur.rev=s.rev;formulario(true)}else if(tela==='detalhe')await detalhe(det.id);else if(tela!=='entrada')await casa();(await navigator.serviceWorker?.getRegistration())?.update();ultimo=new Date().toISOString();if(sinc!=='off'){sinc='ok';pintaSinc();aviso(t('Tudo atualizado'))}}catch(e){falhou(e)}},

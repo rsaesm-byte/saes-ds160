@@ -1,6 +1,6 @@
 // Ato 2: voo sobre a Terra. Ao chegar perto, o país aparece com a própria bandeira e as fronteiras
 import * as T from 'three';
-import GEO from './fronteiras.js';import EST from './estados.js';
+import GEO from './fronteiras.js';import EST from './estados.js';import COSTA,{REG} from './costa.js';
 import * as C from './comum.js';const{V,sm,mix,clamp,mat}=C;
 export const ll=(la,lo,r=1)=>{const f=la*Math.PI/180,l=lo*Math.PI/180;return V(Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l)).multiplyScalar(r)};
 const slerp=(a,b,t)=>{const w=a.angleTo(b);if(w<1e-4)return a.clone();return a.clone().multiplyScalar(Math.sin((1-t)*w)/Math.sin(w)).addScaledVector(b,Math.sin(t*w)/Math.sin(w))};
@@ -14,6 +14,11 @@ const livro=()=>{const l=[],{pinta,mt}=C;for(const s of[1,-1]){const m=(x,y,z=0)
 const camera3=()=>{const{pinta,mt}=C;return C.junta([pinta(new T.BoxGeometry(1,.62,.36),'#f3f4f2'),pinta(new T.BoxGeometry(1.01,.22,.37),'#205B5B',mt(0,-.05)),pinta(new T.CylinderGeometry(.23,.25,.24,28),'#1b2a2e',mt(0,0,.26,1.571)),pinta(new T.TorusGeometry(.2,.035,8,28),'#E2AE53',mt(0,0,.38)),pinta(new T.CylinderGeometry(.15,.15,.03,24),'#4d8ea6',mt(0,0,.37,1.571)),pinta(new T.BoxGeometry(.3,.14,.22),'#1b2a2e',mt(0,.36))])};
 const passaporte=()=>{const t=C.tela(360,500,x=>{x.fillStyle='#143f52';x.fillRect(0,0,360,500);x.strokeStyle=x.fillStyle='#E2AE53';x.lineWidth=7;x.beginPath();x.arc(180,235,78,0,7);x.stroke();x.beginPath();x.ellipse(180,235,33,78,0,0,7);x.stroke();x.beginPath();x.moveTo(102,235);x.lineTo(258,235);x.stroke();x.textAlign='center';x.font='600 42px Poppins,sans-serif';x.fillText('PASSPORT',180,415)}),f=mat('#fff',{map:t,roughness:.6}),s=mat('#143f52'),p=mat('#f3f0e6');return new T.Mesh(new T.BoxGeometry(.72,1,.09),[s,p,p,p,f,f])};
 
+/* máscara nítida da água no nordeste dos EUA: litoral vetorial, para a costa não borrar quando a câmera chega perto */
+function litoral(agua){const[x0,x1,y0,y1]=REG,W=2048,H=Math.round(W*(y1-y0)/(x1-x0)),k=W/(x1-x0),t=C.tela(W,H,x=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.beginPath();for(const r of COSTA){for(let i=0;i<r.length;i+=2)i?x.lineTo(r[i]/200*k,H-r[i+1]/200*k):x.moveTo(r[0]/200*k,H-r[1]/200*k);x.closePath()}x.fill('evenodd');
+  // os Grandes Lagos vêm da imagem
+  const m=agua.image,w=m.width,h=m.height,X=l=>(l+180)/360*w,Y=l=>(90-l)/180*h;x.save();x.beginPath();x.rect(0,0,5.6*k,(y1-41)*k);x.clip();x.globalCompositeOperation='lighten';x.imageSmoothingQuality='high';if(!agua.flipY){x.translate(0,H);x.scale(1,-1);x.drawImage(m,X(x0),h-Y(y0),X(x1)-X(x0),Y(y0)-Y(y1),0,0,W,H)}else x.drawImage(m,X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1),0,0,W,H);x.restore()});
+ t.format=T.RedFormat;t.colorSpace=T.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=T.LinearFilter;return t}
 /* bandeira recortada no contorno do país */
 function pais(aneis,[x0,x1,y0,y1],desenha){const W=1400,H=Math.round(W*(y1-y0)/(x1-x0)*1.18),px=x=>(x-x0)/(x1-x0)*W,py=y=>(y1-y)/(y1-y0)*H;
  const t=C.tela(W,H,x=>{const cam=()=>{x.beginPath();for(const r of aneis){for(let i=0;i<r.length;i+=2)i?x.lineTo(px(r[i]/100),py(r[i+1]/100)):x.moveTo(px(r[0]/100),py(r[1]/100));x.closePath()}};x.save();cam();x.clip();desenha(x,W,H);x.restore();cam();x.lineJoin='round';x.strokeStyle='#ffe2a0';x.lineWidth=7;x.stroke()});
@@ -26,10 +31,19 @@ export function globo(R,tex,rj=false,curta=false,destino='MA'){
  const S=new T.Scene();S.background=new T.Color('#06151b');S.add(new T.HemisphereLight('#e8f3f6','#23404a',1.5));const sol=new T.DirectionalLight('#fff3dc',2.6),SD=V(-.75,.42,.55).normalize();sol.position.copy(SD).multiplyScalar(5);S.add(sol);
  {const p=[],c=[];const a=C.sorte(7);for(let i=0;i<1500;i++){const v=V(a()-.5,a()-.5,a()-.5).normalize().multiplyScalar(26+a()*8);p.push(v.x,v.y,v.z);const b=.25+a()**4*.75;c.push(b,b,b*(1.05))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));S.add(new T.Points(g,new T.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true})))}
  const lc=new T.DirectionalLight('#ffffff',1.7);S.add(lc,lc.target);
- const M=new T.Matrix4(),G=new T.Group();S.add(G);const U={d:{value:tex.dia},w:{value:tex.agua},n:{value:tex.nuvens},s:{value:SD},g:{value:0},pt:{value:0}};
- const terra=new T.Mesh(new T.SphereGeometry(1,128,80),new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec2 u;varying vec3 N,W;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);W=q.xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*q;}',
-  fragmentShader:C.RUIDO+`varying vec2 u;varying vec3 N,W;uniform sampler2D d,w,n;uniform vec3 s;uniform float g,pt;void main(){vec3 c=texture2D(d,u).rgb;float a=smoothstep(.35,.75,texture2D(w,u).r);vec3 V=normalize(cameraPosition-W),M=normalize(N);
-  c=pow(c,vec3(.8))*1.75;float ruga=fbm(u*vec2(900.,450.))*.6+fbm(u*vec2(2600.,1300.))*.4;c*=mix(1.,.72+.56*ruga,(1.-a)*pt*.75);c=mix(c,vec3(.018,.12,.2)+c*vec3(.42,.72,.86),a*.88);
+ const M=new T.Matrix4(),G=new T.Group();S.add(G);const U={d:{value:tex.dia},w:{value:tex.agua},n:{value:tex.nuvens},s:{value:SD},g:{value:0},pt:{value:0}};if(curta){U.cz={value:litoral(tex.agua)};U.rb={value:new T.Vector4((REG[0]+180)/360,(REG[1]+180)/360,(REG[2]+90)/180,(REG[3]+90)/180)}}
+ const terra=new T.Mesh(new T.SphereGeometry(1,128,80),new T.ShaderMaterial({uniforms:U,defines:curta?{PERTO:1}:{},vertexShader:'varying vec2 u;varying vec3 N,W;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);W=q.xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*q;}',
+  fragmentShader:C.RUIDO+`varying vec2 u;varying vec3 N,W;uniform sampler2D d,w,n;uniform vec3 s;uniform float g,pt;
+#ifdef PERTO
+uniform sampler2D cz;uniform vec4 rb;
+#endif
+void main(){vec3 c=texture2D(d,u).rgb;float a=smoothstep(.35,.75,texture2D(w,u).r);
+#ifdef PERTO
+  {vec2 q=(u-rb.xz)/(rb.yw-rb.xz),b=smoothstep(vec2(0.),vec2(.06),q)*smoothstep(vec2(0.),vec2(.06),1.-q);float k=b.x*b.y*pt;if(k>.01){float m=texture2D(cz,q).r,e=max(fwidth(m),.06),n=smoothstep(.5-e,.5+e,m),az=smoothstep(.95,1.5,c.b/(c.r+.003));
+   vec3 z=mix(mix(c,vec3(.062,.074,.034),az),mix(vec3(.03,.075,.13),c,az),n);c=mix(c,z,k);a=mix(a,n,k);}}
+#endif
+vec3 V=normalize(cameraPosition-W),M=normalize(N);
+  c=pow(c,vec3(.8))*1.75;if(pt>.004){float ruga=fbm(u*vec2(900.,450.))*.6+fbm(u*vec2(2600.,1300.))*.4;c*=mix(1.,.72+.56*ruga,(1.-a)*pt*.75);}c=mix(c,vec3(.018,.12,.2)+c*vec3(.42,.72,.86),a*.88);
   float dn=dot(M,s),l=smoothstep(-.25,.75,dn);vec3 o=c*(.2+.98*l);o*=1.-.34*texture2D(n,u+vec2(-.0016,.001)).r*g;vec3 H=normalize(s+V);o+=vec3(1.,.9,.7)*a*pow(max(dot(M,H),0.),400.)*.0;
   float r=pow(1.-max(dot(M,V),0.),3.2);o+=vec3(.22,.55,.8)*r*(.25+l)*.95;gl_FragColor=vec4(o,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));terra.rotation.y=-Math.PI/2;G.add(terra);
  const nu=new T.Mesh(new T.SphereGeometry(1.011,96,60),new T.MeshStandardMaterial({color:'#fff',alphaMap:tex.nuvens,transparent:true,depthWrite:false,roughness:1}));nu.rotation.y=-Math.PI/2;G.add(nu);
@@ -45,14 +59,17 @@ export function globo(R,tex,rj=false,curta=false,destino='MA'){
  const VOOS=[rj?[-23.5,-46.6,'São Paulo','BOS']:[-22.9,-43.2,'Rio de Janeiro','BOS'],[4.7,-74,'Bogotá','MIA'],[38.7,-9.1,'Lisboa','BOS'],[-8.8,13.2,'Luanda','NY'],[19.4,-99.1,'Ciudad de México','HOU'],[40.4,-3.7,'Madrid','MIA'],[-12,-77,'Lima','HOU'],[6.5,3.4,'Lagos','NY'],[51.5,-.1,'London','CHI'],[-34.6,-58.4,'Buenos Aires','MIA'],[14.7,-17.4,'Dakar','NY'],[48.9,2.3,'Paris','NY'],[10.5,-66.9,'Caracas','MIA'],[-1.3,36.8,'Nairobi','BOS'],[-33.4,-70.6,'Santiago','LA'],[41.9,12.5,'Roma','CHI'],[18.5,-69.9,'Santo Domingo','NY'],[33.6,-7.6,'Casablanca','BOS'],[-16.5,-68.1,'La Paz','HOU'],[52.5,13.4,'Berlin','NY'],[-33.9,18.4,'Cape Town','MIA'],[30,31.2,'Cairo','NY']];
  const CAD=.85,CICLO=VOOS.length*CAD,{pinta,mt}=C,asa=(p,c)=>{const v=[];for(const l of[1,-1])for(const k of(l>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]))v.push(p[k][0]*l,p[k][1],p[k][2]);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(v.length/3*2),2));return pinta(g,c)};
  const leve=C.junta([pinta(new T.CapsuleGeometry(.14,1.75,6,14).rotateX(Math.PI/2),'#ffffff'),asa([[0,-.03,.36],[1.1,.05,-.32],[1.1,.05,-.48],[0,-.03,-.24]],'#eef2f2'),asa([[0,.08,-.74],[.42,.12,-.98],[.42,.12,-1.08],[0,.08,-.98]],'#eef2f2'),pinta(new T.BoxGeometry(.03,.42,.26),'#E2AE53',mt(0,.28,-.93,-.5)),pinta(new T.CylinderGeometry(.075,.065,.3,10).rotateX(Math.PI/2),'#205B5B',mt(.36,-.12,.12)),pinta(new T.CylinderGeometry(.075,.065,.3,10).rotateX(Math.PI/2),'#205B5B',mt(-.36,-.12,.12))],{side:T.DoubleSide,roughness:.4,emissive:'#ffffff',emissiveIntensity:.12});
- const voos=VOOS.map(([a,b,nome,d],i)=>{const o=ll(a,b),q=ll(...D[d]),an=o.angleTo(q),c=rota(o,q,.05+an*.2),cor=i%3===1?'#a9f0dc':i%3===2?'#ffffff':'#ffc65e';
+ // cada rota só é criada na hora de aparecer
+ const novo=i=>{const[a,b,nome,d]=VOOS[i];const o=ll(a,b),q=ll(...D[d]),an=o.angleTo(q),c=rota(o,q,.05+an*.2),cor=i%3===1?'#a9f0dc':i%3===2?'#ffffff':'#ffc65e';
   const m=new T.Mesh(new T.TubeGeometry(c,80,.0042,6),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:0},o:{value:0},c:{value:new T.Color(cor)}},vertexShader:'varying float x;void main(){x=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float x;uniform float h,o;uniform vec3 c;void main(){if(x>h)discard;gl_FragColor=vec4(c,o*(.34+.66*exp(-(h-x)*4.5)));\n#include <colorspace_fragment>\n}'}));
-  const av=new T.Mesh(leve.geometry,leve.material),et=marco(nome);et.position.copy(o).multiplyScalar(1.006);G.add(m,av,et);return{c,m,av,et,dur:3.6+an*2.6}});
- function trafego(lp,cam){voos.forEach((v,i)=>{const e=lp-i*CAD,k=e<0?-1:e%CICLO,on=k>=0&&k<v.dur+1.6;v.m.visible=v.av.visible=v.et.visible=on;if(!on)return;const u=sm(0,1,k/v.dur)*.5+clamp(k/v.dur)*.5,p=v.c.getPoint(u),f=v.c.getPoint(Math.min(1,u+.01)).sub(v.c.getPoint(Math.max(0,u-.01))).normalize(),r=p.clone().normalize(),up=r.clone().addScaledVector(f,-r.dot(f)).normalize(),s=f.clone().cross(up);
+  const av=new T.Mesh(leve.geometry,leve.material),et=marco(nome);et.position.copy(o).multiplyScalar(1.006);G.add(m,av,et);return{c,m,av,et,dur:3.6+an*2.6}},voos=[novo(0)];
+ function trafego(lp,cam){VOOS.forEach((_,i)=>{const e=lp-i*CAD;let v=voos[i];if(!v){if(e<0)return;v=voos[i]=novo(i)}const k=e<0?-1:e%CICLO,on=k>=0&&k<v.dur+1.6;v.m.visible=v.av.visible=v.et.visible=on;if(!on)return;const u=sm(0,1,k/v.dur)*.5+clamp(k/v.dur)*.5,p=v.c.getPoint(u),f=v.c.getPoint(Math.min(1,u+.01)).sub(v.c.getPoint(Math.max(0,u-.01))).normalize(),r=p.clone().normalize(),up=r.clone().addScaledVector(f,-r.dot(f)).normalize(),s=f.clone().cross(up);
   v.m.material.uniforms.h.value=u;v.m.material.uniforms.o.value=1-sm(v.dur,v.dur+1.6,k);v.av.position.copy(p);M.makeBasis(s.negate(),up,f);v.av.quaternion.setFromRotationMatrix(M);v.av.scale.setScalar(.058*sm(0,.5,k)*(1-sm(v.dur-.25,v.dur+.15,k))+1e-4);
   const n=v.et.position.clone().normalize(),fr=sm(.12,.4,n.dot(cam.position.clone().normalize())),w=sm(0,.35,k)*(1-sm(1.9,2.6,k))*fr,q=cam.position.distanceTo(v.et.position);v.et.visible=w>.01;v.et.userData.s.scale.set(.215*q,.047*q,1);v.et.userData.s.position.copy(n).multiplyScalar(.036*q);v.et.userData.s.material.opacity=w;v.et.userData.p.scale.setScalar(.06*q*w)})}
  const sai=marco(rj?'Rio de Janeiro':'São Paulo'),ny=marco('Nova York');sai.position.copy(A).multiplyScalar(1.006);ny.position.copy(B).multiplyScalar(1.006);G.add(sai,ny);
- const av=C.aviao();G.add(av);
+ // na Light o avião é uma peça só por material: mesma aparência, muito menos chamadas de desenho
+ let av=C.aviao(curta?{q:.5}:{});if(curta){av.userData.estado(0,{});av=C.funde(av);av.userData.estado=()=>{}}G.add(av);
+ const novaTerra=t=>{U.d.value=t};
  const lado=(t,s,h)=>{const p=RT.getPoint(t),tg=RT.getPoint(Math.min(1,t+.01)).sub(p).normalize(),up=p.clone().normalize(),sd=tg.clone().cross(up).normalize();return p.addScaledVector(sd,s).addScaledVector(up,h)};
  const estreito=()=>innerWidth/innerHeight<.8;
  const itens=[[balao('Olá','português','#fff','#205B5B'),.24,-.17,.07,1],[passaporte(),.3,.17,.02,.1],[balao('Hola','español','#133838','#E2AE53'),.42,.19,.07,1],[livro(),.48,-.17,.02,.1],[camera3(),.57,.17,.01,.09],[balao('Hello','English','#133838','#fff'),.66,-.19,.07,1],[chapeu(),.73,.16,.03,.1]].filter(i=>!curta||i[0].isSprite).map(([m,t,s,h,e])=>{G.add(m);const poe=k=>m.position.copy(lado(t,s*k,h));poe(1);return{m,t,e,poe,q:new T.Quaternion().setFromUnitVectors(V(0,1,0),m.position.clone().normalize())}});
@@ -77,7 +94,7 @@ export function globo(R,tex,rj=false,curta=false,destino='MA'){
   for(const it of itens){const o=sm(it.t-.17,it.t-.08,u1)*(1-sm(it.t+.015,it.t+.07,u1))*(1-kc),e=Math.max(1e-4,(e0?.5:1)*o);it.m.scale.set(it.m.userData.k[0]*e,it.m.userData.k[1]*e,1);it.m.visible=o>.001}
   // câmera: decola junto, acompanha por trás e desce sobre o nordeste dos EUA
   const pe=mix(.5,1,sua(t/2.4)),seg=a.p.clone().addScaledVector(a.f,-.44*pe).addScaledVector(a.r,.29*pe).addScaledVector(a.s,-.08),x2=MAS?1:0;
-  let c=seg.lerp(ll((e0?34:34.6)+x2*1.6,-76.4+x2*2.9,(e0?1.205:1.135)-x2*(e0?.045:.032)),kc),al=a.p.clone().addScaledVector(a.f,.1*pe).addScaledVector(a.r,-.05*pe).lerp(ll(e0?40.7:41.1,-74.3).lerp(ll(41.9,-72.4),x2),kc),ci=a.r.clone().lerp(V(0,1,0),kc).normalize();if(c.length()<1.06)c.setLength(1.06);al.lerp(p,4*kc*(1-kc)*(e0?.85:.5));
+  let c=seg.lerp(ll((e0?34:34.6)+x2*1.6,-76.4+x2*2.9,(e0?1.205:1.135)-x2*(e0?.045:.032)),kc),al=a.p.clone().addScaledVector(a.f,.1*pe).addScaledVector(a.r,-.05*pe).lerp(ll(e0?40.7:41.1,-74.3).lerp(ll(41.9,-72.4),x2),kc),ci=a.r.clone().lerp(V(0,1,0),kc).normalize();if(c.length()<1.06)c.setLength(1.06);al.lerp(p,(4*kc*(1-kc))**(e0?.55:1)*(e0?.85:.5));
   const w=innerWidth/innerHeight,lon=-49-29*Math.cos((lp-2)*2*Math.PI/(CICLO*2)+.55)-giro*30,e=ll(17+3*Math.sin(lp*.12),lon,w>1.1?4.05:w>.7?4.5:5.1);
   if(z>0){const h=c.length();c=slerp(c.clone().normalize(),e.clone().normalize(),z).multiplyScalar(1+Math.exp(mix(Math.log(h-1),Math.log(e.length()-1),z)));al.lerp(V(0,0,0),z);ci.lerp(V(0,1,0),z).normalize()}
   lc.position.copy(c);lc.target.position.copy(al);lc.intensity=1.7*(1-z);cam.up.copy(ci);cam.position.copy(c);cam.lookAt(al);const alt=c.length()-1;
@@ -90,7 +107,7 @@ export function globo(R,tex,rj=false,curta=false,destino='MA'){
   return z}
 
  // t: tempo dentro do ato (0 a 5.7); fim: 0 a 1, recuo até o globo inteiro
- return{S,aviao:av,tamanho(){itens.forEach(i=>i.poe(estreito()?.31:curta?.74:1))},quadro(t,cam,rel,fim=0,lp=0,giro=0,mg=0){if(curta)return voa(t,cam,rel,fim,lp,giro);
+ return{S,aviao:av,novaTerra,tamanho(){itens.forEach(i=>i.poe(estreito()?.31:curta?.74:1))},quadro(t,cam,rel,fim=0,lp=0,giro=0,mg=0){if(curta)return voa(t,cam,rel,fim,lp,giro);
   const u=.05+.93*(sm(0,5.7,t)*.45+clamp(t/5.7)*.55),{p,f,r,up,s}=pos(u);tb.setDrawRange(0,Math.floor(NT*u)*48);
   av.visible=fim<.02&&mg<.6;tm.visible=mg<.75;av.position.copy(p);M.makeBasis(s.clone().negate(),up,f);av.quaternion.setFromRotationMatrix(M);av.rotateZ(Math.sin(t*1.2)*.12);av.scale.setScalar(.055*(1-sm(.15,.6,mg))*(estreito()?.85:1));av.userData.estado(rel,{});
   for(const it of itens){const a=sm(it.t-.17,it.t-.08,u)*(1-sm(it.t+.015,it.t+.07,u))*(1-fim),e=Math.max(1e-4,(estreito()?.5:1)*a);if(it.m.isSprite)it.m.scale.set(it.m.userData.k[0]*e,it.m.userData.k[1]*e,1);else{it.m.scale.setScalar(it.e*e);it.m.quaternion.copy(it.q);it.m.rotateY(rel*.7+it.t*9);it.m.rotateX(.35)}it.m.visible=a>.001}
