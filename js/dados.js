@@ -16,7 +16,7 @@ function criarNuvem(){
  const gav=()=>manter?localStorage:sessionStorage;
  const sb=supabase.createClient(C.url,C.chave,{auth:{storageKey:'saes_sessao',storage:{getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>gav().setItem(k,v),removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}}}});
  const ver=r=>{if(r.error){const m=r.error.message||'',c=r.error.code||'';throw erro(/Invalid login/i.test(m)?'login':/TOTP|mfa/i.test(m+c)?'codigo':/not confirmed/i.test(m)?'confirmar':/already registered/i.test(m)?'existe':/password/i.test(m)&&/weak|least|should/i.test(m+c)?'senha':/rate|too many/i.test(m+c)?'espera':/fetch|network/i.test(m)?'rede':/JWT|session/i.test(m)?'sessao':'outro',m)}return r.data};
- const linha=r=>({id:r.id,dono:r.dono,visto:r.visto,dados:{...r.dados,visa:r.visto},situacao:r.situacao,rev:r.rev,em:r.atualizado_em,criado:r.criado_em||'',cliente:r.perfis||null});
+ const linha=r=>({id:r.id,dono:r.dono,visto:r.visto,dados:{...r.dados,visa:r.visto},situacao:r.situacao,rev:r.rev,em:r.atualizado_em,criado:r.criado_em||'',acomp:r.acomp||{eq:null,env:{},rev:0},cliente:r.perfis||null});
  const SEM='id,dono,visto,situacao,rev,criado_em,atualizado_em',ler=async a=>ver(await sb.rpc('ler_rascunhos',a)).map(linha);
  const eu=async()=>{const{data}=await sb.auth.getSession();if(!data.session)return null;const p=ver(await sb.from('perfis').select('*').eq('id',data.session.user.id).single());return{id:p.id,email:p.email,nome:p.nome,papel:p.papel,idioma:p.idioma}};
  return{nuvem:true,sessao:eu,
@@ -37,6 +37,8 @@ function criarNuvem(){
   async um(id){const l=await ler({p_id:id});if(!l.length)throw erro('outro');return l[0]},
   async criar(dono,visto,dados){return{...linha(ver(await sb.from('rascunhos').insert({visto,dados}).select(SEM).single())),dados:{...dados,visa:visto}}},
   async gravar(id,rev,muda){const d=ver(await sb.from('rascunhos').update(muda).eq('id',id).eq('rev',rev).select(SEM));return d.length?linha(d[0]):null},
+  async acompanhar(id,rev,eq){return ver(await sb.rpc('acompanhar',{p_id:id,p_rev:rev,p_dados:eq}))},
+  async avisarEnvio(id,doc,sim){return ver(await sb.rpc('avisar_envio',{p_id:id,p_doc:doc,p_sim:sim}))},
   async apagar(id){const d=ver(await sb.from('rascunhos').delete().eq('id',id).select('id'));if(!d.length)throw erro('outro')},
   async pedidos(ids){return ids.length?ver(await sb.from('pedidos').select('*').in('rascunho',ids).order('criado_em')):[]},
   async pedir(rascunho,texto){ver(await sb.from('pedidos').insert({rascunho,texto}))},
@@ -64,7 +66,8 @@ function criarDemo(){
   b={us,rs:[r(0,m,'editando',2),r(2,f1,'enviado',20),r(3,f3,'editando',190)],ps:[],ns:{},eu:null};exemplos();
   b.ps.push({id:id(),rascunho:b.rs[0].id,texto:'Oi, Mariana! Pode confirmar a data de nascimento do seu pai?',feito:false,criado_em:ag()});guarda()}
  if(!b.im){exemplos();guarda()}
- const pub=u=>u&&{id:u.id,email:u.email,nome:u.nome,papel:u.papel,idioma:u.idioma},lin=r=>({...cp(r),cliente:pub(b.us.find(u=>u.id===r.dono))}),ach=i=>b.rs.find(r=>r.id===i);
+ if(!b.v32){b.v32=1;const r=b.rs[0],em=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);if(r){const L=GUIA.docs(r.visto,r.dados);L[0].s='ok';L[0].em=ag();const o=L.find(d=>d.t==='opt');if(o){o.s='can';o.m='Não precisa no seu caso.';o.em=ag()}(b.ac??={})[r.id]={eq:{prazo:em(5),final:em(40),obs:'Oi! Já conferimos o seu passaporte. Agora falta a foto.',docs:L},env:{[L[1].id]:ag()},rev:1}}guarda()}
+ const pub=u=>u&&{id:u.id,email:u.email,nome:u.nome,papel:u.papel,idioma:u.idioma},ac=i=>(b.ac??={})[i]??={eq:null,env:{},rev:0},lin=r=>({...cp(r),acomp:cp(ac(r.id)),cliente:pub(b.us.find(u=>u.id===r.dono))}),ach=i=>b.rs.find(r=>r.id===i);
  return{nuvem:false,async sessao(){return pub(b.us.find(u=>u.id===b.eu))||null},aoRecuperar(){},
   async entrar(e,s){const u=b.us.find(u=>u.email===e.toLowerCase()&&u.senha===s);if(!u)throw erro('login');b.eu=u.id;guarda();return pub(u)},
   async cadastrar(nome,email){if(b.us.some(u=>u.email===email.toLowerCase()))throw erro('existe');const u={id:id(),nome,email:email.toLowerCase(),papel:'cliente',idioma:arguments[3]||'pt',senha:arguments[2]};b.us.push(u);b.eu=u.id;guarda();return pub(u)},
@@ -73,7 +76,9 @@ function criarDemo(){
   async meus(i){return b.rs.filter(r=>r.dono===i).map(lin)},async todos(){return[...b.rs].sort((x,y)=>y.em.localeCompare(x.em)).map(lin)},async um(i){return lin(ach(i))},
   async criar(dono,visto,dados){const r={id:id(),dono,visto,dados:{...cp(dados),visa:visto},situacao:'editando',rev:1,em:ag()};b.rs.push(r);guarda();return lin(r)},
   async gravar(i,rev,m){const r=ach(i);if(r.rev!==rev)return null;Object.assign(r,cp(m),{rev:rev+1,em:ag()});guarda();return lin(r)},
-  async apagar(i){b.rs=b.rs.filter(r=>r.id!==i);b.ps=b.ps.filter(p=>p.rascunho!==i);delete b.ns[i];guarda()},
+  async acompanhar(i,rev,eq){const x=ac(i);if(x.rev!==rev)return null;x.eq=cp(eq);x.rev++;guarda();return cp(x)},
+  async avisarEnvio(i,d,sim){const x=ac(i);if(sim)x.env[d]=ag();else delete x.env[d];guarda();return cp(x.env)},
+  async apagar(i){delete b.ac?.[i];b.rs=b.rs.filter(r=>r.id!==i);b.ps=b.ps.filter(p=>p.rascunho!==i);delete b.ns[i];guarda()},
   async pedidos(ids){return cp(b.ps.filter(p=>ids.includes(p.rascunho)))},async pedir(rascunho,texto){b.ps.push({id:id(),rascunho,texto,feito:false,criado_em:ag()});guarda()},
   async feito(i,f){b.ps.find(p=>p.id===i).feito=f;guarda()},async tirarPedido(i){b.ps=b.ps.filter(p=>p.id!==i);guarda()},
   async nota(i){return b.ns[i]||''},async anotar(i,t){b.ns[i]=t;guarda()}};

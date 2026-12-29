@@ -75,6 +75,21 @@ Já usa o Supabase? Rode `sql/supabase.sql` de novo: ele libera os novos pedidos
 
 Na tela inicial, os cartões mostram primeiro o objetivo (turismo, estudante, green card dentro ou fora dos EUA, remoção, cidadania) e depois o código. *Documentos e preparação* e *Treino para a entrevista* têm um seletor de serviço. Os textos de cada serviço ficam em `GUIA.SERV` e `GUIA.PEDE`, em `js/imigracao.js`.
 
+## Página de cada serviço
+
+Depois do login, o cliente vê uma aba por serviço. As dele vêm primeiro, em negrito. Cada página tem a explicação, para quem é, as etapas, os cuidados, o andamento do formulário e:
+
+- **Prazos:** *Enviar documentos até* e *Previsão de conclusão*. O quadro fica amarelo a sete dias do prazo e vermelho depois dele.
+- **Documentos:** *Pendentes*, *Aprovados*, *Cancelados* e *Opcionais e adicionais*. O cliente só marca *Já enviei*.
+
+A equipe controla tudo no painel, em *Serviço e documentos*: define as datas, escreve um recado, marca o documento conferido (vai para Aprovados), cancela com ou sem motivo, restaura e adiciona documentos. A lista começa pronta, montada pelo serviço e pelas respostas. O sistema continua sem receber arquivos: os documentos chegam por WhatsApp ou e-mail.
+
+No painel, a coluna *Prazo* e o filtro *Com prazo perto* mostram quem precisa de atenção. Textos em `js/servicos.js`.
+
+## Avisos
+
+O sino no topo junta o que pede atenção. Para o cliente: prazo perto, pedido da equipe, documento aprovado ou cancelado, formulário devolvido, pedido concluído. Para a equipe: formulário enviado, documento para conferir, prazos vencendo. Cada aviso tem *Entendi* e *Lembrar em* 1 h, 3 h ou amanhã, com som diferente por tipo. *Ativar avisos neste aparelho* liga a notificação do sistema, que não mostra nome nem detalhe. Os avisos chegam **com o sistema aberto**, mesmo em outra aba. Com ele fechado, não: isso pede um servidor de envio.
+
 ## Documentos no lugar das respostas
 
 A segunda página, *Documentos que vou enviar*, lista o que pode substituir respostas: passaporte, comprovante de endereço, certidões de casamento, divórcio, óbito e nascimento, carta do empregador, diploma, I-20, reserva e outros. A lista muda conforme as respostas. Ao marcar um documento, as perguntas ligadas a ele ficam resolvidas em todas as páginas e recolhidas em uma linha. O que o cliente já digitou continua valendo, e ele pode responder qualquer uma se quiser.
@@ -97,13 +112,15 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=31` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Quando sai uma versão, quem está com o sistema aberto vê o cartão *Nova versão pronta*, com *Atualizar agora* ou lembrar em 1 h, 4 h ou amanhã. O botão ↻ do topo fica marcado, e no celular dá para puxar a tela para baixo. As respostas são salvas antes. Se você mudar arquivos por conta própria, coloque o mesmo número novo em `versao.json` e em `js/versao.js`, no formato `AAAAMMDD.HHMM`: é ele que dispara o aviso.
 
 ## Arquivos
 | Arquivo | Para quê |
 |---|---|
 | `js/imigracao.js` | DS-260, I-485, I-751 e N-400 |
 | `js/ingles.js` | textos em inglês |
+| `js/servicos.js` | página de cada serviço, etapas, lista inicial de documentos |
+| `versao.json`, `js/versao.js` | número da versão, usado no aviso de atualização |
 | `js/config.js` | chave única, logo, contatos |
 | `js/formulario.js` | perguntas, regras, porcentagem e dicas da equipe |
 | `js/idiomas.js` | textos em espanhol |
@@ -131,6 +148,7 @@ Para mudar a abertura: `npm i three esbuild` e depois
 | Equipe | Senha e segundo fator (código no celular). Só com a senha, o banco não entrega nenhum cliente |
 | No aparelho | O que ainda não subiu fica cifrado (AES-256-GCM) e a chave é destruída ao sair |
 | Sessão | Equipe sai sozinha após 15 minutos sem uso. Cliente, após 30, se não marcou para continuar conectado |
+| Prazos e documentos | Só a equipe altera. O cliente lê os dele e avisa o envio; o banco recusa o resto |
 | Registro | A tabela `acessos` guarda quem da equipe abriu, alterou ou excluiu cada rascunho, e quando |
 
 Faça uma vez, ao ligar o Supabase:

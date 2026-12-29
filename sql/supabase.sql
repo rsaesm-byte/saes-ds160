@@ -130,14 +130,43 @@ end $$;
 drop trigger if exists acesso on public.rascunhos;
 create trigger acesso after update or delete on public.rascunhos for each row execute function public.anota_acesso();
 
+-- Página de cada serviço: prazos e lista de documentos. A equipe escreve; o cliente lê e só pode avisar "já enviei".
+create table if not exists public.acompanha (
+  rascunho uuid primary key references public.rascunhos(id) on delete cascade, cifra bytea, envio bytea,
+  rev integer not null default 0, atualizado_em timestamptz not null default now());
+create or replace function public.acompanhar(p_id uuid, p_rev integer, p_dados jsonb) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare a public.acompanha; begin
+  if not public.eh_equipe() then raise exception 'somente a equipe' using errcode = '42501'; end if;
+  if jsonb_typeof(p_dados) <> 'object' or octet_length(p_dados::text) > 200000 then raise exception 'dados invalidos'; end if;
+  insert into public.acompanha (rascunho) values (p_id) on conflict do nothing;
+  update public.acompanha set cifra = privado.fecha(p_id, p_dados), rev = rev + 1, atualizado_em = now() where rascunho = p_id and rev = p_rev returning * into a;
+  if a.rascunho is null then return null; end if;                 -- outro colaborador salvou antes
+  perform privado.registra(p_id, 'documentos e prazos');
+  return jsonb_build_object('eq', p_dados, 'env', coalesce(privado.abre(p_id, a.envio), '{}'::jsonb), 'rev', a.rev);
+end $$;
+create or replace function public.avisar_envio(p_id uuid, p_doc text, p_sim boolean) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare e jsonb; begin
+  if not exists (select 1 from public.rascunhos where id = p_id and dono = (select auth.uid())) then raise exception 'nao permitido' using errcode = '42501'; end if;
+  if length(p_doc) not between 1 and 60 then raise exception 'dados invalidos'; end if;
+  insert into public.acompanha (rascunho) values (p_id) on conflict do nothing;
+  select coalesce(privado.abre(p_id, envio), '{}'::jsonb) into e from public.acompanha where rascunho = p_id for update;
+  e := case when p_sim then e || jsonb_build_object(p_doc, now()) else e - p_doc end;
+  if octet_length(e::text) > 20000 then raise exception 'dados invalidos'; end if;
+  update public.acompanha set envio = privado.fecha(p_id, e), atualizado_em = now() where rascunho = p_id;
+  return e;
+end $$;
+revoke execute on function public.acompanhar(uuid, integer, jsonb), public.avisar_envio(uuid, text, boolean) from public, anon;
+grant execute on function public.acompanhar(uuid, integer, jsonb), public.avisar_envio(uuid, text, boolean) to authenticated;
+
 -- Leitura: as regras de acesso (RLS) escolhem as linhas; só então o conteúdo é aberto.
 create or replace function public.ler_rascunhos(p_id uuid default null, p_meus boolean default false) returns jsonb language plpgsql volatile security invoker set search_path = '' as $$
 declare j jsonb; begin
   select coalesce(jsonb_agg(l.x order by l.em desc), '[]'::jsonb) into j from (
     select r.atualizado_em as em, jsonb_build_object('id', r.id, 'dono', r.dono, 'visto', r.visto, 'situacao', r.situacao, 'rev', r.rev,
       'criado_em', r.criado_em, 'atualizado_em', r.atualizado_em, 'dados', coalesce(privado.abre(r.id, r.cifra), r.dados, '{}'::jsonb),
+      'acomp', jsonb_build_object('eq', privado.abre(a.rascunho, a.cifra), 'env', coalesce(privado.abre(a.rascunho, a.envio), '{}'::jsonb), 'rev', coalesce(a.rev, 0)),
       'perfis', jsonb_build_object('nome', p.nome, 'email', p.email, 'idioma', p.idioma)) as x
-    from public.rascunhos r join public.perfis p on p.id = r.dono
+    from public.rascunhos r join public.perfis p on p.id = r.dono left join public.acompanha a on a.rascunho = r.id
     where (p_id is null or r.id = p_id) and (not p_meus or r.dono = (select auth.uid()))
     order by r.atualizado_em desc limit 1000) l;
   if p_id is not null and jsonb_array_length(j) = 1 then perform privado.registra(p_id, 'abriu'); end if;
@@ -168,12 +197,13 @@ alter table public.rascunhos enable row level security;
 alter table public.pedidos enable row level security;
 alter table public.notas enable row level security;
 alter table public.acessos enable row level security;
+alter table public.acompanha enable row level security;
 
-revoke all on public.perfis, public.rascunhos, public.pedidos, public.notas, public.acessos from anon, authenticated;
+revoke all on public.perfis, public.rascunhos, public.pedidos, public.notas, public.acessos, public.acompanha from anon, authenticated;
 grant select on public.perfis to authenticated;
 grant update (nome, idioma) on public.perfis to authenticated;   -- "papel" fica de fora de propósito
 grant select, delete, insert (visto, dados), update (dados, situacao) on public.rascunhos to authenticated;
-grant select on public.acessos to authenticated;
+grant select on public.acessos, public.acompanha to authenticated;
 grant select, insert, update, delete on public.pedidos to authenticated;
 grant select, insert, update, delete on public.notas to authenticated;
 revoke execute on function public.eh_equipe() from public, anon;
@@ -192,6 +222,7 @@ drop policy if exists ver on public.pedidos;       create policy ver on public.p
 drop policy if exists criar on public.pedidos;     create policy criar on public.pedidos for insert to authenticated with check ((select public.eh_equipe()));
 drop policy if exists mudar on public.pedidos;     create policy mudar on public.pedidos for update to authenticated using ((select public.eh_equipe()) or exists (select 1 from public.rascunhos r where r.id = rascunho and r.dono = (select auth.uid())));
 drop policy if exists apagar on public.pedidos;    create policy apagar on public.pedidos for delete to authenticated using ((select public.eh_equipe()));
+drop policy if exists ver on public.acompanha;     create policy ver on public.acompanha for select to authenticated using ((select public.eh_equipe()) or exists (select 1 from public.rascunhos r where r.id = rascunho and r.dono = (select auth.uid())));
 drop policy if exists ver on public.acessos;       create policy ver on public.acessos for select to authenticated using ((select public.eh_equipe()));
 drop policy if exists equipe on public.notas;      create policy equipe on public.notas for all to authenticated using ((select public.eh_equipe())) with check ((select public.eh_equipe()));
 
