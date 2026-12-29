@@ -50,11 +50,11 @@ const CONF=(k,pt)=>F('conf',k,'Address confirmed by the applicant',pt);
 
 const isF=d=>d.visa!=='B2', isF1=d=>d.visa==='F1', isF2=d=>d.visa==='F2';
 const VISA={
- B2:{n:'Turismo ou tratamento médico',p:'Passeio, visita a família e amigos ou tratamento de saúde.',purpose:'TEMP. BUSINESS OR PLEASURE VISITOR (B)',spec:'TOURISM/MEDICAL TREATMENT (B2)',
+ B2:{n:'Visto de turismo',p:'Passeio, visita a família e amigos ou tratamento de saúde.',purpose:'TEMP. BUSINESS OR PLEASURE VISITOR (B)',spec:'TOURISM/MEDICAL TREATMENT (B2)',
   docs:['Passaporte válido (e os antigos com visto americano, se houver)','Comprovante da taxa e do agendamento','Página de confirmação do DS-160 (nós geramos)','Provas de vínculo com o seu país: emprego, estudo, família, bens','Prova de como a viagem será paga','Tratamento médico: laudo e carta do médico ou hospital nos EUA']},
- F1:{n:'Estudante',p:'Curso acadêmico ou de idioma, com I‑20 emitido pela escola.',purpose:'ACADEMIC OR LANGUAGE STUDENT (F)',spec:'STUDENT (F1)',
+ F1:{n:'Visto de estudante',p:'Curso acadêmico ou de idioma, com I‑20 emitido pela escola.',purpose:'ACADEMIC OR LANGUAGE STUDENT (F)',spec:'STUDENT (F1)',
   docs:['Passaporte válido','Formulário I-20 assinado por você e pela escola','Comprovante da taxa SEVIS (I-901)','Comprovante da taxa do visto e do agendamento','Página de confirmação do DS-160 (nós geramos)','Histórico escolar, diplomas e testes exigidos pela escola','Provas de como vai pagar estudo e moradia']},
- F2:{n:'Dependente de estudante',p:'Cônjuge ou filho solteiro menor de 21 anos de quem tem F1.',purpose:'ACADEMIC OR LANGUAGE STUDENT (F)',spec:'',
+ F2:{n:'Visto para dependente de estudante',p:'Cônjuge ou filho solteiro menor de 21 anos de quem tem F1.',purpose:'ACADEMIC OR LANGUAGE STUDENT (F)',spec:'',
   docs:['Passaporte válido','I-20 próprio do dependente, emitido pela escola do F1','Cópia do I-20 e do visto do F1 (se já emitido)','Certidão de casamento (cônjuge) ou de nascimento (filho)','Comprovante da taxa do visto e do agendamento','Página de confirmação do DS-160 (nós geramos)','Provas de sustento da família']}};
 
 /* ───────────── perguntas de segurança ───────────── */

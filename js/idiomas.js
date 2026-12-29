@@ -1345,5 +1345,12 @@ window.ES={
 "Mostrar":"Mostrar",
 "Os dois formulários":"Los dos formularios",
 "Formulário: {n}":"Formulario: {n}",
-"Abrir":"Abrir"
+"Abrir":"Abrir",
+"Visto para os EUA":"Visa para Estados Unidos",
+"Já tenho green card":"Ya tengo green card",
+"Visto de turismo":"Visa de turismo",
+"Visto de estudante":"Visa de estudiante",
+"Visto para dependente de estudante":"Visa para dependiente de estudiante",
+"Tipo de visto: {n}":"Tipo de visa: {n}",
+"Green card por casamento":"Green card por matrimonio"
 };

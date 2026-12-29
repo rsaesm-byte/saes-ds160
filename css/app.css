@@ -165,11 +165,14 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(540px,calc(100vw - 28p
 @media(max-width:480px){.acoes{flex-direction:column;align-items:flex-end}.intro p{bottom:158px}}
 
 /* pedidos de imigração */
-.gv{margin:18px 0 10px;font-size:17px}.vistos.im{grid-template-columns:repeat(2,minmax(0,1fr))}.vistos button>span{overflow-wrap:anywhere}
+.gv{margin:26px 0 10px;font-size:20px}.vistos.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.vistos button>span{overflow-wrap:anywhere}
 .dequem{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin:0 0 16px;padding:10px 16px;border-radius:14px;background:#e4efec;color:var(--escuro)}.dequem.ben{background:#fbf0da}.dequem b{overflow-wrap:anywhere}
 .ref{display:block;font-size:13px;font-weight:500;color:var(--verde)}
-@media(max-width:760px){.vistos.im{grid-template-columns:1fr}}
+@media(max-width:760px){.vistos.g2{grid-template-columns:1fr}}
 .lsel{display:block;margin:0 10px 10px}.lsel span{display:block;font-size:14px;margin-bottom:4px}.lsel select{width:100%}
 [id^=rs-]{scroll-margin-top:90px}#irs{max-width:100%}
 @media(max-width:480px){.topo .idi{padding:2px}.topo .idi i{top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3)}.topo .idi button{padding:4px 6px;min-height:34px}.topo .idi svg{width:19px;height:13.3px}.topo .sinc{min-width:26px;padding:6px 8px}}
 @media(max-width:380px){.topo .sinc{font-size:0;gap:0}}
+.vistos strong{font:700 23px/1.2 "Exo 2";color:var(--verde)}.vistos .cod{margin-top:auto;padding-top:8px;font-size:14px;color:var(--cinza,#5b6b70)}
+.oque{margin:0 0 4px;font-weight:600;color:var(--verde)}
+.como h4{margin:16px 0 8px;font-size:16px}.sv{margin:12px 0 18px;max-width:560px}

@@ -1005,5 +1005,12 @@ DS.PAGES.forEach(p=>{p.t&&(EN[p.pt]??=cl(p.t));L(p.f)});DS.SEC.forEach(p=>EN[p.p
 "Passaporte":"Passport",
 "No green card por casamento e na remoção de condições, o casal usa um só formulário.":"For the marriage green card and the removal of conditions, the couple uses a single form.",
 "Ir para a página":"Go to page",
-"Por favor, complete as datas que faltam em":"Please complete the missing dates in"
+"Por favor, complete as datas que faltam em":"Please complete the missing dates in",
+"Visto para os EUA":"Visa to the United States",
+"Já tenho green card":"I already have a green card",
+"Visto de turismo":"Tourist visa",
+"Visto de estudante":"Student visa",
+"Visto para dependente de estudante":"Student's dependent visa",
+"Tipo de visto: {n}":"Visa type: {n}",
+"Green card por casamento":"Marriage green card"
 });
