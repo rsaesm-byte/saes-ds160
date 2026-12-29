@@ -1,15 +1,27 @@
 // Marcos de Massachusetts, em peças pintadas por vértice. Escala da cidade: 1 unidade = 17,6 m
 import * as T from 'three';
 import * as C from './comum.js';const{V,mt,mix,sorte}=C;
-const liso=(g,c,m)=>{g=g.index?g.toNonIndexed():g;g.applyMatrix4(m);for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const k=new T.Color(c),n=g.attributes.position.count,q=new Float32Array(n*3);for(let i=0;i<n;i++)q.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(q,3));return g};
+const TR=new T.Matrix4(),formas=new Map(),guarda=(k,f)=>{let g=formas.get(k);if(!g)formas.set(k,g=f());return g};
+/* as peças ficam anotadas (forma, matriz, cor) e viram uma malha só, escrita de uma vez na memória: bem mais rápido que criar e juntar milhares de geometrias */
+const cores=new Map(),rgb=c=>{let k=cores.get(c);if(!k){const q=new T.Color(c);cores.set(c,k=[q.r,q.g,q.b])}return k};
+const FACE=[[0,1,2],[1,2,0],[2,0,1]];
+export function funda(L){let nv=0,ni=0;for(const p of L){if(!p.g&&!p.isBufferGeometry){nv+=24;ni+=36;continue}const g=p.g||p,n=g.attributes.position.count,i=g.index?g.index.count:n;nv+=p.g&&!p.sv?i:n;ni+=i}
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Float32Array(nv*3),I=new Uint32Array(ni);let v=0,q=0;
+ for(const p of L){
+  if(!p.g&&!p.isBufferGeometry){const m=p.m,k=rgb(p.c);for(const[a,b,c]of FACE){const A=a*4,B=b*4,C=c*4,l=Math.hypot(m[A],m[A+1],m[A+2])||1;for(let s=1;s>-2;s-=2){for(let e=0;e<4;e++){const u=e===1||e===2?.5:-.5,w=e>1?.5:-.5,o=(v+e)*3;for(let i=0;i<3;i++){P[o+i]=m[12+i]+m[A+i]*.5*s+m[B+i]*u+m[C+i]*w;N[o+i]=m[A+i]*s/l;K[o+i]=k[i]}}I[q]=v;I[q+3]=v;if(s>0){I[q+1]=v+1;I[q+2]=v+2;I[q+4]=v+2;I[q+5]=v+3}else{I[q+1]=v+2;I[q+2]=v+1;I[q+4]=v+3;I[q+5]=v+2}q+=6;v+=4}}continue}
+  if(p.isBufferGeometry){const a=p.attributes,n=a.position.count;P.set(a.position.array.subarray(0,n*3),v*3);N.set(a.normal.array.subarray(0,n*3),v*3);K.set(a.color.array.subarray(0,n*3),v*3);if(p.index)for(let i=0;i<p.index.count;i++)I[q++]=v+p.index.array[i];else for(let i=0;i<n;i++)I[q++]=v+i;v+=n;continue}
+  const g=p.g,m=p.m,k=rgb(p.c),X=g.attributes.position.array,ix=g.index?.array,n=g.attributes.position.count,t=g.index?g.index.count:n,pt=(o,i)=>{const x=X[i*3],y=X[i*3+1],z=X[i*3+2];for(let e=0;e<3;e++){P[o+e]=m[e]*x+m[4+e]*y+m[8+e]*z+m[12+e];K[o+e]=k[e]}};
+  if(p.sv){const Y=g.attributes.normal.array,s=[0,4,8].map(c=>1/((m[c]**2+m[c+1]**2+m[c+2]**2)||1));for(let i=0;i<n;i++){const o=(v+i)*3;pt(o,i);const x=Y[i*3]*s[0],y=Y[i*3+1]*s[1],z=Y[i*3+2]*s[2];let a=m[0]*x+m[4]*y+m[8]*z,b=m[1]*x+m[5]*y+m[9]*z,c=m[2]*x+m[6]*y+m[10]*z;const l=Math.hypot(a,b,c)||1;N[o]=a/l;N[o+1]=b/l;N[o+2]=c/l}for(let i=0;i<t;i++)I[q++]=v+(ix?ix[i]:i);v+=n}
+  else{for(let i=0;i<t;i+=3){const o=v*3;for(let e=0;e<3;e++){pt(o+e*3,ix?ix[i+e]:i+e);I[q++]=v+e}const ax=P[o+3]-P[o],ay=P[o+4]-P[o+1],az=P[o+5]-P[o+2],bx=P[o+6]-P[o],by=P[o+7]-P[o+1],bz=P[o+8]-P[o+2];const a=ay*bz-az*by,b=az*bx-ax*bz,c=ax*by-ay*bx,l=Math.hypot(a,b,c)||1;for(let e=0;e<9;e+=3){N[o+e]=a/l;N[o+e+1]=b/l;N[o+e+2]=c/l}v+=3}}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(K,3));g.setIndex(new T.BufferAttribute(I,1));return g}
 /* caderno de peças: l = paredes e telhados, j = vidros que acendem à noite, o = ouro e metal */
 export function kit(sem=3){let M=new T.Matrix4();const l=[],j=[],o=[],a=sorte(sem),K={l,j,o,a,
  em(x,y,z,ry,f,s=1){const p=M;M=p.clone().multiply(mt(x,y,z,0,ry,0,s));f();M=p},
- g(g,c,m,arr=l,sv=0){m=M.clone().multiply(m);arr.push(sv?liso(g,c,m):C.pinta(g,c,m))},
- b(w,h,d,c,x=0,y=0,z=0,ry=0,rz=0,rx=0,arr=l){K.g(new T.BoxGeometry(w,h,d),c,mt(x,y+h/2,z,rx,ry,rz),arr)},
- c(r2,r1,h,c,x=0,y=0,z=0,n=14,arr=l){K.g(new T.CylinderGeometry(r2,r1,h,n),c,mt(x,y+h/2,z),arr,1)},
- cone(r,h,c,x=0,y=0,z=0,n=14,arr=l){K.g(new T.ConeGeometry(r,h,n),c,mt(x,y+h/2,z,0,n===4?Math.PI/4:0),arr)},
- e(r,c,x=0,y=0,z=0,s=1,arr=l,n=14){K.g(new T.SphereGeometry(r,n,n*.7|0),c,mt(x,y,z,0,0,0,s),arr,1)},
+ g(g,c,m,arr=l,sv=0){arr.push({g,c,m:M.clone().multiply(m).elements,sv})},
+ b(w,h,d,c,x=0,y=0,z=0,ry=0,rz=0,rx=0,arr=l){const m=M.clone().multiply(ry||rz||rx?mt(x,y+h/2,z,rx,ry,rz):TR.makeTranslation(x,y+h/2,z)).elements;for(let i=0;i<3;i++){m[i]*=w;m[4+i]*=h;m[8+i]*=d}arr.push({c,m})},
+ c(r2,r1,h,c,x=0,y=0,z=0,n=14,arr=l){K.g(guarda('c'+r2+','+r1+','+h+','+n,()=>new T.CylinderGeometry(r2,r1,h,n)),c,mt(x,y+h/2,z),arr,1)},
+ cone(r,h,c,x=0,y=0,z=0,n=14,arr=l){K.g(guarda('k'+r+','+h+','+n,()=>new T.ConeGeometry(r,h,n)),c,mt(x,y+h/2,z,0,n===4?Math.PI/4:0),arr)},
+ e(r,c,x=0,y=0,z=0,s=1,arr=l,n=14){K.g(guarda('e'+n,()=>new T.SphereGeometry(1,n,n*.7|0)),c,mt(x,y,z,0,0,0,Array.isArray(s)?s.map(v=>v*r):s*r),arr,1)},
  torno(pf,c,x=0,y=0,z=0,n=28,arr=l){K.g(new T.LatheGeometry(pf.map(p=>new T.Vector2(...p)),n),c,mt(x,y,z),arr,1)},
  // telhado de duas águas, cumeeira ao longo de z
  tel(w,h,d,c,x=0,y=0,z=0,ry=0){const s=new T.Shape([[-w/2,0],[w/2,0],[0,h]].map(p=>new T.Vector2(...p))),g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);K.g(g,c,mt(x,y,z,0,ry))},
@@ -27,7 +39,7 @@ const mPar=()=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:
 const mVid=()=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:.35,envMapIntensity:1.2});m.onBeforeCompile=q=>{q.uniforms.uN=uN;q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform float uN;').replace('#include <color_fragment>','diffuseColor.rgb=vec3(.045,.075,.09);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor*uN;')};m.customProgramCacheKey=()=>'vid';return m};
 let mats=null;export const novoMat=()=>mats={p:mPar(),v:mVid(),o:new T.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:.85,envMapIntensity:1.6})};
 /* junta o caderno em até três malhas */
-export function monta(K){const G=new T.Group();for(const[l,m]of[[K.l,mats.p],[K.j,mats.v],[K.o,mats.o]])if(l.length){const o=new T.Mesh(C.mergeGeometries(l),m);o.castShadow=m!==mats.v;o.receiveShadow=true;G.add(o)}return G}
+export function monta(K){const G=new T.Group();for(const[l,m]of[[K.l,mats.p],[K.j,mats.v],[K.o,mats.o]])if(l.length){const o=new T.Mesh(funda(l),m);o.castShadow=m!==mats.v;o.receiveShadow=true;G.add(o)}return G}
 const BR='#f3f0e6',TJ='#9a4a38',OU='#f0b53a',GR='#cfcabd',VE='#5f8f80';
 export const farol=(K,{h=1.1,r=.16,c=BR,c2,topo='#1f2526'}={})=>{const n=c2?2:1;for(let i=0;i<n;i++){const y0=i/n,y1=(i+1)/n;K.c(mix(r,r*.66,y1),mix(r,r*.66,y0),h/n,i?c2:c,0,h*y0,0,24)}K.c(r*1.05,r*.95,.035,topo,0,h,0,20);for(let i=0;i<14;i++){const t=i*.4488;K.b(.007,.07,.007,topo,Math.cos(t)*r,h+.03,Math.sin(t)*r)}K.g(new T.TorusGeometry(r,.005,5,24).rotateX(Math.PI/2),topo,mt(0,h+.1,0));K.c(r*.56,r*.56,.15,'#ffd98c',0,h+.035,0,14,K.j);for(let i=0;i<7;i++){const t=i*.8976;K.b(.008,.15,.008,topo,Math.cos(t)*r*.58,h+.035,Math.sin(t)*r*.58)}K.cone(r*.8,.13,topo,0,h+.185,0,18);K.e(.018,topo,0,h+.325,0);for(const y of[.25,.6])K.jan(.045,.07,0,h*y,mix(r,r*.66,y+.03)-.006,c2&&y>.5?BR:'#d9d4c6')};
 export const cupula=(K,x,y,z,s,ouro=OU)=>{const n=12;K.em(x,y,z,0,()=>{K.c(.95,1,.5,BR,0,0,0,24);for(let i=0;i<n;i++){const t=i*6.2832/n;K.c(.05,.05,.42,'#fff',Math.cos(t)*1.0,.04,Math.sin(t)*1.0,8);K.b(.18,.3,.03,K.luz(),Math.sin(t+.26)*.975,.1,Math.cos(t+.26)*.975,t+.26,0,0,K.j)}K.c(1.09,1.09,.07,'#fff',0,.48,0,28);const pf=[];for(let i=0;i<=14;i++){const t=i/14*1.4;pf.push([Math.cos(t)*1.02,.55+Math.sin(t)*1.02])}K.torno(pf,ouro,0,0,0,36,K.o);for(let i=0;i<18;i++){const t=i*.349;for(let q=0;q<6;q++){const A=q/6*1.36,B=(q+1)/6*1.36,p=V(Math.cos(A)*1.025*Math.cos(t),.55+Math.sin(A)*1.025,Math.cos(A)*1.025*Math.sin(t)),w=V(Math.cos(B)*1.025*Math.cos(t),.55+Math.sin(B)*1.025,Math.cos(B)*1.025*Math.sin(t)),d=w.clone().sub(p);K.g(new T.CylinderGeometry(.012,.014,d.length(),4),'#d89a22',new T.Matrix4().compose(p.add(w).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()),V(1,1,1)),K.o)}}K.c(.17,.2,.3,'#fff',0,1.53,0,12);K.c(.21,.21,.03,OU,0,1.82,0,12,K.o);K.cone(.19,.2,ouro,0,1.85,0,12,K.o);K.e(.05,ouro,0,2.09,0,[1,1.5,1],K.o)},s)};

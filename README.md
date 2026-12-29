@@ -38,7 +38,7 @@ Roda em tela cheia a cada carregamento. A saída alterna a cada abertura, e cada
 - **São Paulo (Guarulhos) → Boston.** Um dia inteiro em Massachusetts: manhã em Nantucket, Martha's Vineyard e Cape Cod, tarde de outono nos Berkshires com o museu regional, noite de lua cheia em Salem Witch Village. A câmera entra na Lost Library, com livros voando, e sai no pátio de Harvard ao amanhecer. Depois vêm o rio Charles, o Boston Common com a cúpula dourada e os barcos-cisne, Faneuil Hall, Quincy Market e o pouso no aeroporto Logan. O nome de cada lugar aparece na tela.
 - **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Cristo Redentor, Arcos da Lapa e Maracanã na decolagem; Estátua da Liberdade, ponte, avenida e Central Park na chegada.
 
-As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo.
+A sombra do avião corre pelo chão, pela água e pelas copas, da decolagem ao pouso. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo.
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
