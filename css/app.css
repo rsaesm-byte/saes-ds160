@@ -176,3 +176,5 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(540px,calc(100vw - 28p
 .vistos strong{font:700 23px/1.2 "Exo 2";color:var(--verde)}.vistos .cod{margin-top:auto;padding-top:8px;font-size:14px;color:var(--cinza,#5b6b70)}
 .oque{margin:0 0 4px;font-weight:600;color:var(--verde)}
 .como h4{margin:16px 0 8px;font-size:16px}.sv{margin:12px 0 18px;max-width:560px}
+.passos .gt{margin:16px 12px 4px;font:600 15px/1.3 "Exo 2";color:var(--verde);list-style:none}.passos .gt:first-child{margin-top:2px}
+.op.cart{display:grid;gap:8px;max-width:640px}.op.cart label{border-radius:14px;align-items:flex-start;line-height:1.35;text-align:left}

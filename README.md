@@ -60,7 +60,9 @@ O foco são as respostas que documento não traz: quantas vezes se casou, quando
 
 O sistema calcula sozinho: buracos entre datas de endereço e de trabalho, tamanho da família no I-864, janela de 90 dias do I-751, data mínima do N-400 e dias fora dos EUA.
 
-Edições usadas: I-485 de 18/09/2026, I-130 e I-130A de 01/04/2024, I-864 de 24/08/2026 e I-765 de 21/08/2025, lidas dos PDFs oficiais. DS-260, I-751 e N-400 (edição de 30/01/2026) foram montados com fontes públicas: confira com o formulário oficial antes do primeiro caso real. As perguntas da Parte 9 do I-485 mostram para a equipe o número do item. Tudo fica em `js/imigracao.js`.
+Edições usadas: I-485 de 18/09/2026, I-130 e I-130A de 01/04/2024, I-864 de 24/08/2026, I-765 de 21/08/2025, I-751 de 01/04/2024 e N-400 de 30/01/2026, lidas dos PDFs oficiais. Só o DS-260, que não tem PDF, foi montado com fontes públicas: confira no CEAC antes do primeiro caso real. No I-485, no I-751 e no N-400, a equipe vê o número da pergunta no formulário.
+
+No I-751, quem assina como *petitioner* é o **residente condicional**, e o cônjuge americano ou residente vai na Parte 4. Por isso os dois formulários se chamam *Residente condicional* e *Cônjuge*. Em separação, divórcio, viuvez ou outro caso sem o cônjuge, o sistema mostra um formulário só. Tudo fica em `js/imigracao.js`.
 
 Uma resposta "Sim" nas perguntas de elegibilidade gera alerta para encaminhar a um advogado de imigração. O sistema não dá orientação jurídica.
 
@@ -90,7 +92,7 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=29` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=30` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
