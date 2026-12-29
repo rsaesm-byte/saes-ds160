@@ -21,9 +21,9 @@ button.lk{border:0;background:none;text-decoration:underline;padding:8px 4px;min
 .intro{position:fixed;inset:0;z-index:4;color:#fff;pointer-events:none}.acoes{position:absolute;left:20px;right:max(20px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.acoes button{pointer-events:auto;background:#0008;color:#fff;border-color:#ffffff90}.acoes button:hover{background:#000b}
 .intro p{position:absolute;left:24px;right:24px;bottom:92px;margin:auto;text-align:center;font:600 clamp(24px,4vw,42px)/1.15 "Exo 2",sans-serif;text-shadow:0 2px 18px #000b,0 0 3px #0007;max-width:none;animation:sobe .6s}@keyframes sobe{from{opacity:0;transform:translateY(12px)}}
 .barra{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));z-index:7;display:flex;gap:10px}
-.idi{position:relative;flex:none;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:21px;background:#dfe6e6;box-shadow:inset 0 1px 3px rgba(19,56,56,.22)}
-.idi i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(19,56,56,.32)}.idi.dir i{transform:translateX(100%)}
-.idi.virou i{animation:pra-pt .26s ease-out}.idi.dir.virou i{animation-name:pra-es}@keyframes pra-pt{from{transform:translateX(100%)}}@keyframes pra-es{from{transform:none}}
+.idi{position:relative;flex:none;display:inline-grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:21px;background:#dfe6e6;box-shadow:inset 0 1px 3px rgba(19,56,56,.22)}
+.idi i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(19,56,56,.32);transform:translateX(calc(var(--n)*100%))}
+.idi.virou i{animation:idi-vai .26s ease-out}@keyframes idi-vai{from{transform:translateX(calc(var(--de)*100%))}}
 .idi button{position:relative;min-height:36px;padding:4px 12px;border:0;border-radius:18px;background:none;color:var(--escuro);font-size:14px;gap:7px}.idi button::after{content:"";position:absolute;inset:-5px 0}.idi button:hover{background:none}.idi svg{width:21px;height:14.7px;border-radius:2px;flex:none}
 .idi button b,.idi button span{font-weight:500}.idi button[aria-pressed=true]{cursor:default}.idi button[aria-pressed=false] svg{filter:grayscale(.75);opacity:.5}.idi button[aria-pressed=false] :is(b,span){color:#56636a}.idi button[aria-pressed=false]:hover svg{filter:none;opacity:.85}
 .palco{position:fixed;inset:0;z-index:1;display:grid;grid-template-columns:min(1060px,calc(100vw - 48px));align-content:center;justify-content:center;gap:12px;background:radial-gradient(120% 90% at 50% 0,#2b7270,#133838 70%)}
@@ -163,3 +163,13 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(540px,calc(100vw - 28p
 /* pergunta que completa a de cima: as duas formam um bloco só */
 .q:has(+.q.cola){margin-bottom:0;border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:4px}.q.cola{margin-top:0;border-top:0;border-radius:0 0 14px 14px;padding-top:4px}
 @media(max-width:480px){.acoes{flex-direction:column;align-items:flex-end}.intro p{bottom:158px}}
+
+/* pedidos de imigração */
+.gv{margin:18px 0 10px;font-size:17px}.vistos.im{grid-template-columns:repeat(2,minmax(0,1fr))}.vistos button>span{overflow-wrap:anywhere}
+.dequem{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin:0 0 16px;padding:10px 16px;border-radius:14px;background:#e4efec;color:var(--escuro)}.dequem.ben{background:#fbf0da}.dequem b{overflow-wrap:anywhere}
+.ref{display:block;font-size:13px;font-weight:500;color:var(--verde)}
+@media(max-width:760px){.vistos.im{grid-template-columns:1fr}}
+.lsel{display:block;margin:0 10px 10px}.lsel span{display:block;font-size:14px;margin-bottom:4px}.lsel select{width:100%}
+[id^=rs-]{scroll-margin-top:90px}#irs{max-width:100%}
+@media(max-width:480px){.topo .idi{padding:2px}.topo .idi i{top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3)}.topo .idi button{padding:4px 6px;min-height:34px}.topo .idi svg{width:19px;height:13.3px}.topo .sinc{min-width:26px;padding:6px 8px}}
+@media(max-width:380px){.topo .sinc{font-size:0;gap:0}}

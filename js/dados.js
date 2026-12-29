@@ -7,7 +7,7 @@ const erro=(cod,m)=>Object.assign(new Error(m||cod),{cod});
 /* junta duas versões: o que mudou aqui vale; o resto vem do servidor */
 function juntar(base,meu,srv){const o={...srv},ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  for(const k of new Set([...Object.keys(base),...Object.keys(meu)])){if(ig(base[k],meu[k]))continue;
-  if(k==='_q'||k==='_s'||k==='xdocs'||k==='xsup'||k==='_d')o[k]={...(srv[k]||{}),...(meu[k]||{})};else if(meu[k]===undefined)delete o[k];else o[k]=meu[k]}
+  if(k==='_q'||k==='_s'||k==='xdocs'||k==='xsup'||k==='ydocs'||k==='_d')o[k]={...(srv[k]||{}),...(meu[k]||{})};else if(meu[k]===undefined)delete o[k];else o[k]=meu[k]}
  return o}
 
 function criarNuvem(){
@@ -41,6 +41,8 @@ function criarNuvem(){
 
 function criarDemo(){
  const K='saes_demo_v1',id=()=>crypto.randomUUID?.()||String(Math.random()).slice(2),ag=()=>new Date().toISOString(),cp=x=>JSON.parse(JSON.stringify(x));
+ /* exemplos dos pedidos de imigração: entram também em demonstrações já abertas neste navegador */
+ const exemplos=()=>{if(b.im)return;b.im=1;const c=b.us.find(u=>u.email==='cliente@exemplo.com');if(!c)return;const x={id:id(),nome:'Lucas Exemplo',email:'lucas@exemplo.com',papel:'cliente',idioma:'en',senha:'saes-demo'};b.us.push(x);b.rs.push({id:id(),dono:x.id,visto:'AOS',dados:DS.exemplo('AOS'),situacao:'enviado',rev:1,em:ag()})};
  let b=null;try{b=JSON.parse(localStorage.getItem(K))}catch{}
  const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(b))}catch{}};
  if(!b){
@@ -52,12 +54,13 @@ function criarDemo(){
   const us=[u('Mariana Exemplo','cliente@exemplo.com','cliente'),u('Equipe Saes','equipe@exemplo.com','equipe'),u('Diego Ejemplo','diego@exemplo.com','cliente','es'),u('Juliana Exemplo','juliana@exemplo.com','cliente')];
   const m=DS.sample('B2');delete m.xdocs;delete m.fadob;m._q={ref:true};
   const r=(d,x,s,h)=>({id:id(),dono:us[d].id,visto:x.visa,dados:x,situacao:s,rev:1,em:new Date(Date.now()-h*36e5).toISOString()});
-  b={us,rs:[r(0,m,'editando',2),r(2,f1,'enviado',20),r(3,f3,'editando',190)],ps:[],ns:{},eu:null};
+  b={us,rs:[r(0,m,'editando',2),r(2,f1,'enviado',20),r(3,f3,'editando',190)],ps:[],ns:{},eu:null};exemplos();
   b.ps.push({id:id(),rascunho:b.rs[0].id,texto:'Oi, Mariana! Pode confirmar a data de nascimento do seu pai?',feito:false,criado_em:ag()});guarda()}
+ if(!b.im){exemplos();guarda()}
  const pub=u=>u&&{id:u.id,email:u.email,nome:u.nome,papel:u.papel,idioma:u.idioma},lin=r=>({...cp(r),cliente:pub(b.us.find(u=>u.id===r.dono))}),ach=i=>b.rs.find(r=>r.id===i);
  return{nuvem:false,async sessao(){return pub(b.us.find(u=>u.id===b.eu))||null},aoRecuperar(){},
   async entrar(e,s){const u=b.us.find(u=>u.email===e.toLowerCase()&&u.senha===s);if(!u)throw erro('login');b.eu=u.id;guarda();return pub(u)},
-  async cadastrar(nome,email){if(b.us.some(u=>u.email===email.toLowerCase()))throw erro('existe');const u={id:id(),nome,email:email.toLowerCase(),papel:'cliente',idioma:'pt',senha:arguments[2]};b.us.push(u);b.eu=u.id;guarda();return pub(u)},
+  async cadastrar(nome,email){if(b.us.some(u=>u.email===email.toLowerCase()))throw erro('existe');const u={id:id(),nome,email:email.toLowerCase(),papel:'cliente',idioma:arguments[3]||'pt',senha:arguments[2]};b.us.push(u);b.eu=u.id;guarda();return pub(u)},
   async sair(){b.eu=null;guarda()},async esqueci(){throw erro('demo')},async novaSenha(){},
   async idioma(i,l){const u=b.us.find(u=>u.id===i);if(u){u.idioma=l;guarda()}},
   async meus(i){return b.rs.filter(r=>r.dono===i).map(lin)},async todos(){return[...b.rs].sort((x,y)=>y.em.localeCompare(x.em)).map(lin)},async um(i){return lin(ach(i))},

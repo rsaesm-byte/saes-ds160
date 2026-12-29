@@ -5,15 +5,20 @@
 create table if not exists public.perfis (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null, nome text not null default '', papel text not null default 'cliente' check (papel in ('cliente','equipe')),
-  idioma text not null default 'pt' check (idioma in ('pt','es')), consentiu_em timestamptz, criado_em timestamptz not null default now());
+  idioma text not null default 'pt' check (idioma in ('pt','es','en')), consentiu_em timestamptz, criado_em timestamptz not null default now());
 
 create table if not exists public.rascunhos (
   id uuid primary key default gen_random_uuid(),
   dono uuid not null default auth.uid() references public.perfis(id) on delete cascade,
-  visto text not null check (visto in ('B2','F1','F2')), dados jsonb not null default '{}',
+  visto text not null check (visto in ('B2','F1','F2','IV','AOS','ROC','NAT')), dados jsonb not null default '{}',
   situacao text not null default 'editando' check (situacao in ('editando','enviado','analise','devolvido','concluido')),
   rev integer not null default 1, criado_em timestamptz not null default now(), atualizado_em timestamptz not null default now(),
   constraint tamanho check (pg_column_size(dados) < 400000));
+-- Quem já tinha rodado uma versão antiga ganha os novos tipos de pedido e o inglês
+alter table public.rascunhos drop constraint if exists rascunhos_visto_check;
+alter table public.rascunhos add constraint rascunhos_visto_check check (visto in ('B2','F1','F2','IV','AOS','ROC','NAT'));
+alter table public.perfis drop constraint if exists perfis_idioma_check;
+alter table public.perfis add constraint perfis_idioma_check check (idioma in ('pt','es','en'));
 create index if not exists rascunhos_dono on public.rascunhos(dono);
 
 -- Pedidos da equipe que o cliente vê ("precisamos do seu histórico escolar")
@@ -33,7 +38,7 @@ create or replace function public.novo_usuario() returns trigger language plpgsq
 begin
   insert into public.perfis (id, email, nome, idioma, consentiu_em)
   values (new.id, coalesce(new.email,''), left(coalesce(new.raw_user_meta_data->>'nome',''),120),
-          case when new.raw_user_meta_data->>'idioma' = 'es' then 'es' else 'pt' end,
+          case when new.raw_user_meta_data->>'idioma' in ('es','en') then new.raw_user_meta_data->>'idioma' else 'pt' end,
           case when new.raw_user_meta_data->>'consentiu' = 'sim' then now() end)
   on conflict (id) do nothing;
   return new;

@@ -1,6 +1,6 @@
 # Rascunho DS-160 | Saes Professional Services
 
-Sistema para o cliente preencher um rascunho do DS-160 (B2, F1 e F2) e a equipe da Saes acompanhar. Não é o formulário oficial.
+Sistema para o cliente preencher um rascunho e a equipe da Saes acompanhar: DS-160 (B2, F1 e F2), DS-260, green card por casamento nos EUA, remoção de condições (I-751) e cidadania (N-400). Em português, espanhol e inglês. Não é o formulário oficial.
 
 ## Testar agora
 Descompacte a pasta e abra `index.html`. Sem configuração, ele roda em **modo demonstração**: dados fictícios, só naquele navegador.
@@ -45,6 +45,27 @@ A tela inicial do cliente explica para que serve o rascunho. Na página "Sua fot
 
 As páginas "Recusa anterior", "Filhos e casamentos anteriores", "Como você se mantém", "O motivo da viagem", "Vínculos com o seu país", "Plano de viagem", "Documentos de apoio" e "Sua foto" não fazem parte do DS-160. São informações para a equipe.
 
+## Green card e cidadania
+
+| Pedido | Para quem | Formulários |
+|---|---|---|
+| DS-260 | quem está no país de origem e vai pelo consulado | DS-260 |
+| I-485 | casal que já está nos EUA | I-130, I-130A, I-864, I-765, I-485 |
+| I-751 | quem tem o green card de dois anos | I-751 |
+| N-400 | residente que quer a cidadania | N-400 |
+
+No I-485 e no I-751, a pessoa diz se é o **peticionário** ou o **beneficiário** e identifica o cônjuge. O sistema separa dois formulários, cada um com a sua porcentagem e o seu PDF. Os dois ficam na mesma conta, então um pode ler o que o outro escreveu. Para assuntos delicados, a orientação na tela é escrever "falar por telefone".
+
+O foco são as respostas que documento não traz: quantas vezes se casou, quando e onde conheceu cada pessoa, quando e por que terminou, a história do casal contada por cada um, endereços, empregos e estudos dos últimos cinco anos, renda dos últimos quatro, multas de trânsito e perguntas de elegibilidade. Os documentos comuns já começam marcados em *Documentos que vou enviar*, e o que está neles não precisa ser respondido.
+
+O sistema calcula sozinho: buracos entre datas de endereço e de trabalho, tamanho da família no I-864, janela de 90 dias do I-751, data mínima do N-400 e dias fora dos EUA.
+
+Edições usadas: I-485 de 18/09/2026, I-130 e I-130A de 01/04/2024, I-864 de 24/08/2026 e I-765 de 21/08/2025, lidas dos PDFs oficiais. DS-260, I-751 e N-400 (edição de 30/01/2026) foram montados com fontes públicas: confira com o formulário oficial antes do primeiro caso real. As perguntas da Parte 9 do I-485 mostram para a equipe o número do item. Tudo fica em `js/imigracao.js`.
+
+Uma resposta "Sim" nas perguntas de elegibilidade gera alerta para encaminhar a um advogado de imigração. O sistema não dá orientação jurídica.
+
+Já usa o Supabase? Rode `sql/supabase.sql` de novo: ele libera os novos pedidos e o inglês sem apagar dados.
+
 ## Documentos no lugar das respostas
 
 A segunda página, *Documentos que vou enviar*, lista o que pode substituir respostas: passaporte, comprovante de endereço, certidões de casamento, divórcio, óbito e nascimento, carta do empregador, diploma, I-20, reserva e outros. A lista muda conforme as respostas. Ao marcar um documento, as perguntas ligadas a ele ficam resolvidas em todas as páginas e recolhidas em uma linha. O que o cliente já digitou continua valendo, e ele pode responder qualquer uma se quiser.
@@ -61,17 +82,19 @@ Para mudar nomes, instruções ou perguntas ligadas, edite `DOC`, `DOCX` e `M` e
 
 ## Documentos e treino da entrevista
 
-Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, lista por caso, como separar, casos difíceis, o que nunca fazer) e *Treino para a entrevista* (perguntas do tipo de visto, em português ou espanhol e em inglês, com gravação que fica só no aparelho). As perguntas são típicas, não oficiais. Textos em `js/guia.js`, conferidos com travel.state.gov em 27/12/2026.
+Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, lista por caso, como separar, casos difíceis, o que nunca fazer) e *Treino para a entrevista* (perguntas do tipo de visto, em português, espanhol ou inglês, com gravação que fica só no aparelho). As perguntas são típicas, não oficiais. Textos em `js/guia.js`, conferidos com travel.state.gov em 27/12/2026.
 
 ## PDF
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=27` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=28` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
 |---|---|
+| `js/imigracao.js` | DS-260, I-485, I-751 e N-400 |
+| `js/ingles.js` | textos em inglês |
 | `js/config.js` | chave única, logo, contatos |
 | `js/formulario.js` | perguntas, regras, porcentagem e dicas da equipe |
 | `js/idiomas.js` | textos em espanhol |

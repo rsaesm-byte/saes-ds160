@@ -333,22 +333,24 @@ const DOCX={PASS:{env:'Foto da página com a sua foto, inteira e sem reflexo. Ma
  for(const p of PAGES)for(const[g,G]of Object.entries(M[p.id]||{})){const L=g?p.f.find(f=>f.k===g).fields:p.f;for(const[d,ks]of G)for(const k of ks.split(' ')){const fs=L.filter(x=>x.k===k);if(!fs.length)console.warn('sem campo',p.id,g,k);fs.forEach(f=>f.doc=d)}}}
 /* vale a marca da pergunta; sem ela, vale a lista da página "Documentos que vou enviar" */
 const doDoc=(f,r,D)=>!!(f.doc&&(r[f.k+'_doc']??(D._d||{})[f.doc])&&!String(r[f.k]??'').trim());
-const papeis=D=>Object.keys(DOC).filter(k=>(D._d||{})[k]||DOCX[k].w(D));
+const papeis=D=>Object.keys(DOC).filter(k=>(DOCX[k].v||TEMP).includes(D.visa)).filter(k=>(D._d||{})[k]||DOCX[k].w(D));
 /* perguntas que cada documento resolve, para mostrar na lista */
 const cobre=(D,k)=>{const o=[];for(const p of pages(D))for(const f of p.f){if(!shown(f,D,D))continue;for(const x of f.t==='rep'?f.fields:[f])if(x.doc===k)o.push(x.pt)}return[...new Set(o)]};
 /* marca ou desmarca o documento e apaga exceções antigas, para a lista valer em todas as páginas */
-const promete=(D,k,on)=>{(D._d??={})[k]=on;for(const p of PAGES)for(const f of p.f)for(const[g,r]of f.t==='rep'?(D[f.k]||[]).flatMap(x=>f.fields.map(y=>[y,x])):[[f,D]])if(g.doc===k)delete r[g.k+'_doc']};
+const promete=(D,k,on)=>{(D._d??={})[k]=on;for(const p of todas(D))for(const f of p.f)for(const[g,r]of f.t==='rep'?(D[f.k]||[]).flatMap(x=>f.fields.map(y=>[y,x])):[[f,D]])if(g.doc===k)delete r[g.k+'_doc']};
 /* { PASS:[{f,path,p}], ... } com tudo o que a equipe vai copiar dos documentos */
 const porDoc=D=>{const o={};for(const p of pages(D))walk(p.f,D,D,(f,r,path)=>{if(doDoc(f,r,D)&&!(f.na&&r[f.k+'_na']))(o[f.doc]??=[]).push({f,path,p})});return o};
 
 /* ───────────── validação ───────────── */
 const MUDO=['h','fix','calc','dlist'];
 const shown=(f,r,D)=>!f.w||f.w(r,D);
-const pages=D=>PAGES.filter(p=>!p.w||p.w(D));
+/* cada tipo de pedido tem as suas páginas; os vistos temporários usam as do DS-160 */
+const MOD={},LISTA={},CALC={},COER=[],DICAS=[],TEMP=['B2','F1','F2'],todas=D=>MOD[D.visa]||PAGES,imig=D=>VISA[D.visa]?.g==='im';
+const pages=D=>todas(D).filter(p=>!p.w||p.w(D));
 const digits=v=>String(v).replace(/\D/g,'');
-function rows(r,f){if(!Array.isArray(r[f.k]))r[f.k]=[];while(r[f.k].length<(f.min||1))r[f.k].push({});return r[f.k]}
+function rows(r,f){if(!Array.isArray(r[f.k]))r[f.k]=[];while(r[f.k].length<(f.min||1))r[f.k].push(f.ini?f.ini(r[f.k].length):{});return r[f.k]}
 /* documentos de uma pergunta: os do visto ou os de apoio, escolhidos pelas respostas */
-const docl=(f,D)=>f.sup?GUIA.itens(D).map(x=>[x.k,x.n,x]):VISA[D.visa].docs.map((d,i)=>[String(i),d]);
+const docl=(f,D)=>f.sup?GUIA.itens(D).map(x=>[x.k,x.n,x]):LISTA[D.visa]?LISTA[D.visa](D):VISA[D.visa].docs.map((d,i)=>[String(i),d]);
 function check(f,r,D){
  if(MUDO.includes(f.t))return'';
  if(f.na&&r[f.k+'_na'])return f.cna?f.cna(r):'';
@@ -383,7 +385,7 @@ function official(f,r,D){
  if(f.t==='fix')return f.val(D);
  if(f.na&&r[f.k+'_na'])return f.na.toUpperCase();
  const v=r[f.k];if(v==null||v==='')return'';
- if(f.t==='country')return paisEN(v);if(f.t==='date')return usDate(v);
+ if(f.t==='country')return paisEN(v);if(f.t==='date')return VISA[D.visa].uscis&&/^\d{4}-/.test(v)?v.slice(5,7)+'/'+v.slice(8)+'/'+v.slice(0,4):usDate(v);
  if(f.t==='multi')return v.join(', ').toUpperCase();
  if(f.t==='yn'||f.t==='conf'||f.t==='sel'||f.t==='num')return String(v);
  if(f.kind==='native'||f.kind==='mail'||f.kind==='free'||f.t==='area')return String(v).trim();
@@ -405,6 +407,7 @@ function viagem(D){const n=k=>/^\d+$/.test(String(D[k]??'').trim())?+D[k]:0,av=[
 function prep(D){const i=D.plans==='YES'?D.arr:D.arr2,u={'YEAR(S)':365,'MONTH(S)':30,'WEEK(S)':7,'DAY(S)':1}[D.stayu];if(!D.xpi&&i)D.xpi=i;if(!D.xpv&&D.xpi){if(D.plans==='YES'&&D.dep)D.xpv=D.dep;else if(D.arr2&&+D.stay&&u)D.xpv=plus(+D.stay*u,D.xpi)}}
 /* coerência entre respostas */
 function coherence(D){
+ if(imig(D))return COER.flatMap(g=>g(D));
  const a=[],add=(p,m)=>a.push({p,m});
  const arr=D.plans==='YES'?D.arr:D.arr2, n=+D.stay||0;
  const per={'YEAR(S)':365,'MONTH(S)':30,'WEEK(S)':7,'DAY(S)':1}[D.stayu]||1;
@@ -477,6 +480,7 @@ function family(D,visa){
 
 /* ───────────── dicas para a equipe: [assunto, o que pedir, por quê] ───────────── */
 function staffTips(D){
+ if(imig(D))return DICAS.flatMap(g=>g(D)||[]);
  const a=[],add=(g,x,y,lv=0)=>a.push({g,x,y,lv}),T1=x=>(D.xties||[]).includes(x),st=D.plans==='YES'?D.arr:D.arr2;
  // situações sensíveis primeiro
  const s=SEC.flatMap(p=>p.f).filter(f=>f.t==='yn'&&D[f.k]==='YES');
@@ -543,5 +547,5 @@ function staffTips(D){
  return a.sort((x,y)=>y.lv-x.lv);
 }
 
-return{DOCX,papeis,cobre,promete,viagem,prep,DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
+return{MOD,LISTA,CALC,COER,DICAS,imig,k:{L,addr,SEC,JOB,NAME,PHONE,MAIL,past,yes,no,when,DNA,DNK,EXPL,SOCIAL},DOCX,papeis,cobre,promete,viagem,prep,DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
 })();
