@@ -3,6 +3,7 @@ window.Dados=(()=>{
 'use strict';
 const C=window.CONFIG,nuvem=!!(C.url&&C.chave);
 if(/service_role|sb_secret/.test(C.chave))throw new Error('Chave secreta em config.js. Troque pela chave publishable.');
+if(nuvem&&!/^https:\/\//.test(C.url))throw new Error('O endereço do Supabase precisa começar com https://');
 const erro=(cod,m)=>Object.assign(new Error(m||cod),{cod});
 /* junta duas versões: o que mudou aqui vale; o resto vem do servidor */
 function juntar(base,meu,srv){const o={...srv},ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -14,8 +15,9 @@ function criarNuvem(){
  let manter=true;try{manter=localStorage.getItem('saes_manter')!=='0'}catch{}
  const gav=()=>manter?localStorage:sessionStorage;
  const sb=supabase.createClient(C.url,C.chave,{auth:{storageKey:'saes_sessao',storage:{getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>gav().setItem(k,v),removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}}}});
- const ver=r=>{if(r.error){const m=r.error.message||'',c=r.error.code||'';throw erro(/Invalid login/i.test(m)?'login':/not confirmed/i.test(m)?'confirmar':/already registered/i.test(m)?'existe':/password/i.test(m)&&/weak|least|should/i.test(m+c)?'senha':/rate|too many/i.test(m+c)?'espera':/fetch|network/i.test(m)?'rede':/JWT|session/i.test(m)?'sessao':'outro',m)}return r.data};
- const linha=r=>({id:r.id,dono:r.dono,visto:r.visto,dados:{...r.dados,visa:r.visto},situacao:r.situacao,rev:r.rev,em:r.atualizado_em,cliente:r.perfis||null});
+ const ver=r=>{if(r.error){const m=r.error.message||'',c=r.error.code||'';throw erro(/Invalid login/i.test(m)?'login':/TOTP|mfa/i.test(m+c)?'codigo':/not confirmed/i.test(m)?'confirmar':/already registered/i.test(m)?'existe':/password/i.test(m)&&/weak|least|should/i.test(m+c)?'senha':/rate|too many/i.test(m+c)?'espera':/fetch|network/i.test(m)?'rede':/JWT|session/i.test(m)?'sessao':'outro',m)}return r.data};
+ const linha=r=>({id:r.id,dono:r.dono,visto:r.visto,dados:{...r.dados,visa:r.visto},situacao:r.situacao,rev:r.rev,em:r.atualizado_em,criado:r.criado_em||'',cliente:r.perfis||null});
+ const SEM='id,dono,visto,situacao,rev,criado_em,atualizado_em',ler=async a=>ver(await sb.rpc('ler_rascunhos',a)).map(linha);
  const eu=async()=>{const{data}=await sb.auth.getSession();if(!data.session)return null;const p=ver(await sb.from('perfis').select('*').eq('id',data.session.user.id).single());return{id:p.id,email:p.email,nome:p.nome,papel:p.papel,idioma:p.idioma}};
  return{nuvem:true,sessao:eu,
   aoRecuperar:cb=>sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(cb)}),
@@ -25,18 +27,23 @@ function criarNuvem(){
   async esqueci(email){ver(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
   async novaSenha(s){ver(await sb.auth.updateUser({password:s}))},
   async idioma(id,l){await sb.from('perfis').update({idioma:l}).eq('id',id)},
-  async meus(id){return ver(await sb.from('rascunhos').select('*').eq('dono',id).order('criado_em')).map(linha)},
-  async todos(){return ver(await sb.from('rascunhos').select('*,perfis(nome,email,idioma)').order('atualizado_em',{ascending:false}).limit(1000)).map(linha)},
-  async um(id){return linha(ver(await sb.from('rascunhos').select('*,perfis(nome,email,idioma)').eq('id',id).single()))},
-  async criar(dono,visto,dados){return linha(ver(await sb.from('rascunhos').insert({visto,dados}).select().single()))},
-  async gravar(id,rev,muda){const d=ver(await sb.from('rascunhos').update(muda).eq('id',id).eq('rev',rev).select());return d.length?linha(d[0]):null},
+  // segundo fator da equipe: null quando já conferido; senão, o que mostrar na tela
+  async mfa(){if(ver(await sb.auth.mfa.getAuthenticatorAssuranceLevel()).currentLevel==='aal2')return null;const f=ver(await sb.auth.mfa.listFactors()),ok=f.totp.find(x=>x.status==='verified');if(ok)return{tipo:'codigo',id:ok.id};
+   for(const x of f.all.filter(x=>x.factor_type==='totp'&&x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});const n=ver(await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Saes '+Date.now()}));return{tipo:'novo',id:n.id,qr:n.totp.qr_code,segredo:n.totp.secret}},
+  async mfaConfere(id,codigo){ver(await sb.auth.mfa.challengeAndVerify({factorId:id,code:codigo}))},
+  // o conteúdo é cifrado no banco: a leitura passa por funções que conferem quem está pedindo
+  async meus(){return(await ler({p_meus:true})).sort((a,b)=>a.criado.localeCompare(b.criado))},
+  async todos(){return ler({})},
+  async um(id){const l=await ler({p_id:id});if(!l.length)throw erro('outro');return l[0]},
+  async criar(dono,visto,dados){return{...linha(ver(await sb.from('rascunhos').insert({visto,dados}).select(SEM).single())),dados:{...dados,visa:visto}}},
+  async gravar(id,rev,muda){const d=ver(await sb.from('rascunhos').update(muda).eq('id',id).eq('rev',rev).select(SEM));return d.length?linha(d[0]):null},
   async apagar(id){const d=ver(await sb.from('rascunhos').delete().eq('id',id).select('id'));if(!d.length)throw erro('outro')},
   async pedidos(ids){return ids.length?ver(await sb.from('pedidos').select('*').in('rascunho',ids).order('criado_em')):[]},
   async pedir(rascunho,texto){ver(await sb.from('pedidos').insert({rascunho,texto}))},
   async feito(id,feito){ver(await sb.from('pedidos').update({feito}).eq('id',id))},
   async tirarPedido(id){ver(await sb.from('pedidos').delete().eq('id',id))},
-  async nota(rascunho){return ver(await sb.from('notas').select('texto').eq('rascunho',rascunho).maybeSingle())?.texto||''},
-  async anotar(rascunho,texto){ver(await sb.from('notas').upsert({rascunho,texto,atualizado_em:new Date().toISOString()}))}};
+  async nota(rascunho){return ver(await sb.rpc('ler_nota',{p_id:rascunho}))||''},
+  async anotar(rascunho,texto){ver(await sb.rpc('gravar_nota',{p_id:rascunho,p_texto:texto}))}};
 }
 
 function criarDemo(){
@@ -71,5 +78,17 @@ function criarDemo(){
   async feito(i,f){b.ps.find(p=>p.id===i).feito=f;guarda()},async tirarPedido(i){b.ps=b.ps.filter(p=>p.id!==i);guarda()},
   async nota(i){return b.ns[i]||''},async anotar(i,t){b.ns[i]=t;guarda()}};
 }
-return{...(nuvem?criarNuvem():criarDemo()),juntar};
+/* Cofre do aparelho: o que ainda não subiu para a nuvem fica cifrado (AES-256-GCM).
+   A chave é criada aqui, não pode ser lida nem copiada pela página, e é destruída ao sair. Sem suporte, a cópia fica só na memória. */
+const cofre=(()=>{const m=new Map(),PR='saes_pend_',B='saes_cofre';let K=null,fila=Promise.resolve();
+ const bd=(modo,f)=>new Promise((ok,no)=>{const q=indexedDB.open(B,1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>no(q.error);q.onsuccess=()=>{const x=q.result.transaction('k',modo),z=f(x.objectStore('k'));x.oncomplete=()=>{ok(z?.result);q.result.close()};x.onerror=()=>no(x.error)}});
+ const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},de=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),chaves=()=>Object.keys(localStorage).filter(k=>k.startsWith(PR));
+ const poe=async(k,v)=>{if(!K)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(k)},K,new TextEncoder().encode(v)));if(m.get(k)===v)localStorage.setItem(k,'c1.'+b64(iv)+'.'+b64(c))};
+ return{async abre(){if(!nuvem)return;try{K=await bd('readonly',o=>o.get('v1'))||null;if(!K){K=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await bd('readwrite',o=>o.put(K,'v1'))}}catch{K=null}
+   try{for(const k of chaves()){if(m.has(k))continue;const v=localStorage.getItem(k),[c1,iv,c]=v.split('.');if(c1!=='c1'){m.set(k,v);localStorage.removeItem(k);await poe(k,v);continue}try{m.set(k,new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:de(iv),additionalData:new TextEncoder().encode(k)},K,de(c))))}catch{localStorage.removeItem(k)}}}catch{}},
+  g(k){if(nuvem)return m.get(k)??null;try{return localStorage.getItem(k)}catch{return null}},
+  s(k,v){if(!nuvem){try{localStorage.setItem(k,v)}catch{}return}m.set(k,v);fila=fila.then(()=>m.get(k)===v?poe(k,v):0).catch(()=>{})},
+  r(k){m.delete(k);try{localStorage.removeItem(k)}catch{}},
+  async destroi(){if(!nuvem)return;await fila.catch(()=>{});m.clear();K=null;try{chaves().forEach(k=>localStorage.removeItem(k));await bd('readwrite',o=>o.delete('v1'))}catch{}}}})();
+return{...(nuvem?criarNuvem():criarDemo()),juntar,cofre};
 })();

@@ -15,7 +15,7 @@ const{AV,GL_AV,comAv,silhueta}=C;
 
 /* carros, pessoas e bicicletas: a cada quadro só entra no desenho o que a câmera vê,
    com o modelo detalhado de perto e o simplificado de longe */
-function trafego(geos,lista,{tipo=0,mata={},perto=6,meio=17,longe=70,raio=.2}={}){
+export function trafego(geos,lista,{tipo=0,mata={},perto=6,meio=17,longe=70,raio=.2}={}){
  const u={value:0},m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,...mata}),n=lista.length,c=new T.Color(),G=new T.Group();
  lista.forEach(p=>{c.set(p.c);p.cr=[c.r,c.g,c.b];p.sa=Math.sin(p.a||0);p.ca=Math.cos(p.a||0);p.l??=1;p.f??=0;p.v??=0;p.s??=1;p.k??=0});
  m.onBeforeCompile=q=>{comAv(q);q.uniforms.uT=u;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 iA,iB,iK;attribute vec2 pt;uniform float uT;varying float vLuz,vFo;varying vec3 vW;').replace('#include <beginnormal_vertex>','float gc=cos(iA.w),gs=sin(iA.w);mat2 gir=mat2(gc,-gs,gs,gc);vec3 objectNormal=normal;objectNormal.xz=gir*objectNormal.xz;').replace('#include <begin_vertex>',`vec3 transformed=position;vLuz=pt.y;vFo=${tipo?'1.':'pt.x'};

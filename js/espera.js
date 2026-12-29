@@ -2,7 +2,7 @@
    É a janela do avião: as nuvens andam só com CSS, então não travam enquanto a cena 3D é montada. */
 window.Espera=(()=>{
 'use strict';
-let es='pt';try{es=localStorage.getItem('saes_idioma')||'pt'}catch{}
+const NY={pt:'Nova York',es:'Nueva York',en:'New York'};let es='pt';try{es=localStorage.getItem('saes_idioma')||'pt'}catch{}
 const TX={pt:['Preparando o seu voo','','Estados Unidos',['Tudo o que você escreve é salvo sozinho.','Pode parar e continuar depois, no celular ou no computador.','Deixe o passaporte por perto. Ele ajuda em várias perguntas.','A nossa equipe usa o seu rascunho para preencher o formulário oficial.']],
  es:['Preparando su vuelo','','Estados Unidos',['Todo lo que escribe se guarda solo.','Puede parar y continuar después, en el celular o en la computadora.','Tenga el pasaporte cerca. Ayuda en varias preguntas.','Nuestro equipo usa su borrador para llenar el formulario oficial.']],
  en:['Preparing your flight','','United States',['Everything you type is saved automatically.','You can stop and continue later, on your phone or computer.','Keep your passport nearby. It helps with several questions.','Our team uses your draft to fill in the official form.']]};
@@ -11,7 +11,7 @@ const ver=(document.currentScript?.src.match(/\?.*/)||[''])[0];
 const terra=/^http/.test(location.protocol)&&window.createImageBitmap?Object.fromEntries(['dia-p','agua','nuvens','dia'].map(k=>{const p=fetch('img/terra/'+k+'.webp'+ver,{priority:k==='dia'?'low':'high'}).then(r=>{if(!r.ok)throw 0;return r.blob()});p.catch(()=>{});return[k,p]})):null;
 let el=null,p=0,meta=0,tm=0;
 const nuv=(n,y,s,o)=>`<i class="nv" style="--y:${y}%;--s:${s};--d:${n}s;--o:${o}"></i>`;
-const pinta=()=>{if(!el)return;const x=TX[es];el.querySelector('h1').textContent=x[0];const r=el.querySelectorAll('.rota b');r[0].textContent=E.saida==='rio'?'Rio de Janeiro':'São Paulo';r[1].textContent=x[2];el.querySelectorAll('.dicas span').forEach((e,i)=>e.textContent=x[3][i])};
+const pinta=()=>{if(!el)return;const x=TX[es];el.querySelector('h1').textContent=x[0];const r=el.querySelectorAll('.rota b');r[0].textContent=E.saida==='rio'?'Rio de Janeiro':'São Paulo';r[1].textContent=E.saida==='rio'?NY[es]:'Boston';el.querySelectorAll('.dicas span').forEach((e,i)=>e.textContent=x[3][i])};
 const poe=v=>{p=Math.max(p,Math.min(1,v));el?.style.setProperty('--c',p.toFixed(3))};
 /* a cada abertura o voo sai de uma cidade: São Paulo, depois Rio, depois São Paulo... */
 const troca=()=>{let u='rio';try{u=localStorage.getItem('saes_saida')||'rio'}catch{}E.saida=u==='rio'?'sp':'rio';try{localStorage.setItem('saes_saida',E.saida)}catch{}};

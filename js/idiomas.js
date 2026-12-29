@@ -1352,5 +1352,16 @@ window.ES={
 "Visto de estudante":"Visa de estudiante",
 "Visto para dependente de estudante":"Visa para dependiente de estudiante",
 "Tipo de visto: {n}":"Tipo de visa: {n}",
-"Green card por casamento":"Green card por matrimonio"
+"Green card por casamento":"Green card por matrimonio",
+"Código incorreto ou vencido. Use o que aparece agora no app.":"Código incorrecto o vencido. Use el que aparece ahora en la app.",
+"Saímos da conta por falta de uso, para proteger os dados.":"Cerramos la sesión por falta de uso, para proteger los datos.",
+"Proteja o acesso da equipe":"Proteja el acceso del equipo",
+"Confirme que é você":"Confirme que es usted",
+"Abra um app autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro), leia o código abaixo e digite os seis números que aparecerem.":"Abra una app de autenticación en el celular (Google Authenticator, Microsoft Authenticator u otra), escanee el código y escriba los seis números que aparezcan.",
+"Digite os seis números que aparecem agora no seu app autenticador.":"Escriba los seis números que aparecen ahora en su app de autenticación.",
+"Código para ler com o celular":"Código para escanear con el celular",
+"Não consigo ler o código":"No puedo escanear el código",
+"Digite esta chave no app:":"Escriba esta clave en la app:",
+"Código de seis números":"Código de seis números",
+"O cliente vê estes pedidos assim que entra no sistema. Não escreva aqui números de documento.":"El cliente ve estas solicitudes en cuanto entra al sistema. No escriba aquí números de documento."
 };

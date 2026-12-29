@@ -1012,5 +1012,16 @@ DS.PAGES.forEach(p=>{p.t&&(EN[p.pt]??=cl(p.t));L(p.f)});DS.SEC.forEach(p=>EN[p.p
 "Visto de estudante":"Student visa",
 "Visto para dependente de estudante":"Student's dependent visa",
 "Tipo de visto: {n}":"Visa type: {n}",
-"Green card por casamento":"Marriage green card"
+"Green card por casamento":"Marriage green card",
+"Código incorreto ou vencido. Use o que aparece agora no app.":"Wrong or expired code. Use the one showing in the app now.",
+"Saímos da conta por falta de uso, para proteger os dados.":"We signed you out after a period of inactivity, to protect the data.",
+"Proteja o acesso da equipe":"Secure staff access",
+"Confirme que é você":"Confirm it's you",
+"Abra um app autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro), leia o código abaixo e digite os seis números que aparecerem.":"Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or another), scan the code below and enter the six digits it shows.",
+"Digite os seis números que aparecem agora no seu app autenticador.":"Enter the six digits showing now in your authenticator app.",
+"Código para ler com o celular":"Code to scan with your phone",
+"Não consigo ler o código":"I can't scan the code",
+"Digite esta chave no app:":"Enter this key in the app:",
+"Código de seis números":"Six-digit code",
+"O cliente vê estes pedidos assim que entra no sistema. Não escreva aqui números de documento.":"The client sees these requests as soon as they sign in. Do not write document numbers here."
 });

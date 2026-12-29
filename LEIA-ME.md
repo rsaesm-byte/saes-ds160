@@ -33,11 +33,16 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 
 ## Abertura
 
-Roda em tela cheia a cada carregamento: decolagem, volta ao mundo, Nova York, Central Park, pouso. A saída alterna a cada abertura: uma vez o Aeroporto Internacional de São Paulo (Guarulhos), na outra o Rio de Janeiro. Em Nova York, o jato passa ao lado da Estátua da Liberdade e a câmera segue a mesma rota, em aceleração contínua. Ela se aproxima por trás, o avião fica translúcido até sumir e a vista segue em primeira pessoa até a ponte. A sombra do jato segue o sol da cena, no tamanho e na velocidade dele, do lago até a pista. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. Em celular de pé, a câmera abre e recentraliza para mostrar avião, faixa, barcos e balões por inteiro. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo, dentro ou fora da conta.
+Roda em tela cheia a cada carregamento. A saída alterna a cada abertura, e cada cidade tem o seu destino:
+
+- **São Paulo (Guarulhos) → Boston.** Um dia inteiro em Massachusetts: manhã em Nantucket, Martha's Vineyard e Cape Cod, tarde de outono nos Berkshires com o museu regional, noite de lua cheia em Salem Witch Village. A câmera entra na Lost Library, com livros voando, e sai no pátio de Harvard ao amanhecer. Depois vêm o rio Charles, o Boston Common com a cúpula dourada e os barcos-cisne, Faneuil Hall, Quincy Market e o pouso no aeroporto Logan. O nome de cada lugar aparece na tela.
+- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Cristo Redentor, Arcos da Lapa e Maracanã na decolagem; Estátua da Liberdade, ponte, avenida e Central Park na chegada.
+
+As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo.
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
-**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo: o avião sai de São Paulo ou do Rio e pousa em Massachusetts. Ao clicar em *Rever abertura* ou no logo, ele pousa em Nova York. A *Full*, descrita acima, tem cerca de 45 segundos e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra e troca pela grande assim que ela chega. No login, o globo em repouso roda a 30 quadros por segundo para poupar bateria. Os tempos ficam em `CURTA`, em `src/globo.js`.
+**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 45 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
 
 ## Explicação e foto
 
@@ -92,7 +97,7 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Suba os arquivos novos no GitHub e aumente o número `?v=30` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
+Suba os arquivos novos no GitHub e aumente o número `?v=31` no `index.html` (assim ninguém fica na versão antiga). O botão **Salvo** no topo também sincroniza: grava, busca o que mudou e procura versão nova.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -109,12 +114,31 @@ Suba os arquivos novos no GitHub e aumente o número `?v=30` no `index.html` (as
 | `js/abertura.js`, `js/completa.js` | abertura Light e abertura Full, geradas a partir de `src/` |
 | `img/terra/` | imagens da Terra (NASA Blue Marble, domínio público) |
 | `js/terra.js` | as mesmas imagens embutidas, usadas só ao abrir a pasta sem internet |
-| `src/` | abertura 3D aberta para editar: `saopaulo.js`, `rio.js`, `globo.js`, `modelos.js` (carros, pessoas, teco-teco, lancha, casais, maçã), `estados.js` e `costa.js` (contornos dos estados e do litoral), `cidade.js` (voo sobre Nova York), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js`, o diretor `diretor.js` e as entradas `leve.src.js` e `completa.src.js` |
+| `src/` | abertura 3D aberta para editar: `saopaulo.js`, `rio.js`, `globo.js`, `modelos.js` (carros, pessoas, teco-teco, lancha, casais, maçã), `estados.js` e `costa.js` (contornos dos estados e do litoral), `cidade.js` (voo sobre Nova York), `massachusetts.js` e `bostonia.js` (voo sobre Massachusetts e seus marcos), `marcos.js`, `estatua.js`, `novayork.js` e `aeroporto.js` (pouso), `comum.js`, o diretor `diretor.js` e as entradas `leve.src.js` e `completa.src.js` |
 | `sql/supabase.sql` | tabelas e regras de acesso |
 
 Para mudar a abertura: `npm i three esbuild` e depois
 `npx esbuild src/leve.src.js --bundle --minify --format=iife --global-name=Abertura --outfile=js/abertura.js` e
 `npx esbuild src/completa.src.js --bundle --minify --format=iife --global-name=Completa --outfile=js/completa.js`
+
+## Segurança e criptografia
+
+| Onde | Proteção |
+|---|---|
+| No caminho | HTTPS em tudo. O sistema recusa um endereço de banco sem `https://` |
+| No banco | Respostas e notas internas gravadas em AES-256. A chave nasce sozinha e fica no Vault do Supabase, nunca no site |
+| Entre clientes | O banco só entrega a cada pessoa o que é dela. Trocar o endereço ou o código da página não muda isso |
+| Equipe | Senha e segundo fator (código no celular). Só com a senha, o banco não entrega nenhum cliente |
+| No aparelho | O que ainda não subiu fica cifrado (AES-256-GCM) e a chave é destruída ao sair |
+| Sessão | Equipe sai sozinha após 15 minutos sem uso. Cliente, após 30, se não marcou para continuar conectado |
+| Registro | A tabela `acessos` guarda quem da equipe abriu, alterou ou excluiu cada rascunho, e quando |
+
+Faça uma vez, ao ligar o Supabase:
+1. Copie a chave de criptografia (o comando está no fim de `sql/supabase.sql`) para o cofre de senhas da empresa. Sem ela, um backup restaurado em outro projeto não abre.
+2. Ligue o segundo fator também nas contas do **Supabase** e do **GitHub** da empresa. Quem administra o projeto consegue abrir tudo.
+3. Contrate um plano do Supabase com backup diário antes do primeiro cliente real.
+
+O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a equipe escreve ao cliente. Não escreva número de documento nos pedidos. PDF e JSON baixados saem legíveis: guarde em lugar protegido e apague depois de usar. Se alguém trocar de celular, remova o fator em Authentication > Users.
 
 ## Cuidados com os dados
 - O rascunho guarda passaporte, saúde e antecedentes. Dê acesso de equipe só a quem precisa e retire quando a pessoa sair (`papel = 'cliente'`).

@@ -1,5 +1,5 @@
 // Abertura 3D da Saes Professional Services (WebGL + three.js): o diretor, comum às versões Light e Full
-// São Paulo (Guarulhos) ou Rio de Janeiro, uma vez cada > sobrevoo da Terra > voo sobre Nova York > pouso > globo com a tela de entrada
+// São Paulo (Guarulhos) ou Rio de Janeiro, uma vez cada > sobrevoo da Terra > voo sobre Massachusetts ou Nova York > pouso em Boston ou Nova York > globo com a tela de entrada
 import * as T from 'three';
 import {sm,clamp,RUIDO} from './comum.js';
 import {globo,CURTA} from './globo.js';
@@ -7,15 +7,16 @@ const XF=.75,cheia=DUR=>{const T1=4.05,T2=9.75,TC=T2+DUR,T3=TC+7;return{T1,T2,TC
 /* Fusão entre a cidade e o aeroporto: as duas cenas correm juntas, com o avião no mesmo ponto da tela.
    A cidade já ficou para trás e só há água à frente; o porto surge aos poucos dentro da névoa. */
 const fusao=()=>{const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{q:{value:null},k:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RUIDO+'varying vec2 v;uniform sampler2D q;uniform float k,a;void main(){float f=fbm(vec2(v.x*a*1.6,v.y*3.2)+vec2(k*.5,2.));gl_FragColor=vec4(texture2D(q,v).rgb,1.-smoothstep(f*.42,f*.42+.58,k));}'}),s=new T.Scene(),o=new T.Mesh(new T.PlaneGeometry(2,2),m);o.frustumCulled=false;s.add(o);return{s,m,x:null}};
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=30';s.onload=ok;s.onerror=no;document.head.append(s)});
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=31';s.onload=ok;s.onerror=no;document.head.append(s)});
 // imagens da Terra: pela rede vêm como arquivos e são decodificadas fora da linha principal; em file:// o navegador exige o formato embutido
 const imagem=async p=>{const m=await createImageBitmap(await p,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new T.Texture(m);t.flipY=false;t.needsUpdate=true;return t};
 // em rede lenta o voo começa com a Terra pequena; a grande entra assim que chega
 const pelaRede=async()=>{const P=window.Espera?.terra;if(!P)throw 0;const g=imagem(P.dia),[agua,nuvens,dia]=await Promise.all([imagem(P.agua),imagem(P.nuvens),Promise.race([g.catch(()=>imagem(P['dia-p'])),imagem(P['dia-p']).then(async p=>{await new Promise(r=>setTimeout(r,1200));return p})])]);return[dia,agua,nuvens,g]};
 const embutida=()=>traz('TERRA','terra').then(()=>Promise.all(['dia','agua','nuvens'].map(k=>new T.TextureLoader().loadAsync(window.TERRA[k]))));
 const carrega=()=>pelaRede().catch(embutida).then(([dia,agua,nuvens,g])=>{const pr=t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;return t},cor=t=>{t.colorSpace=T.SRGBColorSpace;return pr(t)};cor(dia);pr(agua);pr(nuvens);const r={dia,agua,nuvens};Object.defineProperty(r,'maior',{value:g&&g.then(t=>t===dia?null:cor(t),()=>null)});return r});
-export const cria=({saopaulo,rio,novayork,cidade,DUR=0}={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false,saida='sp',leve=false,destino='MA'}={}){
- const curta=leve&&!direto,FULL=cheia(DUR),{T1,T2,TC,T3,T4,MOSTRA}=curta?LIGHT:FULL,LEG=curta?[[.3,0],[2.1,3],[CURTA.POUSO/CURTA.RITMO,-1]]:[[.4,0],[4.9,1],[7.3,2],[10.4,-1],[TC+.9,3],[T3-.65,-1]];
+export const cria=(ROTAS={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},onCarga=()=>{},onPerda=()=>{},direto=false,parado=false,saida='sp',leve=false}={}){
+ const rt=ROTAS[saida]||{},cidade=rt.voa,DUR=rt.DUR||0,destino=saida==='rio'?'NY':'MA';
+ const curta=leve&&!direto,FULL=cheia(DUR),{T1,T2,TC,T3,T4,MOSTRA}=curta?LIGHT:FULL,LEG=curta?[[.3,0],[2.1,3],[CURTA.POUSO/CURTA.RITMO,-1]]:[[.4,0],[4.9,1],[7.3,2],[10.4,-1],...(rt.nomes||[]).map(([a,i])=>[T2+a,i]),[TC+.9,3],[T3-.65,-1]];
  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);R.setPixelRatio(pr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=!!cidade;R.shadowMap.type=T.PCFSoftShadowMap;R.autoClear=false;el.appendChild(R.domElement);
  const fus=fusao(),cam=new T.PerspectiveCamera(38,1,.02,1500);let A=null,G=null,N=null,M=null,vivo=true,manual=false,raf=0,t0=0,t=0,li=-2,fim=false,ult=0,am=[],tm=0,id='',lerdo=0;const prMax=pr,fraca=!!window.__fraca||/Intel|Mali|Adreno|PowerVR|Iris|UHD/i.test((x=>{const e=x.getExtension('WEBGL_debug_renderer_info');return e?x.getParameter(e.UNMASKED_RENDERER_WEBGL):''})(R.getContext()));
  // janela: retângulo da tela em que o globo aparece. k=0 tela cheia, k=1 encaixado no portal do login
@@ -56,8 +57,8 @@ export const cria=({saopaulo,rio,novayork,cidade,DUR=0}={})=>function start(el,{
  const aquece=async(c,fs)=>{c.S.traverse(o=>{if(o.isLight)o.layers.enable(1)});c.aviao?.traverse(o=>o.layers.enable(1));await R.compileAsync(c.S,cam);if(!vivo)return;await resp();const g=jan;jan=null;R.setScissorTest(false);cam.clearViewOffset();for(const f of fs){f();R.setRenderTarget(alvoT);R.render(c.S,cam);R.setRenderTarget(null);await resp()}jan=g};
  let tx=null,pG=null,pN=null,pM=null,okG=false,okN=false,okM=false,roda=false,passa=null;const pulado=new Promise(r=>passa=r);
  const fazG=()=>pG??=(async()=>{tx=tx||await carrega();if(!vivo)return;const g=globo(R,tx,saida==='rio',curta,destino);for(const k in tx)R.initTexture(tx[k]);await aquece(g,[()=>{lim(.01,60);g.quadro(2,cam,0)}]);if(!vivo)return;G=g;G.tamanho();okG=true;tx.maior?.then(t=>{if(t&&vivo){R.initTexture(t);g.novaTerra(t)}})})();
- const fazM=()=>pM??=(async()=>{await Promise.all([fazG(),traz('ESTATUA','estatua')]);await resp();if(!vivo)return;const n=cidade(R,innerWidth<700,fraca),q=t=>()=>{lim(.03,1200);n.quadro(t,cam,0)};await aquece(n,[q(1),q(4),q(9.5),q(14.6),q(17.5)]);if(!vivo)return;M=n;okM=true})();
- const fazN=()=>pN??=(async()=>{await fazM();await resp();if(!vivo)return;const n=novayork(R),q=t=>()=>{lim(.2,1400);n.quadro(t,cam,0,false)};await aquece(n,[q(1),q(4)]);if(!vivo)return;N=n;okN=true})();
+ const fazM=()=>pM??=(async()=>{await Promise.all([fazG(),rt.estatua?traz('ESTATUA','estatua'):0]);await resp();if(!vivo)return;const n=cidade(R,innerWidth<700,fraca),q=t=>()=>{lim(.03,1200);n.quadro(t,cam,0)};await aquece(n,(n.amostras||[1,4,9.5,14.6,17.5]).map(q));if(!vivo)return;M=n;okM=true})();
+ const fazN=()=>pN??=(async()=>{await fazM();await resp();if(!vivo)return;const n=rt.pousa(R),q=t=>()=>{lim(.2,1400);n.quadro(t,cam,0,false)};await aquece(n,[q(1),q(4)]);if(!vivo)return;N=n;okN=true})();
  const falha=e=>{console.warn('abertura',e);if(!fim){fim=true;onEnd()}};
  R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!vivo)return;vivo=false;console.warn('abertura: placa de vídeo reiniciou');const f=fim;fim=true;onPerda(f)});
  /* mede o custo real de um quadro pesado em duas resoluções e escolhe a nitidez que mantém o voo fluido */
@@ -65,9 +66,9 @@ export const cria=({saopaulo,rio,novayork,cidade,DUR=0}={})=>function start(el,{
  async function calibra(){if(window.__semMedida||parado)return;const gl=R.getContext(),px=new Uint8Array(4),muda=p=>{pr=p;R.setPixelRatio(p);tam()};
   const custo=f=>{f();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const s=performance.now();f();f();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return(performance.now()-s)/2};
   const ve=async(k,f,mn)=>{const a=prMax*.5,b=prMax*.85;muda(a);const ca=custo(f);await resp();if(ca>70){PR[k]=mn;return ca}muda(b);const cb=custo(f);await resp();const m=Math.max(.01,(cb-ca)/(b*b-a*a)),fx=Math.max(0,ca-m*a*a);PR[k]=Math.min(prMax,Math.max(mn,Math.sqrt(Math.max(0,13.5-fx)/m)));return fx};
-  const mn=Math.min(1,prMax)*.70;if(curta){await ve('G',()=>quadro(5,1),mn);muda(PR.G);return}const fx=await ve('M',()=>quadro(T2+15,1),mn);if(fx>11&&M){M.nivel(fx>20?.45:.7)}await ve('N',()=>quadro(TC+3.6,1),mn);PR.A=Math.min(prMax,Math.max(PR.N*.95,mn));PR.G=Math.min(prMax,Math.max(PR.N*1.25,mn));muda(PR.A)}
+  const mn=Math.min(1,prMax)*.70;if(curta){await ve('G',()=>quadro(5,1),mn);muda(PR.G);return}const fx=await ve('M',()=>quadro(T2+(rt.nomes?21.6:15),1),mn);if(fx>11&&M){M.nivel(fx>20?.45:.7)}await ve('N',()=>quadro(TC+3.6,1),mn);PR.A=Math.min(prMax,Math.max(PR.N*.95,mn));PR.G=Math.min(prMax,Math.max(PR.N*1.25,mn));muda(PR.A)}
  const pronto=(async()=>{const im=carrega();im.catch(()=>{});await Promise.allSettled([document.fonts?.load('700 100px "Exo 2"'),document.fonts?.load('500 40px Poppins')]);
-  if(direto){tx=await im;await fazG()}else if(curta){onCarga(.15);tx=await im;onCarga(.5);await fazG();if(!vivo)return;onCarga(.9);tam();if(vivoA)await calibra();onCarga(1)}else{const i0=performance.now(),lento=innerWidth<700?14000:13000;onCarga(.06);const c=saida==='rio'?rio(R):saopaulo(R);await aquece(c,[()=>{lim(.2,1400);c.quadro(1,cam,0)},()=>c.quadro(3,cam,0)]);if(!vivo)return;A=c;onCarga(.25);
+  if(direto){tx=await im;await fazG()}else if(curta){onCarga(.15);tx=await im;onCarga(.5);await fazG();if(!vivo)return;onCarga(.9);tam();if(vivoA)await calibra();onCarga(1)}else{const i0=performance.now(),lento=innerWidth<700?14000:13000;onCarga(.06);const c=rt.parte(R);await aquece(c,[()=>{lim(.2,1400);c.quadro(1,cam,0)},()=>c.quadro(3,cam,0)]);if(!vivo)return;A=c;onCarga(.25);
    const resto=(async()=>{for(const[f,p]of[[fazG,.42],[fazM,.80],[fazN,.95]]){if(!vivo||!vivoA)return;await f();onCarga(p)}if(vivo&&vivoA&&!roda){tam();await calibra()}onCarga(1)})();resto.catch(falha);await Promise.race([resto,pulado,new Promise(r=>setTimeout(r,Math.max(0,lento-performance.now()+i0)))]);if(!vivoA)await fazG()}
   if(!vivo)return;tam();roda=true;t=direto?T4+.7:0;ult=0;t0=performance.now()-(direto?(T4+.7)*1000:0);if(parado)quadro(T4+6,T4+6);else raf=requestAnimationFrame(anda)})();pronto.catch(falha);
  addEventListener('resize',tam);

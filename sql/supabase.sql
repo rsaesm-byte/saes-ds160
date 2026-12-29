@@ -30,8 +30,60 @@ create table if not exists public.pedidos (
 create table if not exists public.notas (
   rascunho uuid primary key references public.rascunhos(id) on delete cascade, texto text not null default '', atualizado_em timestamptz not null default now());
 
+-- Equipe só vale com o segundo fator (código do celular) conferido. Só a senha não abre os dados dos clientes.
 create or replace function public.eh_equipe() returns boolean language sql stable security definer set search_path = '' as
-$$ select exists (select 1 from public.perfis where id = (select auth.uid()) and papel = 'equipe') $$;
+$$ select coalesce((select auth.jwt()->>'aal') = 'aal2', false) and exists (select 1 from public.perfis where id = (select auth.uid()) and papel = 'equipe') $$;
+
+-- ───────── CRIPTOGRAFIA ─────────
+-- As respostas ficam gravadas em AES-256. A chave nasce aqui, sozinha, e mora no Vault do Supabase, que a guarda cifrada.
+-- Quem copiar a tabela ou um backup dela vê só bytes. O navegador nunca recebe a chave.
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists supabase_vault cascade;
+create schema if not exists privado;                       -- fora da API: ninguém chama daqui pelo site
+revoke all on schema privado from public;
+grant usage on schema privado to authenticated;
+do $$ begin
+  if not exists (select 1 from vault.secrets where name = 'saes_dados') then
+    perform vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'saes_dados', 'Chave AES-256 dos rascunhos. Nao apague: sem ela, os dados nao abrem.');
+  end if;
+end $$;
+create or replace function privado.chave() returns text language plpgsql stable security definer set search_path = '' as $$
+declare k text; begin
+  select decrypted_secret into k from vault.decrypted_secrets where name = 'saes_dados';
+  if k is null then raise exception 'chave de criptografia ausente'; end if;   -- nunca grava sem cifrar
+  return k;
+end $$;
+-- O número do registro vai junto do conteúdo: trocar o texto cifrado de um cliente pelo de outro não funciona.
+create or replace function privado.fecha(p_id uuid, p jsonb) returns bytea language sql volatile security definer set search_path = '' as
+$$ select extensions.pgp_sym_encrypt(jsonb_build_object('i', p_id, 'd', p)::text, privado.chave(), 'cipher-algo=aes256, s2k-mode=1') $$;
+create or replace function privado.abre(p_id uuid, b bytea) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare j jsonb; begin
+  if b is null then return null; end if;
+  j := extensions.pgp_sym_decrypt(b, privado.chave())::jsonb;
+  if (j->>'i') is distinct from p_id::text then raise exception 'conteudo nao pertence a este registro'; end if;
+  return j->'d';
+end $$;
+revoke execute on all functions in schema privado from public, anon, authenticated;
+grant execute on function privado.fecha(uuid, jsonb), privado.abre(uuid, bytea) to authenticated;
+alter table public.rascunhos add column if not exists cifra bytea;
+alter table public.rascunhos alter column dados drop not null, alter column dados drop default;
+alter table public.notas add column if not exists cifra bytea;
+alter table public.notas alter column texto drop not null, alter column texto drop default;
+
+-- Registro de acessos da equipe: quem abriu, alterou ou excluiu, e quando
+create table if not exists public.acessos (
+  id bigint generated always as identity primary key, quem uuid not null, email text not null default '',
+  rascunho uuid not null, acao text not null, em timestamptz not null default now());
+create index if not exists acessos_rascunho on public.acessos(rascunho, em desc);
+create or replace function privado.registra(p_id uuid, p_acao text) returns void language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if not public.eh_equipe() then return; end if;
+  if exists (select 1 from public.acessos where quem = auth.uid() and rascunho = p_id and acao = p_acao and em > now() - interval '10 minutes') then return; end if;
+  insert into public.acessos (quem, email, rascunho, acao) select id, email, p_id, p_acao from public.perfis where id = auth.uid();
+end $$;
+revoke execute on function privado.registra(uuid, text) from public, anon;
+grant execute on function privado.registra(uuid, text) to authenticated;
 
 -- Toda conta nova nasce como cliente. O papel nunca vem do navegador.
 create or replace function public.novo_usuario() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -53,6 +105,11 @@ begin
     new.id := old.id; new.dono := old.dono; new.criado_em := old.criado_em; new.rev := old.rev + 1;
   end if;
   new.atualizado_em := now();
+  -- o que chega legível sai cifrado; a coluna "dados" nunca guarda nada
+  if new.dados is not null then
+    if octet_length(new.dados::text) > 900000 then raise exception 'rascunho grande demais'; end if;
+    new.cifra := privado.fecha(new.id, new.dados); new.dados := null;
+  elsif tg_op = 'UPDATE' then new.cifra := old.cifra; end if;
   if auth.uid() is not null and not public.eh_equipe() then
     if tg_op = 'INSERT' then new.situacao := 'editando'; new.dono := auth.uid(); new.rev := 1;
     else
@@ -64,6 +121,38 @@ begin
 end $$;
 drop trigger if exists guarda on public.rascunhos;
 create trigger guarda before insert or update on public.rascunhos for each row execute function public.guarda_rascunho();
+
+create or replace function public.anota_acesso() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'DELETE' then perform privado.registra(old.id, 'excluiu'); return old; end if;
+  perform privado.registra(new.id, case when new.situacao <> old.situacao then 'situacao: ' || new.situacao else 'alterou' end); return new;
+end $$;
+drop trigger if exists acesso on public.rascunhos;
+create trigger acesso after update or delete on public.rascunhos for each row execute function public.anota_acesso();
+
+-- Leitura: as regras de acesso (RLS) escolhem as linhas; só então o conteúdo é aberto.
+create or replace function public.ler_rascunhos(p_id uuid default null, p_meus boolean default false) returns jsonb language plpgsql volatile security invoker set search_path = '' as $$
+declare j jsonb; begin
+  select coalesce(jsonb_agg(l.x order by l.em desc), '[]'::jsonb) into j from (
+    select r.atualizado_em as em, jsonb_build_object('id', r.id, 'dono', r.dono, 'visto', r.visto, 'situacao', r.situacao, 'rev', r.rev,
+      'criado_em', r.criado_em, 'atualizado_em', r.atualizado_em, 'dados', coalesce(privado.abre(r.id, r.cifra), r.dados, '{}'::jsonb),
+      'perfis', jsonb_build_object('nome', p.nome, 'email', p.email, 'idioma', p.idioma)) as x
+    from public.rascunhos r join public.perfis p on p.id = r.dono
+    where (p_id is null or r.id = p_id) and (not p_meus or r.dono = (select auth.uid()))
+    order by r.atualizado_em desc limit 1000) l;
+  if p_id is not null and jsonb_array_length(j) = 1 then perform privado.registra(p_id, 'abriu'); end if;
+  return j;
+end $$;
+create or replace function public.ler_nota(p_id uuid) returns text language sql stable security invoker set search_path = '' as
+$$ select coalesce(privado.abre(n.rascunho, n.cifra)->>'t', n.texto) from public.notas n where n.rascunho = p_id $$;
+create or replace function public.gravar_nota(p_id uuid, p_texto text) returns void language sql volatile security invoker set search_path = '' as $$
+  insert into public.notas (rascunho, texto, cifra, atualizado_em) values (p_id, null, privado.fecha(p_id, jsonb_build_object('t', left(p_texto, 20000))), now())
+  on conflict (rascunho) do update set texto = null, cifra = excluded.cifra, atualizado_em = now() $$;
+revoke execute on function public.ler_rascunhos(uuid, boolean), public.ler_nota(uuid), public.gravar_nota(uuid, text) from public, anon;
+grant execute on function public.ler_rascunhos(uuid, boolean), public.ler_nota(uuid), public.gravar_nota(uuid, text) to authenticated;
+-- Cifra o que uma versão antiga deixou legível
+update public.rascunhos set dados = dados where dados is not null;
+update public.notas set cifra = privado.fecha(rascunho, jsonb_build_object('t', texto)), texto = null where texto is not null;
 
 create or replace function public.guarda_pedido() returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -78,11 +167,13 @@ alter table public.perfis enable row level security;
 alter table public.rascunhos enable row level security;
 alter table public.pedidos enable row level security;
 alter table public.notas enable row level security;
+alter table public.acessos enable row level security;
 
-revoke all on public.perfis, public.rascunhos, public.pedidos, public.notas from anon, authenticated;
+revoke all on public.perfis, public.rascunhos, public.pedidos, public.notas, public.acessos from anon, authenticated;
 grant select on public.perfis to authenticated;
 grant update (nome, idioma) on public.perfis to authenticated;   -- "papel" fica de fora de propósito
-grant select, insert, update, delete on public.rascunhos to authenticated;
+grant select, delete, insert (visto, dados), update (dados, situacao) on public.rascunhos to authenticated;
+grant select on public.acessos to authenticated;
 grant select, insert, update, delete on public.pedidos to authenticated;
 grant select, insert, update, delete on public.notas to authenticated;
 revoke execute on function public.eh_equipe() from public, anon;
@@ -101,7 +192,14 @@ drop policy if exists ver on public.pedidos;       create policy ver on public.p
 drop policy if exists criar on public.pedidos;     create policy criar on public.pedidos for insert to authenticated with check ((select public.eh_equipe()));
 drop policy if exists mudar on public.pedidos;     create policy mudar on public.pedidos for update to authenticated using ((select public.eh_equipe()) or exists (select 1 from public.rascunhos r where r.id = rascunho and r.dono = (select auth.uid())));
 drop policy if exists apagar on public.pedidos;    create policy apagar on public.pedidos for delete to authenticated using ((select public.eh_equipe()));
+drop policy if exists ver on public.acessos;       create policy ver on public.acessos for select to authenticated using ((select public.eh_equipe()));
 drop policy if exists equipe on public.notas;      create policy equipe on public.notas for all to authenticated using ((select public.eh_equipe())) with check ((select public.eh_equipe()));
 
 -- PARA LIBERAR ALGUÉM DA EQUIPE: a pessoa cria a conta e confirma o e-mail. Depois rode, com o e-mail dela:
 -- update public.perfis set papel = 'equipe' where email = 'pessoa@exemplo.com';
+-- No primeiro acesso dela ao painel, o sistema pede para ligar um app autenticador no celular (segundo fator).
+-- Se ela trocar de celular: Authentication > Users > a pessoa > remova o fator (MFA). No próximo acesso ela liga o novo.
+
+-- CÓPIA DA CHAVE: rode uma vez, guarde o resultado em um cofre de senhas da empresa e em nenhum outro lugar.
+-- Ela só é necessária se um backup for restaurado em OUTRO projeto. Sem ela, esse backup não abre.
+-- select decrypted_secret from vault.decrypted_secrets where name = 'saes_dados';
