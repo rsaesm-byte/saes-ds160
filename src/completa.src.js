@@ -5,4 +5,4 @@ import {boston} from './novayork.js';import {massachusetts,DURB,LUGARES} from '.
 export const start=cria({
  // São Paulo pousa em Boston; Rio de Janeiro pousa em Nova York
  sp:{parte:saopaulo,voa:massachusetts,pousa:boston,DUR:DURB,nomes:LUGARES},
- rio:{parte:rio,antes:['CRISTO','cristo'],extra:EXTRA,nomeA:[[2.85+1.9,12],[2.85+5.3,-1]],voa:cidade,pousa:novayork,DUR,estatua:true}});
+ rio:{parte:rio,antes:['CRISTO','cristo'],extra:EXTRA,nomeA:[[2.85+3.4,12],[2.85+7.6,-1]],voa:cidade,pousa:novayork,DUR,estatua:true}});

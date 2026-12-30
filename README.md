@@ -36,13 +36,13 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 Roda em tela cheia a cada carregamento. A saída alterna a cada abertura, e cada cidade tem o seu destino:
 
 - **São Paulo (Guarulhos) → Boston.** Um dia inteiro em Massachusetts: manhã em Nantucket, Martha's Vineyard e Cape Cod, tarde de outono nos Berkshires com o museu regional, noite de lua cheia em Salem Witch Village. A câmera entra na Lost Library, com livros voando, e sai no pátio de Harvard ao amanhecer. Depois vêm o rio Charles, o Boston Common com a cúpula dourada e os barcos-cisne, Faneuil Hall, Quincy Market e o pouso no aeroporto Logan. O nome de cada lugar aparece na tela.
-- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Arcos da Lapa e Maracanã na decolagem. Depois o voo vai até o Cristo Redentor, contorna a estátua e sai sobre a enseada. Estátua da Liberdade, ponte, avenida e Central Park na chegada.
+- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Arcos da Lapa e Maracanã na decolagem. Depois o voo vai até o Cristo Redentor, em uma curva só, sempre para o mesmo lado, cruza na frente da estátua e sai sobre a enseada. Estátua da Liberdade, ponte, avenida e Central Park na chegada.
 
 A sombra do avião corre pelo chão, pela água e pelas copas, da decolagem ao pouso. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo.
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
-**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 50 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
+**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 51 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
 
 ## Explicação e foto
 
@@ -80,9 +80,17 @@ Na tela inicial, os cartões mostram primeiro o objetivo (turismo, estudante, gr
 Depois do login, o cliente vê uma aba por serviço. As dele vêm primeiro, em negrito. Cada página tem a explicação, para quem é, as etapas, os cuidados, o andamento do formulário e:
 
 - **Prazos:** *Enviar documentos até* e *Previsão de conclusão*. O quadro fica amarelo a sete dias do prazo e vermelho depois dele.
-- **Documentos:** *Pendentes*, *Aprovados*, *Cancelados* e *Opcionais e adicionais*. O cliente só marca *Já enviei*.
+- **Documentos:** o checklist do serviço, separado em *Pendentes*, *Aprovados*, *Cancelados* e *Opcionais e adicionais*. Em cada item o cliente marca *Não tenho*, *Aguardando* ou *Enviado*. *Aguardando revisão* e *Aprovado* só a equipe marca.
 
-A equipe controla tudo no painel, em *Serviço e documentos*: define as datas, escreve um recado, marca o documento conferido (vai para Aprovados), cancela com ou sem motivo, restaura e adiciona documentos. A lista começa pronta, montada pelo serviço e pelas respostas. O sistema continua sem receber arquivos: os documentos chegam por WhatsApp ou e-mail.
+A equipe controla tudo no painel, em *Serviço e documentos*: define as datas, escreve um recado, marca o documento conferido (vai para Aprovados), cancela com ou sem motivo, restaura e adiciona documentos. A lista começa pronta, vinda do checklist do serviço e das respostas. O sistema continua sem receber arquivos: os documentos chegam por WhatsApp ou e-mail.
+
+### Checklists por serviço
+
+No painel, *Checklists por serviço* (ou Ctrl + K) abre o modelo de cada pedido. Dá para adicionar, renomear, apagar, arrastar para mudar a ordem, marcar como obrigatório e escrever instrução e nome em espanhol e inglês. *Voltar à lista padrão* desfaz tudo. Ao salvar, o sistema oferece aplicar aos clientes em andamento, e o que já foi enviado ou aprovado é mantido.
+
+Para um caso só, abra o cliente e use *Editar a lista deste cliente*. *Pedir de novo* devolve o documento com o motivo, e o cliente recebe um aviso.
+
+Já usa o Supabase? Rode `sql/supabase.sql` de novo antes de usar os checklists.
 
 No painel, a coluna *Prazo* e o filtro *Com prazo perto* mostram quem precisa de atenção. Textos em `js/servicos.js`.
 
@@ -133,6 +141,7 @@ Quando sai uma versão, quem está com o sistema aberto, inclusive na tela de en
 | `js/ingles.js` | textos em inglês |
 | `js/busca.js` | busca rápida: contas, datas e prazos de imigração |
 | `js/cristo.js` | escultura do Cristo, gerada por `src/cristo.py` |
+| `src/curva.py` | calcula a curva do voo no Rio |
 | `js/servicos.js` | página de cada serviço, etapas, lista inicial de documentos |
 | `versao.json`, `js/versao.js` | número da versão, usado no aviso de atualização |
 | `js/config.js` | chave única, logo, contatos |
@@ -162,7 +171,7 @@ Para mudar a abertura: `npm i three esbuild` e depois
 | Equipe | Senha e segundo fator (código no celular). Só com a senha, o banco não entrega nenhum cliente |
 | No aparelho | O que ainda não subiu fica cifrado (AES-256-GCM) e a chave é destruída ao sair |
 | Sessão | Equipe sai sozinha após 15 minutos sem uso. Cliente, após 30, se não marcou para continuar conectado |
-| Prazos e documentos | Só a equipe altera. O cliente lê os dele e avisa o envio; o banco recusa o resto |
+| Prazos e documentos | Só a equipe altera. O cliente lê os dele e só marca *Não tenho*, *Aguardando* ou *Enviado*; o banco recusa aprovação e mudança de checklist |
 | Registro | A tabela `acessos` guarda quem da equipe abriu, alterou ou excluiu cada rascunho, e quando |
 
 Faça uma vez, ao ligar o Supabase:

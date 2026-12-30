@@ -38,8 +38,14 @@ const visto=(extra)=>par([
 const I20=['I-20 e taxa SEVIS|I-20 y tasa SEVIS|I-20 and SEVIS fee','A escola emite o I-20. Assine e pague a taxa SEVIS antes da entrevista.|La escuela emite el I-20. Fírmelo y pague la tasa SEVIS antes de la entrevista.|The school issues Form I-20. Sign it and pay the SEVIS fee before the interview.'],I20b=['I-20 do dependente|I-20 del dependiente|Dependent\'s I-20','A escola do estudante emite um I-20 para cada pessoa da família.|La escuela del estudiante emite un I-20 para cada persona de la familia.|The student\'s school issues an I-20 for each family member.'];
 GUIA.ETAPAS={B2:visto([]),F1:visto([I20]),F2:visto([I20b]),...Object.fromEntries(['AOS','IV','ROC','NAT'].map(k=>[k,GUIA.SERV[k].passos]))};
 /* lista inicial de documentos, montada pelas respostas. A equipe pode mudar tudo depois. */
-GUIA.docs=(v,D={})=>{const F='Foto 5 x 5 cm, fundo branco, tirada há menos de seis meses',im=!!DS.LISTA[v],a=im?DS.LISTA[v](D).map(([i,n])=>({id:'l'+i,n,t:'req'})):[...DS.VISA[v].docs.map((n,i)=>({id:'v'+i,n,t:/^Tratamento/.test(n)?'opt':'req'})).filter(d=>!/nós geramos/.test(d.n)),{id:'foto',n:F,t:'req'}];
- const o=im?OP[v].map((n,i)=>({id:'o'+i,n,t:'opt'})):GUIA.itens({...D,visa:v}).map(x=>({id:'g_'+x.k,n:x.n,t:'opt'}));return[...a,...o].map(x=>({s:'pend',...x}))};
+const cod=n=>{let k=5381;for(let i=0;i<n.length;i++)k=(k*33^n.charCodeAt(i))>>>0;return'd'+k.toString(36)};
+const padrao=(v,D={})=>{const F='Foto 5 x 5 cm, fundo branco, tirada há menos de seis meses',im=!!DS.LISTA[v],a=im?DS.LISTA[v](D).map(([i,n])=>({id:'l'+i,n,t:'req'})):[...DS.VISA[v].docs.map((n,i)=>({id:'v'+i,n,t:/^Tratamento/.test(n)?'opt':'req'})).filter(d=>!/nós geramos/.test(d.n)),{id:'foto',n:F,t:'req'}];
+ const o=im?OP[v].map((n,i)=>({id:'o'+i,n,t:'opt'})):GUIA.itens({...D,visa:v}).map(x=>({id:'g_'+x.k,n:x.n,t:'opt'}));return[...a,...o].map(x=>({s:'pend',...x,id:cod(x.n)}))};
+/* checklist de cada serviço, editado pela equipe em Checklists por serviço. Sem edição, vale a lista padrão.
+   resp: soma os documentos que dependem das respostas do cliente e tira os que não se aplicam a ele */
+GUIA.MOD={};GUIA.padrao=padrao;
+GUIA.modelo=v=>GUIA.MOD[v]?.dados||{docs:padrao(v).map(({s,...d})=>d),resp:true};
+GUIA.docs=(v,D)=>{const m=GUIA.MOD[v]?.dados;if(!m)return padrao(v,D||{});let L=m.docs.map(d=>({...d,s:'pend'}));if(D&&m.resp){const base=new Set(padrao(v).map(d=>d.id)),dele=padrao(v,D),tem=new Set(dele.map(d=>d.id)),ja=new Set(L.map(d=>d.id));L=[...L.filter(d=>!base.has(d.id)||tem.has(d.id)),...dele.filter(d=>!base.has(d.id)&&!ja.has(d.id))]}return L};
 X('Foto 5 x 5 cm, fundo branco, tirada há menos de seis meses|Foto 5 x 5 cm, fondo blanco, tomada hace menos de seis meses|2 x 2 inch photo, white background, taken within the last six months');
 const OP={AOS:['Contas de casa nos dois nomes|Cuentas de la casa a nombre de ambos|Household bills in both names','Seguro de saúde, carro ou vida com o cônjuge|Seguro de salud, auto o vida con el cónyuge|Health, car or life insurance with your spouse','Declarações de parentes e amigos que conhecem o casal|Declaraciones de familiares y amigos que conocen a la pareja|Statements from relatives and friends who know the couple','Certidão de nascimento dos filhos em comum|Acta de nacimiento de los hijos en común|Birth certificates of children together'],
 IV:['Diplomas e comprovantes de trabalho|Diplomas y comprobantes de trabajo|Diplomas and proof of employment','Conversas, viagens e visitas do casal|Conversaciones, viajes y visitas de la pareja|Messages, trips and visits as a couple','Certificado militar|Certificado militar|Military record'],
@@ -47,7 +53,68 @@ ROC:['Certidão de nascimento dos filhos em comum|Acta de nacimiento de los hijo
 NAT:['Social Security e carteira de motorista|Social Security y licencia de conducir|Social Security card and driver\'s license','Comprovantes de pensão alimentícia em dia|Comprobantes de pensión alimenticia al día|Proof that child support is current','Certidões de divórcio ou óbito de casamentos anteriores|Actas de divorcio o defunción de matrimonios anteriores|Divorce decrees or death certificates from prior marriages','Registro do Selective Service|Registro del Selective Service|Selective Service registration']};
 for(const k in OP)OP[k]=OP[k].map(X);
 /* textos das telas */
-`Serviços|Servicios|Services
+`Checklists por serviço|Listas por servicio|Checklists by service
+Defina os documentos de cada serviço. Clientes novos já entram com esta lista.|Defina los documentos de cada servicio. Los clientes nuevos ya entran con esta lista.|Set the documents for each service. New clients start with this list.
+Arraste para mover|Arrastre para mover|Drag to move
+Mover para cima|Mover hacia arriba|Move up
+Mover para baixo|Mover hacia abajo|Move down
+Detalhes|Detalles|Details
+Apagar|Eliminar|Delete
+Desfazer|Deshacer|Undo
+Item apagado|Elemento eliminado|Item deleted
+Orientação para o cliente|Orientación para el cliente|Instructions for the client
+Ex.: frente e verso, colorido|Ej.: anverso y reverso, a color|E.g., both sides, in color
+Nome em espanhol|Nombre en español|Name in Spanish
+Nome em inglês|Nombre en inglés|Name in English
+Nome em português|Nombre en portugués|Name in Portuguese
+Novo documento|Nuevo documento|New document
+Adicionar|Agregar|Add
+Somar os documentos que dependem das respostas do cliente|Sumar los documentos que dependen de las respuestas del cliente|Add documents that depend on the client's answers
+Exemplo: certidão de divórcio só para quem já foi casado.|Ejemplo: acta de divorcio solo para quien ya estuvo casado.|Example: a divorce decree only for those previously married.
+Salvar checklist|Guardar lista|Save checklist
+Descartar mudanças|Descartar cambios|Discard changes
+Voltar à lista padrão|Volver a la lista estándar|Reset to the standard list
+A lista editada será trocada pela lista original do sistema.|La lista editada se reemplazará por la lista original del sistema.|The edited list will be replaced by the system's original list.
+Mudanças não salvas|Cambios sin guardar|Unsaved changes
+Checklist salvo|Lista guardada|Checklist saved
+Sair sem salvar?|¿Salir sin guardar?|Leave without saving?
+As mudanças no checklist serão perdidas.|Los cambios en la lista se perderán.|Your checklist changes will be lost.
+Continuar editando|Seguir editando|Keep editing
+Sair sem salvar|Salir sin guardar|Leave without saving
+Atualizar clientes em andamento?|¿Actualizar clientes en curso?|Update current clients?
+{n} cliente(s) deste serviço já têm uma lista própria. Aplicar o checklist novo mantém o que já foi enviado ou aprovado.|{n} cliente(s) de este servicio ya tienen una lista propia. Aplicar la lista nueva conserva lo que ya fue enviado o aprobado.|{n} client(s) of this service already have their own list. Applying the new checklist keeps what was already sent or approved.
+Agora não|Ahora no|Not now
+Aplicar aos clientes|Aplicar a los clientes|Apply to clients
+Checklist aplicado a {n} cliente(s)|Lista aplicada a {n} cliente(s)|Checklist applied to {n} client(s)
+Editar a lista deste cliente|Editar la lista de este cliente|Edit this client's list
+Lista de documentos deste cliente|Lista de documentos de este cliente|This client's document list
+As mudanças valem só para este cliente.|Los cambios valen solo para este cliente.|Changes apply to this client only.
+Trazer o checklist do serviço|Traer la lista del servicio|Bring in the service checklist
+Lista atualizada com o checklist do serviço. Confira e salve.|Lista actualizada con la del servicio. Revise y guarde.|List updated from the service checklist. Review and save.
+Dê um nome a cada documento.|Póngale nombre a cada documento.|Give each document a name.
+{n} item(ns), {o} obrigatório(s)|{n} elemento(s), {o} obligatorio(s)|{n} item(s), {o} required
+Não tenho|No lo tengo|I don't have it
+Aguardando|En espera|Waiting
+Enviado|Enviado|Sent
+Aguardando revisão|En revisión|Under review
+Aguardando o cliente|Esperando al cliente|Waiting for the client
+Pedir de novo|Pedir de nuevo|Request again
+Situação do documento|Estado del documento|Document status
+Diga a situação de cada documento. Depois de enviar por WhatsApp ou e-mail, marque Enviado. A nossa equipe revisa e aprova.|Indique el estado de cada documento. Después de enviarlo por WhatsApp o correo, marque Enviado. Nuestro equipo revisa y aprueba.|Set the status of each document. After sending it by WhatsApp or email, choose Sent. Our team reviews and approves it.
+Marque o que você conferiu ou escolha a situação. O cliente é avisado.|Marque lo que revisó o elija el estado. Se avisa al cliente.|Check what you have reviewed or choose a status. The client is notified.
+A nossa equipe recebeu e está conferindo.|Nuestro equipo lo recibió y lo está revisando.|Our team received it and is reviewing it.
+Fale com a nossa equipe: vemos juntos como conseguir ou substituir.|Hable con nuestro equipo: vemos juntos cómo conseguirlo o reemplazarlo.|Talk to our team: we will see together how to get or replace it.
+O que o cliente precisa corrigir|Qué debe corregir el cliente|What the client needs to fix
+Ex.: a foto saiu escura, envie de novo|Ej.: la foto salió oscura, envíela de nuevo|E.g., the photo is too dark, please resend
+Documento em revisão|Documento en revisión|Document under review
+Novo envio pedido|Nuevo envío solicitado|New copy requested
+O cliente disse que enviou|El cliente dice que lo envió|The client says it was sent
+O cliente disse que não tem|El cliente dice que no lo tiene|The client says they don't have it
+{n} documento(s) que o cliente não tem|{n} documento(s) que el cliente no tiene|{n} document(s) the client does not have
+Documentos em revisão: {n}|Documentos en revisión: {n}|Documents under review: {n}
+Envie de novo|Envíelo de nuevo|Please send again
+{a} enviados, {b} em revisão, {c} que o cliente não tem|{a} enviados, {b} en revisión, {c} que el cliente no tiene|{a} sent, {b} under review, {c} the client doesn't have
+Serviços|Servicios|Services
 Todos os serviços|Todos los servicios|All services
 Seu serviço|Su servicio|Your service
 O que é|Qué es|What it is

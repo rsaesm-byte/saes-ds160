@@ -38,7 +38,9 @@ function criarNuvem(){
   async criar(dono,visto,dados){return{...linha(ver(await sb.from('rascunhos').insert({visto,dados}).select(SEM).single())),dados:{...dados,visa:visto}}},
   async gravar(id,rev,muda){const d=ver(await sb.from('rascunhos').update(muda).eq('id',id).eq('rev',rev).select(SEM));return d.length?linha(d[0]):null},
   async acompanhar(id,rev,eq){return ver(await sb.rpc('acompanhar',{p_id:id,p_rev:rev,p_dados:eq}))},
-  async avisarEnvio(id,doc,sim){return ver(await sb.rpc('avisar_envio',{p_id:id,p_doc:doc,p_sim:sim}))},
+  async marcarDoc(id,doc,st){return ver(await sb.rpc('marcar_doc',{p_id:id,p_doc:doc,p_st:st}))},
+  async modelos(){return Object.fromEntries((ver(await sb.from('modelos').select('visto,dados,rev'))||[]).map(m=>[m.visto,m]))},
+  async gravarModelo(v,rev,dados){return ver(await sb.rpc('gravar_modelo',{p_visto:v,p_rev:rev,p_dados:dados}))},
   async apagar(id){const d=ver(await sb.from('rascunhos').delete().eq('id',id).select('id'));if(!d.length)throw erro('outro')},
   async pedidos(ids){return ids.length?ver(await sb.from('pedidos').select('*').in('rascunho',ids).order('criado_em')):[]},
   async pedir(rascunho,texto){ver(await sb.from('pedidos').insert({rascunho,texto}))},
@@ -66,7 +68,7 @@ function criarDemo(){
   b={us,rs:[r(0,m,'editando',2),r(2,f1,'enviado',20),r(3,f3,'editando',190)],ps:[],ns:{},eu:null};exemplos();
   b.ps.push({id:id(),rascunho:b.rs[0].id,texto:'Oi, Mariana! Pode confirmar a data de nascimento do seu pai?',feito:false,criado_em:ag()});guarda()}
  if(!b.im){exemplos();guarda()}
- if(!b.v32){b.v32=1;const r=b.rs[0],em=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);if(r){const L=GUIA.docs(r.visto,r.dados);L[0].s='ok';L[0].em=ag();const o=L.find(d=>d.t==='opt');if(o){o.s='can';o.m='Não precisa no seu caso.';o.em=ag()}(b.ac??={})[r.id]={eq:{prazo:em(5),final:em(40),obs:'Oi! Já conferimos o seu passaporte. Agora falta a foto.',docs:L},env:{[L[1].id]:ag()},rev:1}}guarda()}
+ if(!b.v32){b.v32=1;const r=b.rs[0],em=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);if(r){const L=GUIA.docs(r.visto,r.dados);L[0].s='ok';L[0].em=ag();const o=L.find(d=>d.t==='opt');if(o){o.s='can';o.m='Não precisa no seu caso.';o.em=ag()}(b.ac??={})[r.id]={eq:{prazo:em(5),final:em(40),obs:'Oi! Já conferimos o seu passaporte. Agora falta a foto.',docs:L},env:{[L[1].id]:{s:'env',em:ag()}},rev:1}}guarda()}
  const pub=u=>u&&{id:u.id,email:u.email,nome:u.nome,papel:u.papel,idioma:u.idioma},ac=i=>(b.ac??={})[i]??={eq:null,env:{},rev:0},lin=r=>({...cp(r),acomp:cp(ac(r.id)),cliente:pub(b.us.find(u=>u.id===r.dono))}),ach=i=>b.rs.find(r=>r.id===i);
  return{nuvem:false,async sessao(){return pub(b.us.find(u=>u.id===b.eu))||null},aoRecuperar(){},
   async entrar(e,s){const u=b.us.find(u=>u.email===e.toLowerCase()&&u.senha===s);if(!u)throw erro('login');b.eu=u.id;guarda();return pub(u)},
@@ -77,7 +79,9 @@ function criarDemo(){
   async criar(dono,visto,dados){const r={id:id(),dono,visto,dados:{...cp(dados),visa:visto},situacao:'editando',rev:1,em:ag()};b.rs.push(r);guarda();return lin(r)},
   async gravar(i,rev,m){const r=ach(i);if(r.rev!==rev)return null;Object.assign(r,cp(m),{rev:rev+1,em:ag()});guarda();return lin(r)},
   async acompanhar(i,rev,eq){const x=ac(i);if(x.rev!==rev)return null;x.eq=cp(eq);x.rev++;guarda();return cp(x)},
-  async avisarEnvio(i,d,sim){const x=ac(i);if(sim)x.env[d]=ag();else delete x.env[d];guarda();return cp(x.env)},
+  async marcarDoc(i,d,st){const x=ac(i);if(st==='ag')delete x.env[d];else x.env[d]={s:st,em:ag()};guarda();return cp(x.env)},
+  async modelos(){return cp(b.mo||{})},
+  async gravarModelo(v,rev,dados){const m=(b.mo??={})[v]??={visto:v,dados:null,rev:0};if(m.rev!==rev)return null;m.dados=cp(dados);m.rev++;guarda();return cp(m)},
   async apagar(i){delete b.ac?.[i];b.rs=b.rs.filter(r=>r.id!==i);b.ps=b.ps.filter(p=>p.rascunho!==i);delete b.ns[i];guarda()},
   async pedidos(ids){return cp(b.ps.filter(p=>ids.includes(p.rascunho)))},async pedir(rascunho,texto){b.ps.push({id:id(),rascunho,texto,feito:false,criado_em:ag()});guarda()},
   async feito(i,f){b.ps.find(p=>p.id===i).feito=f;guarda()},async tirarPedido(i){b.ps=b.ps.filter(p=>p.id!==i);guarda()},
