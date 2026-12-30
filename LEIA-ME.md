@@ -227,3 +227,10 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - O que se escreve na carta não é salvo nem enviado. A carta não leva o logo da Saes, porque quem assina é outra pessoa ou empresa.
 - **Taxas** (`GUIA.GUIAS`, item `taxas`) e **tabela de renda** (`GUIA.min864`) ficam em `js/guias.js`. A tabela muda todo ano, em geral em março: atualize os dois valores.
 - O questionário compara a renda do patrocinador com a tabela e avisa a equipe quando falta.
+
+### Cartas, pastas e perguntas novas
+
+- **Carta pessoal:** cada cônjuge conta a história do casal. Ao lado de cada pergunta aparece o que ele respondeu no questionário.
+- **Autônomo:** a projeção é calculada (já ganhou no ano + valor por semana x semanas que faltam) e comparada com a tabela I-864P.
+- **Pastas do cliente:** em *Serviço e documentos*, cada documento do green card nos EUA mostra a pasta do Drive. *Baixar pastas do cliente* gera um zip com a estrutura pronta. Os nomes ficam em `PT` e `FIX`, em `js/guias.js`.
+- **Drive:** compartilhe só com o e-mail do cliente, nunca com "Qualquer pessoa com o link".

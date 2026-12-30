@@ -279,3 +279,5 @@ body.sp-on{overflow:hidden}#spl{position:fixed;inset:0;z-index:75;display:grid;j
 @page carta{size:letter;margin:0}
 @media print{#folha .cimp{page:carta}}
 #folha .av{border:0;background:none;box-shadow:none;border-radius:0;display:block;margin:0}
+
+.pst{display:block;font-size:13.5px;color:var(--cinza);margin-top:3px;overflow-wrap:anywhere}.cref{background:var(--mclaro);border-radius:8px;padding:8px 11px;white-space:pre-line}#ctchk:empty{display:none}.nota.al{background:var(--eclaro);border-color:var(--erro)}
