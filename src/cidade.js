@@ -4,6 +4,8 @@ import * as T from 'three';
 import * as C from './comum.js';import{liberdade,pedra}from'./estatua.js';import*as M from'./modelos.js';import{empire,chrysler,torreUm,caixaDagua}from'./marcos.js';
 const{V,sm,mix,clamp,mat,sorte,mt,pinta}=C;
 export const DUR=20.6;
+// nomes na tela: [segundos dentro do ato, posição em LEG, no js/app.js]
+export const LUGARES_NY=[[.1,15],[2.5,16],[5.9,17],[7.7,18],[10.4,19],[13.1,20],[17.3,21]];
 const AL=.55,AF=153.1,Z0=68,Z1=141,PZ=212,QX=9,QZ=5.2,RZ=z=>Z0+Math.round((z-Z0)/QZ)*QZ,TX=[-13,2],DK=1.5;
 const deck=z=>DK*(1-sm(54,67,z));
 const GL_DECK=`float deck(float z){return ${DK.toFixed(2)}*(1.-smoothstep(54.,67.,z));}`;
@@ -167,7 +169,7 @@ export function cidade(R,cel,fraca){const leve=cel||fraca;
  return{S,aviao:av,luz:lz,nivel(d){dens=d},pos:jt,quadro(t,cam,rel,ret){const kt=t<FIM?naS(rota(t)):t,c=t<FIM?le(PS,kt):her(K,t,1),l=t<FIM?le(LS,kt):her(K,t,2);
   const p=jt(t),q=jt(t+.05),d=q.clone().sub(p),d2=jt(t+.35).sub(jt(t+.3)),fi=sm(17.2,19.4,t);let vir=Math.atan2(d.x,d.z)-Math.atan2(d2.x,d2.z);
   // no fim a câmera se encaixa atrás do jato, na mesma posição em que o ato do aeroporto começa
-  const k=sm(16.5,18.9,t);c.lerp(p.clone().add(V(-4.4,2.5,-9.6)),k);l.lerp(p.clone().add(V(9,-1.6,15)),k);if(t<FIM){const w=.72*(1-sua((t-1.7)/3.6));if(w>0){const m=l.distanceTo(c),a=l.clone().sub(c).normalize().lerp(p.clone().sub(c).normalize(),w).normalize();l.copy(c).addScaledVector(a,m)}const s=1-sua((t+.5)/2.7);if(s>0){c.y+=46*s*s;c.z-=16*s*(1-s)+5*s;l.lerp(V(-7.5,0,16),s*.7)}}cam.position.copy(c);cam.up.set(Math.sin(rel*.7)*.004*(1-k),1,0);cam.lookAt(l);cam.updateMatrixWorld();
+  const k=sm(16.5,18.9,t);c.lerp(p.clone().add(V(-4.4,2.5,-9.6)),k);l.lerp(p.clone().add(V(9,-1.6,15)),k);if(t<FIM){const w=.72*(1-sua((t-1.7)/3.6));if(w>0){const m=l.distanceTo(c),a=l.clone().sub(c).normalize().lerp(p.clone().sub(c).normalize(),w).normalize();l.copy(c).addScaledVector(a,m)}const s=1-sua((t+.5)/2.7);if(s>0){c.y+=46*s*s;c.z-=16*s*(1-s)+5*s;l.lerp(V(-7.5,0,16),s*.7)}}if(ret&&t<3.2){const w=.52*sm(.1,1.1,t)*(1-sm(1.5,3.1,t)),m=l.distanceTo(c),a=l.clone().sub(c).normalize().lerp(V(-13,5.6,2).sub(c).normalize(),w).normalize();l.copy(c).addScaledVector(a,m)}cam.position.copy(c);cam.up.set(Math.sin(rel*.7)*.004*(1-k),1,0);cam.lookAt(l);cam.updateMatrixWorld();
   av.position.copy(p);av.rotation.order='YXZ';av.rotation.set(mix(-Math.atan2(d.y,Math.hypot(d.x,d.z))*.7,-.05,fi),mix(Math.atan2(d.x,d.z),0,fi),mix(clamp(vir*(t<6.8?1.1:2.4),t<6.8?-.2:-.45,t<6.8?.2:.45),0,fi));if(t<FIM){const a=voo(t-.12),b=voo(t+.12).sub(a),g=u=>{const x=voo(u-.2),y=voo(u+.2);return Math.atan2(y.x-x.x,y.z-x.z)};av.rotation.set(-Math.atan2(b.y,Math.hypot(b.x,b.z))*.75,Math.atan2(b.x,b.z),clamp(-(g(t+.3)-g(t-.3))/.6*.55,-.32,.32))}av.userData.estado(rel,{farol:1,gear:fi,flap:fi});
   {const b=sm(12.5,13.5,t);C.poeSombra(p,av.rotation.y,V(mix(.04,.16,b),1,-mix(1.6,2.2,b)),mix(3.3,5,b),t>15?0:-9)} // sol fixo: a sombra corre à frente do avião, na velocidade dele
   const sx=p.x-sol.x/sol.y*p.y,sz=p.z-sol.z/sol.y*p.y;{const o=t>6.8?1:1-sua((t-2.3)/1.35);av.visible=o>.01;casca.forEach(([m,b])=>{m.opacity=b*o});const lz=t>6.8?1:1-sm(1.5,2.3,t);brilhos.forEach(x=>{const b=x.userData.b||(x.userData.b=x.scale.clone());x.scale.copy(b).multiplyScalar(Math.max(lz,.001));if(lz<.01)x.visible=false})}

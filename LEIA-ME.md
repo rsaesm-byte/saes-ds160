@@ -36,13 +36,13 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 Roda em tela cheia a cada carregamento. A saída alterna a cada abertura, e cada cidade tem o seu destino:
 
 - **São Paulo (Guarulhos) → Boston.** Um dia inteiro em Massachusetts: manhã em Nantucket, Martha's Vineyard e Cape Cod, tarde de outono nos Berkshires com o museu regional, noite de lua cheia em Salem Witch Village. A câmera entra na Lost Library, com livros voando, e sai no pátio de Harvard ao amanhecer. Depois vêm o rio Charles, o Boston Common com a cúpula dourada e os barcos-cisne, Faneuil Hall, Quincy Market e o pouso no aeroporto Logan. O nome de cada lugar aparece na tela.
-- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Arcos da Lapa e Maracanã na decolagem. Depois o voo vai até o Cristo Redentor, em uma curva só, sempre para o mesmo lado, cruza na frente da estátua e sai sobre a enseada. Estátua da Liberdade, ponte, avenida e Central Park na chegada.
+- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Arcos da Lapa e Maracanã na decolagem. Depois o voo vai até o Cristo Redentor, em uma curva só, sempre para o mesmo lado, cruza na frente da estátua, com asas-delta, helicóptero, drone e flashes no mirante, sai para o mar aberto e atravessa as nuvens. O nome de cada lugar aparece na tela, no Rio e em Nova York. Estátua da Liberdade, ponte, avenida e Central Park na chegada.
 
 A sombra do avião corre pelo chão, pela água e pelas copas, da decolagem ao pouso. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo.
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
-**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 51 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
+**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 53 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
 
 ## Explicação e foto
 

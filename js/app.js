@@ -23,7 +23,7 @@ let virou='',deOnde=0;const LGS=['pt','es','en'];
 const chave=(id,nome,n,ops)=>`<div class="idi ${id}${virou===id?' virou':''}" style="--n:${n};--de:${deOnde}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma',{pt:'Idioma',es:'Idioma',en:'Language'}[lg],LGS.indexOf(lg),[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es'],['en',lg==='en','English',BAND.en+'<b>English</b>','en']]);
 // a saída alterna: São Paulo pousa em Boston, Rio de Janeiro pousa em Nova York. Toda visita abre na Light. A Full só toca quando a pessoa pede
-let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20261230.0040';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20261230.0101';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const btFull=()=>`<button class="vfull" data-a="full">${h('Versão full da animação')}</button>`;
 const btUpd=()=>`<button class="updb ${UP.v?'nova':''}" data-a="upd" id="upd">${GIRA}<b>${h(UP.v?'Nova versão':'Atualizar')}</b></button>`,barra=()=>`<div class="barra">${btUpd()}${btIdi()}</div>`;
 const NAS={'Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Present':'Até hoje','D/S':'D/S (sem data)','By birth':'Por nascimento','Do not have I-20 yet':'Ainda não tenho o I-20'};
@@ -44,11 +44,13 @@ let eu=null,tela='',modo='cliente',aba='entrar',ani=null;
 /* ── abertura e entrada ──
    O globo da abertura não some: ele encolhe até virar a janela do portal de login.
    A janela desliza e cobre um dos lados: cliente à esquerda, equipe à direita. */
-const LEG=['Do Brasil para o mundo','Português, español, English','Estudar, conhecer, viver outra cultura','Estados Unidos','Nantucket','Martha’s Vineyard','Cape Cod','Berkshires','Salem','Harvard University','Boston Common','Faneuil Hall & Quincy Market','Cristo Redentor'];
+const LEG=['Do Brasil para o mundo','Português, español, English','Estudar, conhecer, viver outra cultura','Estados Unidos','Nantucket','Martha’s Vineyard','Cape Cod','Berkshires','Salem','Harvard University','Boston Common','Faneuil Hall & Quincy Market','Cristo Redentor','Maracanã','Ilhas Cagarras','Estátua da Liberdade','Ponte do Brooklyn','One World Trade Center','Broadway','Midtown Manhattan','Central Park','Manhattan'];
 const POUCO=matchMedia('(prefers-reduced-motion:reduce)');
 let kP=0,pP=0,anim=0,capa=null;                      // kP: abertura do portal (0 a 1); pP: lado (0 cliente, 1 equipe)
 const estreita=()=>innerWidth<860;
 const suave=x=>x<.5?16*x**5:1-(-2*x+2)**5/2,mis=(a,b,t)=>a+(b-a)*t;
+// nomes próprios ficam no original; estes têm tradução
+const nomeL=i=>i<4||i>13&&i<17?t(LEG[i]):LEG[i];
 function alvo(p){if(estreita()){const h=Math.round(Math.min(innerHeight*.36,330)),g=Math.sin(Math.PI*p)*16;return{x:g,y:g,w:innerWidth-2*g,h:h-2*g,r:g*2}}
  const q=$('.portal')?.getBoundingClientRect();if(!q)return{x:0,y:0,w:innerWidth,h:innerHeight,r:0};const m=q.width/2,e=Math.sin(Math.PI*p)*70;return{x:q.left+10+(1-p)*m-e*(1-p),y:q.top+10,w:m-20+e,h:q.height-20,r:20}}
 function posiciona(){if(tela!=='entrada')return;const a=alvo(pP),k=kP,x=mis(0,a.x,k),y=mis(0,a.y,k),w=mis(innerWidth,a.w,k),q=mis(innerHeight,a.h,k),r=a.r*Math.min(1,k*3);
@@ -60,7 +62,7 @@ const acorda=()=>document.querySelectorAll('.lado').forEach(l=>l.inert=l.dataset
 let perdas=0;
 function abrirCena(direto){let eu_=null;if(ani)return;const cl=()=>document.querySelector('.intro')?.remove(),cheia=!direto&&!light;
  if(cheia&&!window.Completa){traz('completa').catch(()=>{light=true}).then(()=>{if(!tela&&!ani)abrirCena(false)});return}
- try{cena.classList.toggle('some',direto);ani=(cheia?Completa:Abertura).start(cena,{direto,saida:Espera.saida,leve:light,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<LEG.length){const x=document.createElement('p');x.textContent=i<4?t(LEG[i]):LEG[i];x.dataset.i=i;p.prepend(x)}},
+ try{cena.classList.toggle('some',direto);ani=(cheia?Completa:Abertura).start(cena,{direto,saida:Espera.saida,leve:light,parado:POUCO.matches,onPerda:()=>{cl();const n=perdas++;setTimeout(()=>{if(ani!==eu_)return;ani=null;cena.replaceChildren();if(tela&&tela!=='entrada'){cena.hidden=true;return}if(n<2)abrirCena(true);if(tela!=='entrada'){kP=1;if(eu)abrePortal();else entrada()}},700)},onCarga:c=>window.Espera?.progresso(c),onCaption:i=>{const p=$('.intro');if(!p)return;Espera.sai();p.querySelector('p')?.remove();if(i>=0&&i<LEG.length){const x=document.createElement('p');x.textContent=nomeL(i);x.dataset.i=i;p.prepend(x)}},
   onEnd:()=>{cl();Espera.sai(true);if(!tela)abrePortal()}});window.__ani=ani;eu_=ani;ani.pronto.then(()=>{if(ani===eu_){cena.classList.remove('some');posiciona()}})}catch(e){ani=null;cl();Espera.sai(true);if(!tela){kP=1;entrada()}}}
 function abrePortal(){if(eu){fecharCena();eu.papel==='equipe'?painel():cliente();return}kP=0;pP=modo==='equipe'?1:0;entrada();tween(light?1300:1700,x=>kP=x,()=>ani?.nitido())}
 const fecharCena=()=>{cancelAnimationFrame(anim);ani?.dispose();ani=null;capa?.remove();capa=null;cena.hidden=true;cena.style.clipPath='none'};
@@ -559,7 +561,7 @@ const copiar=async v=>{try{await navigator.clipboard.writeText(v);aviso(t('Copia
 
 /* ── ações ── */
 const redesenha=()=>({entrada,cliente:pintaCliente,serv:pintaServ,form:()=>formulario(true),painel:pintaPainel,detalhe:pintaDet,modelos:pintaMod,leitura:casa,foto:telaFoto,apoio:telaApoio,treino:telaTreino}[tela]||inicioTxt)();
-const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro [data-a=pular]');if(s)s.textContent=t('Pular abertura');const f=$('.intro .vfull');if(f)f.textContent=t('Versão full da animação');const p=$('.intro p');if(p)p.textContent=t(LEG[p.dataset.i])};
+const inicioTxt=()=>{Espera.idioma(lg);const b=$('.barra');if(b)b.innerHTML=btIdi();const s=$('.intro [data-a=pular]');if(s)s.textContent=t('Pular abertura');const f=$('.intro .vfull');if(f)f.textContent=t('Versão full da animação');const p=$('.intro p');if(p)p.textContent=nomeL(+p.dataset.i)};
 const A={
  spl(){spAbre()},splf(){spFecha()},splr(b){return spRoda(+b.dataset.v)},splm(b){const i=$('#spi');i.value=b.dataset.v+(b.dataset.v?' ':'')+i.value.replace(/^[>=?]\s*/,'');SP.i=0;spPinta();i.focus()},
  serv(b){SVC=b.dataset.v;if(b.dataset.id)RS[SVC]=b.dataset.id;history.pushState({v:'serv',s:SVC},'');pintaServ();scrollTo(0,0)},

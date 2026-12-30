@@ -377,7 +377,7 @@ DS.PAGES.forEach(p=>{p.t&&(EN[p.pt]??=cl(p.t));L(p.f)});DS.SEC.forEach(p=>EN[p.p
 "Não foi possível concluir. Tente de novo em instantes.":"Something went wrong. Try again in a moment.",
 "com pendências":"with missing items",
 "não preenchida":"not filled in",
-"Do Brasil para o mundo":"From Brazil to the world",
+"Ilhas Cagarras":"Cagarras Islands","Estátua da Liberdade":"Statue of Liberty","Ponte do Brooklyn":"Brooklyn Bridge","Do Brasil para o mundo":"From Brazil to the world",
 "Português, español, English":"Português, español, English",
 "Estudar, conhecer, viver outra cultura":"Study, explore, live another culture",
 "Estados Unidos":"United States",
