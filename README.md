@@ -96,7 +96,7 @@ No painel, a coluna *Prazo* e o filtro *Com prazo perto* mostram quem precisa de
 
 ### Documentos oficiais
 
-As listas padrão seguem as páginas do USCIS (I-485, I-130, I-864, I-751 e N-400) e do Department of State (visitante, estudante, documentos civis e consulado do Rio), conferidas em 29/12/2026. Cada documento tem grupo, orientação e tradução para espanhol e inglês. Muitos só aparecem conforme as respostas: divórcio, corte, J-1, segundo sponsor, viagem longa, multas, filhos. Os links das fontes ficam no fim de cada checklist: confira de novo antes de cada envio. Para mudar o padrão, edite `js/checklists.js`.
+As listas padrão seguem as páginas do USCIS (I-485, I-130, I-864, I-751 e N-400) e do Department of State (visitante, estudante, documentos civis e consulado do Rio), conferidas em 30/12/2026. Cada documento tem grupo, orientação e tradução para espanhol e inglês. Muitos só aparecem conforme as respostas: divórcio, corte, J-1, segundo sponsor, viagem longa, multas, filhos. Os links das fontes ficam no fim de cada checklist: confira de novo antes de cada envio. Para mudar o padrão, edite `js/checklists.js`.
 
 ### Aprovado e recusado
 
@@ -217,7 +217,7 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - **Próximo passo** mostra ao cliente uma coisa de cada vez.
 - **Calendário:** o botão baixa um arquivo .ics com as datas. O arquivo da equipe leva o nome do cliente e pode ser lido por quem o abrir.
 - **Histórico** mostra quem da equipe abriu ou mudou o caso. Na nuvem, o próprio banco grava, e só a equipe lê.
-- **O que mudou nas regras** está em `js/etapas.js` (`GUIA.NOVO`), conferido em 29/12/2026. Revise antes de cada envio.
+- **O que mudou nas regras** está em `js/etapas.js` (`GUIA.NOVO`), conferido em 30/12/2026. Revise antes de cada envio.
 - O banco não mudou nesta versão: não é preciso rodar o SQL de novo.
 
 ## Guias e modelos de carta
