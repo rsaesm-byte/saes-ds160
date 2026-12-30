@@ -268,3 +268,14 @@ body.sp-on{overflow:hidden}#spl{position:fixed;inset:0;z-index:75;display:grid;j
 /* tablet: bandeiras sem nome e botões que não encolhem */
 @media(min-width:701px) and (max-width:1060px){.topo>*{flex:none}.topo .meio{flex:1}.topo .idi b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.topo .idi button{padding:4px 11px}}
 @media(min-width:701px) and (max-width:800px){.topo #sinc{font-size:0;gap:0;padding:6px 12px}.topo{gap:7px}}
+
+/* guias e cartas */
+.gcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin:12px 0 26px}.gcs button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;border:1px solid var(--linha);border-radius:14px;background:#fff;color:var(--tinta);padding:15px 17px;font-weight:400;white-space:normal}.gcs button:hover{border-color:var(--verde);background:var(--mclaro)}.gcs b{color:var(--verde);font-weight:600}.gcs span{font-size:14.5px;color:var(--cinza)}.gcs .ca{border-left:5px solid var(--ouro)}
+.gsv{margin:10px 0 4px;gap:8px}.gsv button{padding:7px 15px}.gsv [aria-pressed=true]{background:var(--verde);color:#fff}.guias [aria-current]{color:var(--verde);border-bottom-color:var(--ouro)}
+.guia1 h3{margin:22px 0 6px}.guia1 .lead{margin:4px 0 0}.fon{margin-top:22px}.fon a{display:inline-block;padding:4px 0;margin-right:14px}
+.cduas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}.ccp{margin-bottom:16px}.ccp label{display:block;font-weight:500;margin-bottom:5px}.ccp input,.ccp select,.ccp textarea{width:100%;margin:0}.ccp .p{display:block;margin-top:4px}.cprev{position:sticky;top:84px}.papel{border:1px solid var(--linha);background:#fff;font:15px/1.55 Georgia,"Times New Roman",serif;color:#1d2426;white-space:pre-wrap;overflow-wrap:anywhere;padding:26px 24px;margin:10px 0 16px;max-height:62vh;overflow:auto}.papel mark{background:#fbe3b4;color:#5b3d00;border-radius:4px;padding:0 4px}
+#folha .cimp{width:216mm;padding:25mm;box-sizing:border-box;font:12pt/1.45 Georgia,"Times New Roman",serif;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#000}#folha .gi{padding:1.2mm 0 1.2mm 5mm;position:relative}#folha .gi::before{content:"";position:absolute;left:1mm;top:3.1mm;width:1.7mm;height:1.7mm;border-radius:50%;background:#E2AE53}
+@media(max-width:900px){.cduas{grid-template-columns:minmax(0,1fr)}.cprev{position:static}.papel{max-height:none;padding:18px 16px}}
+@page carta{size:letter;margin:0}
+@media print{#folha .cimp{page:carta}}
+#folha .av{border:0;background:none;box-shadow:none;border-radius:0;display:block;margin:0}

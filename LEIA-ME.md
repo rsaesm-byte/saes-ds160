@@ -162,6 +162,7 @@ Quando sai uma versão, quem está com o sistema aberto, inclusive na tela de en
 | `src/curva.py` | calcula a curva do voo no Rio |
 | `js/checklists.js` | documentos oficiais de cada serviço e fontes |
 | `js/caso.js` | resumo do caso e cálculo do Tier |
+| `js/guias.js` | guias do green card, modelos de carta e tabela I-864P |
 | `js/etapas.js` | etapas do caso, regras recentes, dicas de 2026 e calendário |
 | `js/servicos.js` | página de cada serviço, etapas, lista inicial de documentos |
 | `versao.json`, `js/versao.js` | número da versão, usado no aviso de atualização |
@@ -218,3 +219,11 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - **Histórico** mostra quem da equipe abriu ou mudou o caso. Na nuvem, o próprio banco grava, e só a equipe lê.
 - **O que mudou nas regras** está em `js/etapas.js` (`GUIA.NOVO`), conferido em 29/12/2026. Revise antes de cada envio.
 - O banco não mudou nesta versão: não é preciso rodar o SQL de novo.
+
+## Guias e modelos de carta
+
+- Dez guias curtos para o green card: provas do casamento, certidões, renda e I-864, exame médico, permissão de trabalho, viagem, taxas, depois do envio, entrevista e Social Security. Cada um tem PDF e links oficiais, conferidos em 30/12/2026.
+- Oito cartas: quem conhece o casal, empregador, patrocinador autônomo, empresa contratante, referência profissional, contato de emergência, dono do imóvel e declaração do tradutor. A pessoa preenche e a carta sai em inglês, para imprimir, copiar ou abrir no Word.
+- O que se escreve na carta não é salvo nem enviado. A carta não leva o logo da Saes, porque quem assina é outra pessoa ou empresa.
+- **Taxas** (`GUIA.GUIAS`, item `taxas`) e **tabela de renda** (`GUIA.min864`) ficam em `js/guias.js`. A tabela muda todo ano, em geral em março: atualize os dois valores.
+- O questionário compara a renda do patrocinador com a tabela e avisa a equipe quando falta.
