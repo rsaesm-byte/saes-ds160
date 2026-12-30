@@ -39,19 +39,15 @@ const I20=['I-20 e taxa SEVIS|I-20 y tasa SEVIS|I-20 and SEVIS fee','A escola em
 GUIA.ETAPAS={B2:visto([]),F1:visto([I20]),F2:visto([I20b]),...Object.fromEntries(['AOS','IV','ROC','NAT'].map(k=>[k,GUIA.SERV[k].passos]))};
 /* lista inicial de documentos, montada pelas respostas. A equipe pode mudar tudo depois. */
 const cod=n=>{let k=5381;for(let i=0;i<n.length;i++)k=(k*33^n.charCodeAt(i))>>>0;return'd'+k.toString(36)};
-const padrao=(v,D={})=>{const F='Foto 5 x 5 cm, fundo branco, tirada há menos de seis meses',im=!!DS.LISTA[v],a=im?DS.LISTA[v](D).map(([i,n])=>({id:'l'+i,n,t:'req'})):[...DS.VISA[v].docs.map((n,i)=>({id:'v'+i,n,t:/^Tratamento/.test(n)?'opt':'req'})).filter(d=>!/nós geramos/.test(d.n)),{id:'foto',n:F,t:'req'}];
- const o=im?OP[v].map((n,i)=>({id:'o'+i,n,t:'opt'})):GUIA.itens({...D,visa:v}).map(x=>({id:'g_'+x.k,n:x.n,t:'opt'}));return[...a,...o].map(x=>({s:'pend',...x,id:cod(x.n)}))};
+const padrao=(v,D={})=>{const L=GUIA.CHECK[v].filter(d=>d.w(D)).map(d=>({n:d.n,o:d.o,g:d.g,t:d.t})),tem=new Set(L.map(d=>d.n));
+ if(!DS.LISTA[v])for(const x of GUIA.itens({...D,visa:v}))if(!tem.has(x.n)){tem.add(x.n);L.push({n:x.n,g:'vi',t:'opt'})}
+ return L.map(x=>({s:'pend',...x,id:cod(x.n)}))};
 /* checklist de cada serviço, editado pela equipe em Checklists por serviço. Sem edição, vale a lista padrão.
    resp: soma os documentos que dependem das respostas do cliente e tira os que não se aplicam a ele */
 GUIA.MOD={};GUIA.padrao=padrao;
 GUIA.modelo=v=>GUIA.MOD[v]?.dados||{docs:padrao(v).map(({s,...d})=>d),resp:true};
 GUIA.docs=(v,D)=>{const m=GUIA.MOD[v]?.dados;if(!m)return padrao(v,D||{});let L=m.docs.map(d=>({...d,s:'pend'}));if(D&&m.resp){const base=new Set(padrao(v).map(d=>d.id)),dele=padrao(v,D),tem=new Set(dele.map(d=>d.id)),ja=new Set(L.map(d=>d.id));L=[...L.filter(d=>!base.has(d.id)||tem.has(d.id)),...dele.filter(d=>!base.has(d.id)&&!ja.has(d.id))]}return L};
 X('Foto 5 x 5 cm, fundo branco, tirada há menos de seis meses|Foto 5 x 5 cm, fondo blanco, tomada hace menos de seis meses|2 x 2 inch photo, white background, taken within the last six months');
-const OP={AOS:['Contas de casa nos dois nomes|Cuentas de la casa a nombre de ambos|Household bills in both names','Seguro de saúde, carro ou vida com o cônjuge|Seguro de salud, auto o vida con el cónyuge|Health, car or life insurance with your spouse','Declarações de parentes e amigos que conhecem o casal|Declaraciones de familiares y amigos que conocen a la pareja|Statements from relatives and friends who know the couple','Certidão de nascimento dos filhos em comum|Acta de nacimiento de los hijos en común|Birth certificates of children together'],
-IV:['Diplomas e comprovantes de trabalho|Diplomas y comprobantes de trabajo|Diplomas and proof of employment','Conversas, viagens e visitas do casal|Conversaciones, viajes y visitas de la pareja|Messages, trips and visits as a couple','Certificado militar|Certificado militar|Military record'],
-ROC:['Certidão de nascimento dos filhos em comum|Acta de nacimiento de los hijos en común|Birth certificates of children together','Contas de casa nos dois nomes|Cuentas de la casa a nombre de ambos|Household bills in both names','Cartões, financiamentos e carros nos dois nomes|Tarjetas, préstamos y autos a nombre de ambos|Cards, loans and cars in both names'],
-NAT:['Social Security e carteira de motorista|Social Security y licencia de conducir|Social Security card and driver\'s license','Comprovantes de pensão alimentícia em dia|Comprobantes de pensión alimenticia al día|Proof that child support is current','Certidões de divórcio ou óbito de casamentos anteriores|Actas de divorcio o defunción de matrimonios anteriores|Divorce decrees or death certificates from prior marriages','Registro do Selective Service|Registro del Selective Service|Selective Service registration']};
-for(const k in OP)OP[k]=OP[k].map(X);
 /* textos das telas */
 `Checklists por serviço|Listas por servicio|Checklists by service
 Defina os documentos de cada serviço. Clientes novos já entram com esta lista.|Defina los documentos de cada servicio. Los clientes nuevos ya entran con esta lista.|Set the documents for each service. New clients start with this list.
@@ -99,6 +95,14 @@ Enviado|Enviado|Sent
 Aguardando revisão|En revisión|Under review
 Aguardando o cliente|Esperando al cliente|Waiting for the client
 Pedir de novo|Pedir de nuevo|Request again
+Recusado, pedir de novo|Rechazado, pedir de nuevo|Rejected, request again
+Documento recusado|Documento rechazado|Document rejected
+Recusar e avisar o cliente|Rechazar y avisar al cliente|Reject and notify the client
+Documento recusado: {x}|Documento rechazado: {x}|Document rejected: {x}
+Motivo: {x}|Motivo: {x}|Reason: {x}
+Ver documentos|Ver documentos|View documents
+Ouvir aprovado|Oír aprobado|Play approved
+Ouvir recusado|Oír rechazado|Play rejected
 Situação do documento|Estado del documento|Document status
 Diga a situação de cada documento. Depois de enviar por WhatsApp ou e-mail, marque Enviado. A nossa equipe revisa e aprova.|Indique el estado de cada documento. Después de enviarlo por WhatsApp o correo, marque Enviado. Nuestro equipo revisa y aprueba.|Set the status of each document. After sending it by WhatsApp or email, choose Sent. Our team reviews and approves it.
 Marque o que você conferiu ou escolha a situação. O cliente é avisado.|Marque lo que revisó o elija el estado. Se avisa al cliente.|Check what you have reviewed or choose a status. The client is notified.

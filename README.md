@@ -88,11 +88,29 @@ A equipe controla tudo no painel, em *Serviço e documentos*: define as datas, e
 
 No painel, *Checklists por serviço* (ou Ctrl + K) abre o modelo de cada pedido. Dá para adicionar, renomear, apagar, arrastar para mudar a ordem, marcar como obrigatório e escrever instrução e nome em espanhol e inglês. *Voltar à lista padrão* desfaz tudo. Ao salvar, o sistema oferece aplicar aos clientes em andamento, e o que já foi enviado ou aprovado é mantido.
 
-Para um caso só, abra o cliente e use *Editar a lista deste cliente*. *Pedir de novo* devolve o documento com o motivo, e o cliente recebe um aviso.
+Para um caso só, abra o cliente e use *Editar a lista deste cliente*. *Recusado, pedir de novo* devolve o documento com o motivo, e o cliente recebe um aviso.
 
-Já usa o Supabase? Rode `sql/supabase.sql` de novo antes de usar os checklists.
+Já usa o Supabase? Rode `sql/supabase.sql` de novo antes de usar os checklists e os Tiers.
 
 No painel, a coluna *Prazo* e o filtro *Com prazo perto* mostram quem precisa de atenção. Textos em `js/servicos.js`.
+
+### Documentos oficiais
+
+As listas padrão seguem as páginas do USCIS (I-485, I-130, I-864, I-751 e N-400) e do Department of State (visitante, estudante, documentos civis e consulado do Rio), conferidas em 29/12/2026. Cada documento tem grupo, orientação e tradução para espanhol e inglês. Muitos só aparecem conforme as respostas: divórcio, corte, J-1, segundo sponsor, viagem longa, multas, filhos. Os links das fontes ficam no fim de cada checklist: confira de novo antes de cada envio. Para mudar o padrão, edite `js/checklists.js`.
+
+### Aprovado e recusado
+
+Quando a equipe aprova ou recusa um documento, o cliente vê um cartão na tela e ouve um som próprio, com menos de um segundo: carimbo com brilho para aprovado, duas batidas que descem para recusado. Com o sistema fechado, ele vê e ouve na próxima vez que entrar.
+
+## Cartão do cliente e Tier
+
+O painel abre em *Cartões* (ou *Lista*). Cada cartão mostra o prazo do cliente, a janela para aplicar, se já aplicou, negativa, corte, divórcio e sponsor. A aba *Resumo*, dentro do cliente, traz também polícia, entrada, status, impostos, viagens e passaporte.
+
+Há dois Tiers, e só a equipe vê os dois:
+- **Complexidade do caso:** calculada pelas respostas, com o motivo ao lado. A equipe pode mudar.
+- **Plano contratado:** a equipe escolhe.
+
+Em *Configurações*, mude nome, emoji e cor, e crie ou apague planos. As regras do cálculo ficam em `js/caso.js`. Não é avaliação jurídica: casos com alerta vão para um advogado de imigração.
 
 ## Busca rápida (Ctrl + K)
 
@@ -142,6 +160,8 @@ Quando sai uma versão, quem está com o sistema aberto, inclusive na tela de en
 | `js/busca.js` | busca rápida: contas, datas e prazos de imigração |
 | `js/cristo.js` | escultura do Cristo, gerada por `src/cristo.py` |
 | `src/curva.py` | calcula a curva do voo no Rio |
+| `js/checklists.js` | documentos oficiais de cada serviço e fontes |
+| `js/caso.js` | resumo do caso e cálculo do Tier |
 | `js/servicos.js` | página de cada serviço, etapas, lista inicial de documentos |
 | `versao.json`, `js/versao.js` | número da versão, usado no aviso de atualização |
 | `js/config.js` | chave única, logo, contatos |
@@ -172,6 +192,7 @@ Para mudar a abertura: `npm i three esbuild` e depois
 | No aparelho | O que ainda não subiu fica cifrado (AES-256-GCM) e a chave é destruída ao sair |
 | Sessão | Equipe sai sozinha após 15 minutos sem uso. Cliente, após 30, se não marcou para continuar conectado |
 | Prazos e documentos | Só a equipe altera. O cliente lê os dele e só marca *Não tenho*, *Aguardando* ou *Enviado*; o banco recusa aprovação e mudança de checklist |
+| Tier e plano | Só a equipe lê e altera. O cliente não tem acesso |
 | Registro | A tabela `acessos` guarda quem da equipe abriu, alterou ou excluiu cada rascunho, e quando |
 
 Faça uma vez, ao ligar o Supabase:

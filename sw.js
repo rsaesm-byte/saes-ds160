@@ -1,5 +1,5 @@
 // Rede primeiro: sempre pega a versão nova. Sem internet, abre a última cópia. Nunca guarda dados de clientes.
-const V='saes-ds160-20261230.0109';
+const V='saes-ds160-20261230.0142';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('saes-ds160')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.endsWith('versao.json')||u.origin!==location.origin)return;

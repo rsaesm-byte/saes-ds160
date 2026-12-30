@@ -170,6 +170,24 @@ declare m public.modelos; begin
   if m.visto is null then return null; end if;                    -- outro colaborador salvou antes
   return jsonb_build_object('visto', m.visto, 'dados', m.dados, 'rev', m.rev);
 end $$;
+-- Só a equipe vê e altera: plano contratado e nível do caso (Tier). O cliente não tem acesso a estas tabelas.
+create table if not exists public.fichas (
+  rascunho uuid primary key references public.rascunhos(id) on delete cascade, plano text check (length(plano) <= 40), nivel smallint check (nivel between 1 and 3),
+  por uuid default auth.uid() references auth.users(id) on delete set null, atualizado_em timestamptz not null default now());
+create table if not exists public.ajustes (
+  chave text primary key check (chave in ('tiers')), dados jsonb, rev integer not null default 0,
+  por uuid references auth.users(id) on delete set null, atualizado_em timestamptz not null default now());
+create or replace function public.gravar_ajuste(p_chave text, p_rev integer, p_dados jsonb) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare m public.ajustes; begin
+  if not public.eh_equipe() then raise exception 'somente a equipe' using errcode = '42501'; end if;
+  if p_dados is not null and (jsonb_typeof(p_dados) <> 'object' or octet_length(p_dados::text) > 20000) then raise exception 'dados invalidos'; end if;
+  insert into public.ajustes (chave) values (p_chave) on conflict do nothing;
+  update public.ajustes set dados = p_dados, rev = rev + 1, por = (select auth.uid()), atualizado_em = now() where chave = p_chave and rev = p_rev returning * into m;
+  if m.chave is null then return null; end if;
+  return jsonb_build_object('dados', m.dados, 'rev', m.rev);
+end $$;
+revoke execute on function public.gravar_ajuste(text, integer, jsonb) from public, anon;
+grant execute on function public.gravar_ajuste(text, integer, jsonb) to authenticated;
 revoke execute on function public.acompanhar(uuid, integer, jsonb), public.marcar_doc(uuid, text, text), public.gravar_modelo(text, integer, jsonb) from public, anon;
 grant execute on function public.acompanhar(uuid, integer, jsonb), public.marcar_doc(uuid, text, text), public.gravar_modelo(text, integer, jsonb) to authenticated;
 
@@ -214,8 +232,10 @@ alter table public.notas enable row level security;
 alter table public.acessos enable row level security;
 alter table public.acompanha enable row level security;
 alter table public.modelos enable row level security;
+alter table public.fichas enable row level security;
+alter table public.ajustes enable row level security;
 
-revoke all on public.perfis, public.rascunhos, public.pedidos, public.notas, public.acessos, public.acompanha, public.modelos from anon, authenticated;
+revoke all on public.perfis, public.rascunhos, public.pedidos, public.notas, public.acessos, public.acompanha, public.modelos, public.fichas, public.ajustes from anon, authenticated;
 grant select on public.perfis to authenticated;
 grant update (nome, idioma) on public.perfis to authenticated;   -- "papel" fica de fora de propósito
 grant select, delete, insert (visto, dados), update (dados, situacao) on public.rascunhos to authenticated;
@@ -239,6 +259,10 @@ drop policy if exists criar on public.pedidos;     create policy criar on public
 drop policy if exists mudar on public.pedidos;     create policy mudar on public.pedidos for update to authenticated using ((select public.eh_equipe()) or exists (select 1 from public.rascunhos r where r.id = rascunho and r.dono = (select auth.uid())));
 drop policy if exists apagar on public.pedidos;    create policy apagar on public.pedidos for delete to authenticated using ((select public.eh_equipe()));
 drop policy if exists ver on public.acompanha;     create policy ver on public.acompanha for select to authenticated using ((select public.eh_equipe()) or exists (select 1 from public.rascunhos r where r.id = rascunho and r.dono = (select auth.uid())));
+grant select on public.fichas, public.ajustes to authenticated;
+grant insert (rascunho, plano, nivel, por, atualizado_em), update (plano, nivel, por, atualizado_em) on public.fichas to authenticated;
+drop policy if exists equipe on public.fichas;    create policy equipe on public.fichas for all to authenticated using ((select public.eh_equipe())) with check ((select public.eh_equipe()) and por = (select auth.uid()));
+drop policy if exists ver on public.ajustes;      create policy ver on public.ajustes for select to authenticated using ((select public.eh_equipe()));
 drop policy if exists ver on public.modelos;       create policy ver on public.modelos for select to authenticated using (true);
 drop policy if exists ver on public.acessos;       create policy ver on public.acessos for select to authenticated using ((select public.eh_equipe()));
 drop policy if exists equipe on public.notas;      create policy equipe on public.notas for all to authenticated using ((select public.eh_equipe())) with check ((select public.eh_equipe()));
