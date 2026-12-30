@@ -234,6 +234,14 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - Os que dependem das respostas ficam em `QUANDO`, com o motivo. A equipe vê todos em *Checklists por serviço* > *Documentos que entram conforme as respostas*.
 - Cliente e equipe veem a pasta do Drive de cada documento.
 
+### Green card pelo consulado (DS-260) e remoção de condições (I-751)
+
+- As duas listas também têm um item por documento, com a pasta do Drive: `IVT` e `ROCT`, em `js/checklists.js`. No I-751 as pastas são BENEFICIARY, PARTNER e DOCUMENTS TOGETHER, como a equipe já usa.
+- **Consular:** o formulário começa perguntando em que ponto está o I-130. Se ainda não foi enviado, aparecem os dados do peticionário e a história contada por ele. Todo casal responde sobre visitas, ligações e ajuda financeira.
+- **I-751:** entraram viagens desde o green card, o que o casal não tem em conjunto, melhor horário de contato e perguntas para a equipe saber antes do oficial.
+- **Guias novos:** oito do consular e três do I-751, em `js/guias.js`. Treino próprio para a entrevista no consulado em `CONSUL`, em `js/imigracao.js`.
+- **Segurança da pessoa:** em caso de violência, o sistema orienta a não escrever detalhes em conta ou pasta que o cônjuge abre. Não peça boletim nem laudo por ali.
+
 ### Cartas, pastas e perguntas novas
 
 - **Carta pessoal:** cada cônjuge conta a história do casal. Ao lado de cada pergunta aparece o que ele respondeu no questionário.
