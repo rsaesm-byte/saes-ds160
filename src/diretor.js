@@ -7,7 +7,7 @@ const XF=.75,cheia=(DUR,E=0)=>{const T1=4.05+E,T2=9.75+E,TC=T2+DUR,T3=TC+7;retur
 /* Fusão entre a cidade e o aeroporto: as duas cenas correm juntas, com o avião no mesmo ponto da tela.
    A cidade já ficou para trás e só há água à frente; o porto surge aos poucos dentro da névoa. */
 const fusao=()=>{const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{q:{value:null},k:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RUIDO+'varying vec2 v;uniform sampler2D q;uniform float k,a;void main(){float f=fbm(vec2(v.x*a*1.6,v.y*3.2)+vec2(k*.5,2.));gl_FragColor=vec4(texture2D(q,v).rgb,1.-smoothstep(f*.42,f*.42+.58,k));}'}),s=new T.Scene(),o=new T.Mesh(new T.PlaneGeometry(2,2),m);o.frustumCulled=false;s.add(o);return{s,m,x:null}};
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=20261230.0101';s.onload=ok;s.onerror=no;document.head.append(s)});
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=20261230.0109';s.onload=ok;s.onerror=no;document.head.append(s)});
 // imagens da Terra: pela rede vêm como arquivos e são decodificadas fora da linha principal; em file:// o navegador exige o formato embutido
 const imagem=async p=>{const m=await createImageBitmap(await p,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new T.Texture(m);t.flipY=false;t.needsUpdate=true;return t};
 // em rede lenta o voo começa com a Terra pequena; a grande entra assim que chega
@@ -29,14 +29,17 @@ export const cria=(ROTAS={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},o
  // ângulo de visão: em tela de pé abre o bastante para nada importante ficar fora dos lados
  const angulo=(q,k=1)=>{const a=cam.aspect,f=a>=.8?38:q==='G'?54:54+(Math.min(76,Math.atan(Math.tan(.335)/a)*114.6)-54)*k;if(Math.abs(f-cam.fov)>1e-3){cam.fov=f;cam.updateProjectionMatrix()}};
  const cenas={
-  A(tt,rel,ret){lim(.2,1400);angulo('A',1-sm(2.4+EX,3.3+EX,tt));R.toneMappingExposure=.95;A.quadro(Math.min(tt,T1+.7),cam,rel,ret);return A},
+  A(tt,rel,ret){
+   // o avião termina a subida na mesma pose que terá no globo: posição, tamanho e inclinação na tela
+   let pose=null;if(A.encaixe&&G&&tt>T1-3.1){cenas.G(Math.max(tt,T1-.55),rel);const v=G.aviao;v.updateMatrixWorld(true);cam.updateMatrixWorld();const e=v.getWorldScale(new T.Vector3()).x,m=cam.matrixWorld.clone().invert().multiply(v.matrixWorld),p=new T.Vector3(),q=new T.Quaternion();m.decompose(p,q,new T.Vector3());pose={p:p.divideScalar(e),q,k:sm(T1-3,T1-.62,tt)}}
+   lim(.2,1400);angulo('A',1-sm(2.4+EX,3.3+EX,tt));R.toneMappingExposure=.95;A.quadro(Math.min(tt,T1+.7),cam,rel,ret);if(pose&&pose.k>0){const v=A.aviao;v.updateMatrixWorld();const m=new T.Matrix4().compose(v.position,v.quaternion,new T.Vector3(1,1,1)).multiply(new T.Matrix4().compose(pose.p,pose.q,new T.Vector3(1,1,1)).invert()),p=new T.Vector3(),q=new T.Quaternion();m.decompose(p,q,new T.Vector3());cam.position.sub(v.position).lerp(p.sub(v.position),pose.k).add(v.position);cam.quaternion.slerp(q,pose.k);cam.updateMatrixWorld();A.depois?.(cam)}return A},
   G(tt,rel){lim(.01,60);angulo('G');R.toneMappingExposure=1.05;if(curta){G.quadro(tt,cam,rel,clamp((tt-T3)/(T4-T3)),Math.max(0,tt-T3-.7),giro);return G}const mg=tt<T3-1?sm(T2-1.15,T2+.55,tt):1-sm(T3-.55,T3+1.5,tt);G.quadro(tt<T3-1?clamp(tt-T1,0,5.7):5.7,cam,rel,tt<T3?0:clamp((tt-T3)/(T4-T3)),Math.max(0,tt-T3-.7),giro,mg);return G},
   M(tt,rel,ret){lim(.03,1200);angulo('M');R.toneMappingExposure=.92;M.quadro(tt-T2,cam,rel,ret);return M},
   N(tt,rel,ret){lim(.2,1400);angulo('N');R.toneMappingExposure=.92;N.quadro(tt-TC,cam,rel,ret);return N}};
  // [instante, meia duração, cena que sai, cena que entra, o avião fica inteiro por cima]
  const TROCA=[[T1,.55,'A','G',1],[T2,.5,'G','M',0],[TC,XF,'M','N',1],[T3,.5,'N','G',0]],tem=q=>({A,G,M,N})[q];
  function funde([c,x,de,pa,av],tt,rel,ret){const g=R.getDrawingBufferSize(new T.Vector2()),k=clamp((tt-c+x)/(2*x));if(!fus.x||fus.x.image.width!==g.x||fus.x.image.height!==g.y){fus.x?.dispose();fus.x=new T.FramebufferTexture(g.x,g.y);fus.m.uniforms.q.value=fus.x}
-  const X=cenas[de](tt,rel,ret);if(av)X.aviao.visible=false;R.render(X.S,cam);if(av)X.aviao.visible=true;R.copyFramebufferToTexture(fus.x);R.clear();
+  const X=cenas[de](tt,rel,ret);if(X.encaixe)av=0;if(av)X.aviao.visible=false;R.render(X.S,cam);if(av)X.aviao.visible=true;R.copyFramebufferToTexture(fus.x);R.clear();
   const Y=cenas[pa](tt,rel,ret);R.render(Y.S,cam);fus.m.uniforms.k.value=k;fus.m.uniforms.a.value=cam.aspect;R.render(fus.s,cam);
   // o avião por cima, inteiro, sem se misturar com o fundo que troca
   if(av){const s=R.shadowMap.autoUpdate,b=Y.S.background;Y.S.background=null;R.shadowMap.autoUpdate=false;R.clearDepth();cam.layers.set(1);R.render(Y.S,cam);cam.layers.set(0);R.shadowMap.autoUpdate=s;Y.S.background=b}}
@@ -44,7 +47,8 @@ export const cria=(ROTAS={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},o
   const f=TROCA.find(f=>Math.abs(tt-f[0])<f[1]&&tem(f[2])&&tem(f[3]));if(f)return funde(f,tt,rel,ret);
   const q=tt<T1||!G?'A':tt>=T2&&tt<TC&&M?'M':tt>=TC&&tt<T3&&N?'N':'G';if(!tem(q))return;const c=cenas[q](tt,rel,ret);if(q==='G'&&tt>=T3+.5)foco();R.render(c.S,cam)}
  const qual=tt=>tt<T1||!G?'A':tt>=T2&&tt<TC+XF?'M':tt>=TC+XF&&tt<T3?'N':'G';
- function passo(tt,rel){{const q=qual(tt);if(q!==id){id=q;if(!manual&&PR[q]!==pr){pr=PR[q];am=[];tm=0;R.setPixelRatio(pr);tam()}}}let l=-1;for(const[a,i]of LEG)if(tt>=a)l=i;if(l!==li){li=l;onCaption(l)}quadro(tt,rel);if(tt>=(pula||MOSTRA)&&!fim){fim=true;onEnd();setTimeout(()=>{if(!manual){solta(A);solta(N);solta(M);A=N=M=null}},2500)}}
+ let gG=0;   // do Rio para o globo a nitidez não muda no meio da fusão
+ function passo(tt,rel){{const q=qual(tt);if(q!==id){if(q==='G'&&id==='A'&&A?.encaixe&&!manual){gG||=PR.G;PR.G=pr}else if(q!=='G'&&gG){PR.G=gG;gG=0}id=q;if(!manual&&PR[q]!==pr){pr=PR[q];am=[];tm=0;R.setPixelRatio(pr);tam()}}}let l=-1;for(const[a,i]of LEG)if(tt>=a)l=i;if(l!==li){li=l;onCaption(l)}quadro(tt,rel);if(tt>=(pula||MOSTRA)&&!fim){fim=true;onEnd();setTimeout(()=>{if(!manual){solta(A);solta(N);solta(M);A=N=M=null}},2500)}}
  const solta=c=>c?.S.traverse(m=>{m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>{q.map?.dispose();q.dispose()})});
  function anda(n){if(!vivo)return;raf=requestAnimationFrame(anda);if(document.hidden){ult=0;return}if(manual)return;
   // globo do login em repouso: 30 quadros por segundo bastam e poupam bateria; ao deslizar o portal volta ao máximo
@@ -76,5 +80,5 @@ export const cria=(ROTAS={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},o
   if(!vivo)return;tam();roda=true;t=direto?T4+.7:0;ult=0;t0=performance.now()-(direto?(T4+.7)*1000:0);if(parado)quadro(T4+6,T4+6);else raf=requestAnimationFrame(anda)})();pronto.catch(falha);
  addEventListener('resize',tam);
  const api={FIM:MOSTRA,pronto,tudo:()=>curta?pronto:pronto.then(fazN),nitido(){const p=PR.G;if(pr<p){pr=p;am=[];R.setPixelRatio(pr);tam()}},skip(){if(!roda||!G){vivoA=false;passa();if(!fim){fim=true;onEnd()}return}if(t<MOSTRA-.6){const n=t<T3?T4-1.5:t;t=n;t0=performance.now()-n*1000;pula=n+1.5}},
-  janela(r){jan=r;mexe=performance.now();if(parado&&G)quadro(T4+6,T4+6)},gira(g){giro=g},get cedo(){return !G},get _d(){return{R,A,G,N,M,cam}},seek(x){manual=true;t=x;passo(x,x)},
+  janela(r){jan=r;mexe=performance.now();if(parado&&G)quadro(T4+6,T4+6)},gira(g){giro=g},get cedo(){return !G},get _d(){return{R,A,G,N,M,cam,cena:(q,a,b,c)=>cenas[q](a,b,c)}},seek(x){manual=true;t=x;passo(x,x)},
   dispose(){vivo=false;cancelAnimationFrame(raf);removeEventListener('resize',tam);[A,G,N,M].forEach(solta);R.dispose();R.forceContextLoss();R.domElement.remove()}};return api}
