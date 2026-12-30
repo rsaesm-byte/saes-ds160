@@ -281,3 +281,6 @@ body.sp-on{overflow:hidden}#spl{position:fixed;inset:0;z-index:75;display:grid;j
 #folha .av{border:0;background:none;box-shadow:none;border-radius:0;display:block;margin:0}
 
 .pst{display:block;font-size:13.5px;color:var(--cinza);margin-top:3px;overflow-wrap:anywhere}.cref{background:var(--mclaro);border-radius:8px;padding:8px 11px;white-space:pre-line}#ctchk:empty{display:none}.nota.al{background:var(--eclaro);border-color:var(--erro)}
+
+.ltd h4.gr{margin:24px 0 4px;font-size:17px;color:var(--verde);display:flex;gap:8px}.ltd h4.gr span,.cds h4.gr span{font-weight:500;color:var(--cinza)}.ltd ul,.cds ul{list-style:none;margin:0;padding:0}.ltd li,.cds li{padding:9px 0;border-top:1px solid var(--fina);max-width:86ch}.ltd li b,.cds li b{font-weight:500}.ltd .tg,.cds .tg{font-size:14px;color:var(--cinza);margin-left:8px}.ltd .ori{display:block;font-size:14.5px;color:var(--cinza)}.cds{margin-top:18px}.cds summary{cursor:pointer;font-weight:600;color:var(--verde);padding:8px 0;min-height:24px}.cds h4.gr{margin:16px 0 2px;font-size:15.5px;color:var(--verde);display:flex;gap:8px}
+.md select{width:100%;max-width:100%;min-width:0}

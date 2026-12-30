@@ -228,9 +228,15 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - **Taxas** (`GUIA.GUIAS`, item `taxas`) e **tabela de renda** (`GUIA.min864`) ficam em `js/guias.js`. A tabela muda todo ano, em geral em março: atualize os dois valores.
 - O questionário compara a renda do patrocinador com a tabela e avisa a equipe quando falta.
 
+### Checklist do green card nos EUA (I-485)
+
+- Um item por documento dos arquivos da Saes, separado em peticionário, beneficiário, casal, co-sponsor, formulários e histórico. A lista fica em `AOS`, em `js/checklists.js`: cada linha é `grupo;tipo;pasta;condição~nome~orientação`.
+- Os que dependem das respostas ficam em `QUANDO`, com o motivo. A equipe vê todos em *Checklists por serviço* > *Documentos que entram conforme as respostas*.
+- Cliente e equipe veem a pasta do Drive de cada documento.
+
 ### Cartas, pastas e perguntas novas
 
 - **Carta pessoal:** cada cônjuge conta a história do casal. Ao lado de cada pergunta aparece o que ele respondeu no questionário.
 - **Autônomo:** a projeção é calculada (já ganhou no ano + valor por semana x semanas que faltam) e comparada com a tabela I-864P.
-- **Pastas do cliente:** em *Serviço e documentos*, cada documento do green card nos EUA mostra a pasta do Drive. *Baixar pastas do cliente* gera um zip com a estrutura pronta. Os nomes ficam em `PT` e `FIX`, em `js/guias.js`.
+- **Pastas do cliente:** em *Serviço e documentos*, cada documento do green card nos EUA mostra a pasta do Drive. *Baixar pastas do cliente* gera um zip com a estrutura pronta. As pastas ficam ao lado de cada documento, em `js/checklists.js`.
 - **Drive:** compartilhe só com o e-mail do cliente, nunca com "Qualquer pessoa com o link".
