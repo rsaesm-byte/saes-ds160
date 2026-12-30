@@ -248,3 +248,11 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - **Autônomo:** a projeção é calculada (já ganhou no ano + valor por semana x semanas que faltam) e comparada com a tabela I-864P.
 - **Pastas do cliente:** em *Serviço e documentos*, cada documento do green card nos EUA mostra a pasta do Drive. *Baixar pastas do cliente* gera um zip com a estrutura pronta. As pastas ficam ao lado de cada documento, em `js/checklists.js`.
 - **Drive:** compartilhe só com o e-mail do cliente, nunca com "Qualquer pessoa com o link".
+
+## Cidadania, vistos e DS-260 (30/12/2026)
+- N-400: checklist por pasta (BENEFICIARY, PETITIONER (HUSBAND-WIFE), DOCUMENTS TOGETHER), quatro guias, quatro cartas próprias. Edição 01/30/26 obrigatória a partir de 19/01/2027.
+- B2, F1 e F2: vínculos documento por documento, pastas por assunto, cartas (convite, férias, licença, custeio, banco, plano de estudos).
+- F1 e F2 têm página de estratégia própria, com conta do custo do I-20, treino e alertas para a equipe.
+- DS-260 conferido com o exemplar oficial de outubro de 2019. O formulário pode ter mudado: confira no CEAC.
+- O sistema nunca orienta a esconder parente, renda, ajuda no preenchimento ou visto negado.
+

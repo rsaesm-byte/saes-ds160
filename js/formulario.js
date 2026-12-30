@@ -181,7 +181,7 @@ const PAGES=[
  AR('xmudou','What changed since then','O que mudou na sua vida desde a última recusa?',{tip:'Emprego, renda, estudo, casamento, filhos, bens, viagens. Se nada mudou, escreva isso: é importante para decidir a hora certa de pedir de novo.'})]},
 {id:'contact',t:'Address and Phone Information',pt:'Endereço, telefone e redes sociais',f:[
  H('Home Address','Endereço residencial'),...addr('h'),CONF('hconf','Confirmo que este é o meu endereço completo e atual'),
- YN('same','Is your Mailing Address the same as your Home Address?','O endereço de correspondência é o mesmo?'),...addr('m',no('same')),
+ YN('same','Is your Mailing Address the same as your Home Address?','O endereço de correspondência é o mesmo?'),...addr('m',no('same')),YN('dlv','Deliver the passport with the visa to the home address?','Quer receber o passaporte com o visto neste endereço?',{opt:1,tip:'Não vai no DS-160. A nossa equipe usa no agendamento, conforme as opções do consulado.'}),AR('dlvx','Passport delivery address or pickup location','Onde quer receber ou retirar?',{w:no('dlv'),opt:1}),
  T('tel','Primary Phone Number','Telefone principal',{...PHONE,tip:'Com código do país e da cidade. Ex.: +55 15 99999-0000.'}),T('tel2','Secondary Phone Number','Telefone secundário',{...PHONE,na:DNA}),T('telw','Work Phone Number','Telefone do trabalho',{...PHONE,na:DNA}),
  YN('otel','Have you used any other phone numbers during the last five years?','Usou outros números nos últimos cinco anos?'),R('otels','Additional Phone Numbers','Outros telefones',[T('n','Additional Phone Number','Telefone',PHONE)],{w:yes('otel')}),
  T('mail','Email Address','E-mail',MAIL),
