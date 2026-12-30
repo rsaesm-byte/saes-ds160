@@ -95,5 +95,67 @@ Filtrar por Tier|Filtrar por Tier|Filter by Tier
 As mudanças nas configurações serão perdidas.|Los cambios en la configuración se perderán.|Your settings changes will be lost.
 Este plano está em uso por {n} cliente(s).|Este plan está en uso por {n} cliente(s).|This plan is in use by {n} client(s).
 Checklists e Tiers|Listas y Tiers|Checklists and Tiers
+Cancelado|Cancelado|Cancelled
+Manual|Manual|Manual
+Manual da equipe|Manual del equipo|Team manual
+Como usar esta aba|Cómo usar esta pestaña|How to use this tab
+Buscar no manual|Buscar en el manual|Search the manual
+Índice do manual|Índice del manual|Manual index
+Partes do manual|Partes del manual|Parts of the manual
+As partes do manual|Las partes del manual|The parts of the manual
+Parte {n}|Parte {n}|Part {n}
+Capítulos|Capítulos|Chapters
+capítulos|capítulos|chapters
+serviços|servicios|services
+termos no glossário|términos en el glosario|glossary terms
+{n} capítulo|{n} capítulo|{n} chapter
+{n} capítulos|{n} capítulos|{n} chapters
+Capítulo {a} de {b}|Capítulo {a} de {b}|Chapter {a} of {b}
+{a} de {b} capítulos lidos|{a} de {b} capítulos leídos|{a} of {b} chapters read
+Você está em|Usted está en|You are in
+Já li este capítulo|Ya leí este capítulo|I have read this chapter
+Lido|Leído|Read
+Anterior|Anterior|Previous
+Próximo|Siguiente|Next
+Dica|Consejo|Tip
+Atenção|Atención|Important
+Diga ao cliente|Dígale al cliente|Tell the client
+Copiar em|Copiar en|Copy in
+Tudo o que você precisa para atender bem|Todo lo que necesita para atender bien|Everything you need to serve clients well
+Do primeiro contato à decisão do governo. Cada aba é uma parte, e cada parte tem capítulos curtos.|Del primer contacto a la decisión del gobierno. Cada pestaña es una parte, y cada parte tiene capítulos cortos.|From first contact to the government's decision. Each tab is a part, and each part has short chapters.
+Começar a leitura|Empezar la lectura|Start reading
+Continuar: {x}|Continuar: {x}|Continue: {x}
+Você leu o manual inteiro.|Usted leyó todo el manual.|You have read the whole manual.
+Como usar este manual|Cómo usar este manual|How to use this manual
+Escolha uma parte|Elija una parte|Choose a part
+Pelas abas coloridas ou pelos cartões abaixo.|Por las pestañas de colores o las tarjetas de abajo.|Use the colored tabs or the cards below.
+Leia um capítulo por vez|Lea un capítulo a la vez|Read one chapter at a time
+Marque o que já leu para saber onde parou.|Marque lo que ya leyó para saber dónde quedó.|Mark what you have read so you know where you stopped.
+Ou busque|O busque|Or search
+Digite uma palavra na busca do manual, como prazo ou carta.|Escriba una palabra en la búsqueda del manual, como plazo o carta.|Type a word in the manual search, such as deadline or letter.
+Quem está começando|Quien está empezando|New to the team
+Leia estes cinco capítulos no primeiro dia.|Lea estos cinco capítulos el primer día.|Read these five chapters on your first day.
+1 capítulo fala de “{q}”|1 capítulo habla de “{q}”|1 chapter mentions “{q}”
+{n} capítulos falam de “{q}”|{n} capítulos hablan de “{q}”|{n} chapters mention “{q}”
+Nada encontrado para “{q}”|Nada encontrado para “{q}”|Nothing found for “{q}”
+Tente uma palavra mais curta, como prazo, senha ou carta.|Pruebe una palabra más corta, como plazo, contraseña o carta.|Try a shorter word, such as deadline, password or letter.
+Não foi possível abrir o manual. Verifique a internet e tente de novo.|No se pudo abrir el manual. Revise internet e intente de nuevo.|The manual could not be opened. Check your connection and try again.
+O cliente responde|El cliente responde|The client answers
+A equipe revisa e pede o que falta|El equipo revisa y pide lo que falta|The team reviews and asks for what is missing
+Os documentos são conferidos|Se revisan los documentos|Documents are checked
+A equipe copia para o site oficial|El equipo copia al sitio oficial|The team copies into the official site
+O cliente treina para a entrevista|El cliente practica para la entrevista|The client practices for the interview
+O caso é concluído|El caso se concluye|The case is closed
+O cliente marca Enviado, a equipe confere e aprova. Se algo estiver errado, recusa com o motivo e o cliente envia de novo.|El cliente marca Enviado, el equipo revisa y aprueba. Si algo está mal, lo rechaza con el motivo y el cliente envía de nuevo.|The client marks Sent, the team reviews and approves. If something is wrong, it is rejected with a reason and the client sends it again.
+Tier 2: Atenção|Tier 2: Atención|Tier 2: Attention
+Aberta|Abierta|Open
+Janela para aplicar|Ventana para aplicar|Filing window
+Negativa anterior|Negativa anterior|Prior denial
+Sem resposta|Sin respuesta|No answer
+Nome, serviço e situação do formulário.|Nombre, servicio y situación del formulario.|Name, service and form status.
+Complexidade do caso e plano contratado.|Complejidad del caso y plan contratado.|Case complexity and service plan.
+Até quando enviar os documentos e quando o pedido pode ser enviado.|Hasta cuándo enviar los documentos y cuándo se puede enviar la solicitud.|Document deadline and when the case can be filed.
+O histórico que muda a estratégia: pedidos, negativa, corte, divórcio e sponsor.|El historial que cambia la estrategia: solicitudes, negativa, corte, divorcio y sponsor.|History that changes the strategy: filings, denials, court, divorce and sponsor.
+Quanto do formulário e dos documentos está pronto.|Cuánto del formulario y de los documentos está listo.|How much of the form and documents is ready.
 Modo de exibição|Modo de visualización|View mode`.split('\n').forEach(X);
 })();

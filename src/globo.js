@@ -5,8 +5,8 @@ import * as C from './comum.js';const{V,sm,mix,clamp,mat}=C;
 export const ll=(la,lo,r=1)=>{const f=la*Math.PI/180,l=lo*Math.PI/180;return V(Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l)).multiplyScalar(r)};
 const slerp=(a,b,t)=>{const w=a.angleTo(b);if(w<1e-4)return a.clone();return a.clone().multiplyScalar(Math.sin((1-t)*w)/Math.sin(w)).addScaledVector(b,Math.sin(t*w)/Math.sin(w))};
 // instantes da versão Light: decola, pousa e abre o globo
-// RITMO acelera o voo inteiro: com 1.516, o total até o login aberto fica em 7,5 s
-export const CURTA={SAI:.3,POUSO:5.9,FIM:7.2,RITMO:1.516};
+// RITMO acelera o voo inteiro: com 1.714, o total até o login aberto fica em 6,5 s
+export const CURTA={SAI:.3,POUSO:5.9,FIM:7.2,RITMO:1.714};
 const rota=(a,b,h,b0=1.012,b1=b0)=>{class K extends T.Curve{getPoint(t){t=clamp(t);return slerp(a,b,t).multiplyScalar(mix(b0,b1,t)+h*Math.pow(Math.sin(Math.PI*t),1.2))}}return new K()};
 function balao(txt,sub,cor,fundo){const t=C.tela(512,320,x=>{x.fillStyle=fundo;x.beginPath();x.roundRect(12,12,488,232,70);x.fill();x.beginPath();x.moveTo(120,230);x.lineTo(96,308);x.lineTo(214,236);x.fill();x.fillStyle=cor;x.textAlign='center';x.textBaseline='middle';x.font='700 124px "Exo 2","Trebuchet MS",sans-serif';x.fillText(txt,256,112);x.font='500 40px Poppins,sans-serif';x.fillText(sub,256,198)});const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.userData.k=[.24,.15];return s}
 function marco(nome){const G=new T.Group(),t=C.tela(640,140,x=>{x.font='600 62px "Exo 2",sans-serif';const w=x.measureText(nome).width+80;x.fillStyle='#133838e8';x.beginPath();x.roundRect(320-w/2,16,w,100,50);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(nome,320,68)}),s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));const p=new T.Sprite(C.luz('#ffc45c').material);G.add(p,s);G.userData={s,p};return G}

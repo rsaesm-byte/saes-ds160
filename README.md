@@ -42,7 +42,7 @@ A sombra do avião corre pelo chão, pela água e pelas copas, da decolagem ao p
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
-**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 53 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
+**Light e Full.** Toda visita abre na *Light*, com cerca de 6,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 53 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
 
 ## Explicação e foto
 
@@ -256,3 +256,15 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - DS-260 conferido com o exemplar oficial de outubro de 2019. O formulário pode ter mudado: confira no CEAC.
 - O sistema nunca orienta a esconder parente, renda, ajuda no preenchimento ou visto negado.
 
+
+## Manual da equipe
+
+Botão *Manual da equipe*, no painel. São 42 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
+
+- O conteúdo fica em `js/manual.js`, uma linha por item, no formato `português|espanhol|inglês`. O topo do arquivo explica as marcas.
+- `{{Texto}}` é o nome exato de um botão do sistema e sai traduzido sozinho.
+- Mudou uma tela? Mude o capítulo dela.
+
+## Carregamento da abertura
+
+`js/partida.js` começa o voo assim que os arquivos dele chegam, e o resto do sistema carrega durante o voo. Da segunda visita em diante, os arquivos abrem do próprio aparelho (`sw.js`), até sair uma versão nova. Quem já está conectado não vê a abertura.
