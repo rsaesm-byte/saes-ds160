@@ -36,13 +36,13 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 Roda em tela cheia a cada carregamento. A saída alterna a cada abertura, e cada cidade tem o seu destino:
 
 - **São Paulo (Guarulhos) → Boston.** Um dia inteiro em Massachusetts: manhã em Nantucket, Martha's Vineyard e Cape Cod, tarde de outono nos Berkshires com o museu regional, noite de lua cheia em Salem Witch Village. A câmera entra na Lost Library, com livros voando, e sai no pátio de Harvard ao amanhecer. Depois vêm o rio Charles, o Boston Common com a cúpula dourada e os barcos-cisne, Faneuil Hall, Quincy Market e o pouso no aeroporto Logan. O nome de cada lugar aparece na tela.
-- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Cristo Redentor, Arcos da Lapa e Maracanã na decolagem; Estátua da Liberdade, ponte, avenida e Central Park na chegada.
+- **Rio de Janeiro (Santos Dumont) → Nova York.** Pão de Açúcar com o bondinho, Arcos da Lapa e Maracanã na decolagem. Depois o voo vai até o Cristo Redentor, contorna a estátua e sai sobre a enseada. Estátua da Liberdade, ponte, avenida e Central Park na chegada.
 
 A sombra do avião corre pelo chão, pela água e pelas copas, da decolagem ao pouso. As trocas de cena são fusões entre duas imagens parecidas, sem tela branca. No fim, o globo encolhe e vira a janela do login. Clicar no logo mostra a animação de novo.
 
 Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade de saída até os Estados Unidos e dicas. Tudo é preparado antes do voo começar. O sistema mede a placa de vídeo e escolhe a nitidez de cada cena. Em aparelho que não aguenta 3D, a abertura é encerrada sozinha e o login aparece.
 
-**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 45 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
+**Light e Full.** Toda visita abre na *Light*, com cerca de 7,5 segundos e só o globo, na mesma rota: São Paulo pousa em Boston, Rio pousa em Nova York. A *Full*, descrita acima, tem cerca de 55 segundos na rota de Boston e 50 na de Nova York, e só toca pelo botão *Versão full da animação*. O código dela fica em `js/completa.js` e só é baixado nesse clique. Em internet lenta, a Light começa com uma imagem menor da Terra. Os tempos ficam em `CURTA`, em `src/globo.js`, e em `K`, em `src/massachusetts.js`.
 
 ## Explicação e foto
 
@@ -86,9 +86,21 @@ A equipe controla tudo no painel, em *Serviço e documentos*: define as datas, e
 
 No painel, a coluna *Prazo* e o filtro *Com prazo perto* mostram quem precisa de atenção. Textos em `js/servicos.js`.
 
+## Busca rápida (Ctrl + K)
+
+Funciona para cliente e equipe. Abra com **Ctrl + K**, **/** ou a lupa no topo. Setas escolhem, Enter abre ou copia.
+
+- **Buscar:** a equipe encontra clientes e filtros; o cliente encontra serviços, documentos e perguntas do próprio formulário.
+- **Datas:** `hoje + 90 dias`, `10 dias úteis`, `10/01/2027 até 05/04/2027`, `45 dias antes de 15/03/2027`, `idade 12/05/1990`.
+- **Imigração:** `n-400` + data do green card, `i-751` + vencimento do green card, `i-94` + data, `f-1 início` ou `f-1 fim` + data, `passaporte` + validade, `casamento` + data, `viagem` + duas datas (dias fora dos EUA).
+- **Outros:** contas, `15% de 535`, `1,75 m` em pés, `70 kg` em libras, `10h boston` no horário de Brasília.
+- **Equipe:** com um cliente aberto, uma data calculada pode virar o prazo dos documentos ou a previsão de conclusão.
+
+Em inglês, as datas são lidas como mês/dia. Dias úteis descontam os feriados federais dos EUA. Os prazos seguem a regra geral e a equipe confirma cada caso. As regras ficam em `js/busca.js`, conferidas em 29/12/2026. A carência de 60 dias do F-1 está em disputa judicial: reveja se houver decisão nova. Nada do que é digitado na busca é guardado.
+
 ## Avisos
 
-O sino no topo junta o que pede atenção. Para o cliente: prazo perto, pedido da equipe, documento aprovado ou cancelado, formulário devolvido, pedido concluído. Para a equipe: formulário enviado, documento para conferir, prazos vencendo. Cada aviso tem *Entendi* e *Lembrar em* 1 h, 3 h ou amanhã, com som diferente por tipo. *Ativar avisos neste aparelho* liga a notificação do sistema, que não mostra nome nem detalhe. Os avisos chegam **com o sistema aberto**, mesmo em outra aba. Com ele fechado, não: isso pede um servidor de envio.
+O sino no topo junta o que pede atenção. Para o cliente: prazo perto, pedido da equipe, documento aprovado ou cancelado, formulário devolvido, pedido concluído. Para a equipe: formulário enviado, documento para conferir, prazos vencendo. Cada aviso tem *Entendi* e *Lembrar em* 1 h, 3 h ou amanhã, com um som próprio da Saes, curto, inspirado no aviso de cabine: sino para o cliente, marimba para a equipe. O final muda conforme o tipo, e avisos seguidos tocam uma nota só. O botão *Ouvir* toca uma amostra. *Ativar avisos neste aparelho* liga a notificação do sistema, que não mostra nome nem detalhe. Os avisos chegam **com o sistema aberto**, mesmo em outra aba. Com ele fechado, não: isso pede um servidor de envio.
 
 ## Documentos no lugar das respostas
 
@@ -112,13 +124,15 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 *Gerar PDF com as respostas* monta folhas A4 com a marca d'água do projeto de invoices (`img/marca-dagua.jpg`). Na janela de impressão, escolha *Salvar como PDF*. Para trocar o fundo, troque essa imagem.
 
 ## Atualizar o sistema
-Quando sai uma versão, quem está com o sistema aberto vê o cartão *Nova versão pronta*, com *Atualizar agora* ou lembrar em 1 h, 4 h ou amanhã. O botão ↻ do topo fica marcado, e no celular dá para puxar a tela para baixo. As respostas são salvas antes. Se você mudar arquivos por conta própria, coloque o mesmo número novo em `versao.json` e em `js/versao.js`, no formato `AAAAMMDD.HHMM`: é ele que dispara o aviso.
+Quando sai uma versão, quem está com o sistema aberto, inclusive na tela de entrada, vê o cartão *Nova versão pronta*, com *Atualizar agora* ou lembrar em 1 h, 4 h ou amanhã. O botão ↻ do topo fica marcado, e no celular dá para puxar a tela para baixo. As respostas são salvas antes. Se você mudar arquivos por conta própria, coloque o mesmo número novo em `versao.json` e em `js/versao.js`, no formato `AAAAMMDD.HHMM`: é ele que dispara o aviso.
 
 ## Arquivos
 | Arquivo | Para quê |
 |---|---|
 | `js/imigracao.js` | DS-260, I-485, I-751 e N-400 |
 | `js/ingles.js` | textos em inglês |
+| `js/busca.js` | busca rápida: contas, datas e prazos de imigração |
+| `js/cristo.js` | escultura do Cristo, gerada por `src/cristo.py` |
 | `js/servicos.js` | página de cada serviço, etapas, lista inicial de documentos |
 | `versao.json`, `js/versao.js` | número da versão, usado no aviso de atualização |
 | `js/config.js` | chave única, logo, contatos |

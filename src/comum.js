@@ -84,7 +84,7 @@ export const recebeSombra=S=>{const v=new Set();S.traverse(o=>{if(!o.isMesh)retu
 /* direção de luz que põe a sombra no chão visível, logo abaixo do avião na tela */
 export const luzGuia=(cam,p,ny,chao=0,min=0)=>{cam.updateMatrixWorld();const n=p.clone().project(cam),d=V(clamp(n.x+(cam.aspect>.8?mix(-.22,.24,sm(.35,-.25,n.y)):0),-.6,.6),clamp(Math.min(ny,n.y-.26),-.84,0),.5).unproject(cam).sub(cam.position),k=d.y<-1e-4?(chao-cam.position.y)/d.y:1e4;let h=Math.hypot(d.x,d.z);const r=clamp(h*k,min,60)/h;return V(p.x-cam.position.x-d.x*r,p.y-chao,p.z-cam.position.z-d.z*r).divideScalar(p.y-chao)};
 /* decolagem: a sombra real vale até sair do chão; daí em diante a silhueta segue o avião pelo solo, sempre à vista */
-export const sombraSubida=(av,cam,p,sol,t,chao=0)=>{const v=t>2.08;if(av.userData.sv!==v){av.userData.sv=v;av.traverse(o=>{if(o.isMesh)o.castShadow=!v})}const L=sol.clone().divideScalar(sol.y);if(v)L.lerp(luzGuia(cam,p,-.52,chao,3),sm(2.08,2.6,t));poeSombra(v?p:V(0,60,-300),0,L,3.3,-9)};
+export const sombraSubida=(av,cam,p,sol,t,chao=0,e=3.3)=>{const v=t>2.08;if(av.userData.sv!==v){av.userData.sv=v;av.traverse(o=>{if(o.isMesh)o.castShadow=!v})}const L=sol.clone().divideScalar(sol.y);if(v)L.lerp(luzGuia(cam,p,-.52,chao,3),sm(2.08,2.6,t));poeSombra(v&&e>.05?p:V(0,60,-300),av.rotation.y,L,Math.max(e,.05),-9)};
 /* posição do avião e direção do sol usadas pela sombra */
 export const poeSombra=(p,rot,dir,e=3.3,h=-9)=>{silhueta();AV.h.value=h;AV.e.value=e;AV.p.value.set(p.x,p.y,p.z,rot);AV.l.value.copy(dir);AV.g.value[0].w=AV.g.value[1].w=0};
 /* água com ondas e reflexo do sol */
