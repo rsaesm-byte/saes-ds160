@@ -162,6 +162,7 @@ Quando sai uma versão, quem está com o sistema aberto, inclusive na tela de en
 | `src/curva.py` | calcula a curva do voo no Rio |
 | `js/checklists.js` | documentos oficiais de cada serviço e fontes |
 | `js/caso.js` | resumo do caso e cálculo do Tier |
+| `js/etapas.js` | etapas do caso, regras recentes, dicas de 2026 e calendário |
 | `js/servicos.js` | página de cada serviço, etapas, lista inicial de documentos |
 | `versao.json`, `js/versao.js` | número da versão, usado no aviso de atualização |
 | `js/config.js` | chave única, logo, contatos |
@@ -206,3 +207,14 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 - O rascunho guarda passaporte, saúde e antecedentes. Dê acesso de equipe só a quem precisa e retire quando a pessoa sair (`papel = 'cliente'`).
 - Exclua rascunhos encerrados. O botão Excluir apaga de vez.
 - Peça a um advogado para revisar o texto de autorização e a política de privacidade (LGPD e regras de Massachusetts).
+
+## Andamento do caso, fila do dia e regras de 2026
+
+- **Para fazer hoje** abre o painel com um item por cliente, do mais urgente ao menos urgente. Clicar leva direto à aba certa.
+- **Andamento do caso** fica em Serviço e documentos. A equipe marca cada etapa (enviado, recebimento, biometria, pedido de provas, entrevista, decisão) com a data. O cliente vê a linha do tempo e recebe um aviso. Pedido de provas exige data final.
+- Não há campo para número de recibo. Não escreva números de documento no recado.
+- **Próximo passo** mostra ao cliente uma coisa de cada vez.
+- **Calendário:** o botão baixa um arquivo .ics com as datas. O arquivo da equipe leva o nome do cliente e pode ser lido por quem o abrir.
+- **Histórico** mostra quem da equipe abriu ou mudou o caso. Na nuvem, o próprio banco grava, e só a equipe lê.
+- **O que mudou nas regras** está em `js/etapas.js` (`GUIA.NOVO`), conferido em 29/12/2026. Revise antes de cada envio.
+- O banco não mudou nesta versão: não é preciso rodar o SQL de novo.

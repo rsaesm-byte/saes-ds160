@@ -51,6 +51,8 @@ function criarNuvem(){
   async pedir(rascunho,texto){ver(await sb.from('pedidos').insert({rascunho,texto}))},
   async feito(id,feito){ver(await sb.from('pedidos').update({feito}).eq('id',id))},
   async tirarPedido(id){ver(await sb.from('pedidos').delete().eq('id',id))},
+  // registro de quem da equipe abriu ou mudou o caso: o banco grava sozinho e só a equipe lê
+  async historico(id){try{return ver(await sb.from('acessos').select('email,acao,em').eq('rascunho',id).order('em',{ascending:false}).limit(60))||[]}catch{return[]}},
   async nota(rascunho){return ver(await sb.rpc('ler_nota',{p_id:rascunho}))||''},
   async anotar(rascunho,texto){ver(await sb.rpc('gravar_nota',{p_id:rascunho,p_texto:texto}))}};
 }
@@ -79,16 +81,21 @@ function criarDemo(){
    poe('Rafael Exemplo','rafael@exemplo.com','ROC',{b_sur:'EXEMPLO DIAS',b_giv:'RAFAEL',gce:D0(52),gcd:''},'editando');
    poe('Paula Exemplo','paula@exemplo.com','AOS',{b_sur:'EXEMPLO ROCHA',b_giv:'PAULA',b_ewi:'NO INSPECTION',b_now:'NO STATUS',b_im7:'YES',b_im1:'YES',b_im4:'YES',b_xmar:'YES',b_xmars:[{sur:'EXEMPLO',giv:'ANTIGO',m1:'2012-03-10',m2:'2018-08-02',h:'DIVORCE'}],p_js:'NO'},'analise')}
   b.rs.forEach((r,i)=>{b.fi[r.id]??={plano:['p2','p1',null,'p3','p2','p3'][i%6],nivel:null};const a=b.ac?.[r.id];if(a?.eq?.docs){const V=new Map(a.eq.docs.map(d=>[d.id,d])),L=GUIA.docs(r.visto,r.dados);a.eq.docs=L.map(d=>{const x=V.get(d.id);return x?{...d,s:x.s,...(x.m?{m:x.m}:{}),...(x.em?{em:x.em}:{})}:d});if(!a.eq.docs.some(d=>d.s==='ok')){a.eq.docs[0].s='ok';a.eq.docs[0].em=ag()}}});guarda()}
+ /* um caso já em andamento, para mostrar as etapas */
+ if(!b.v43){b.v43=1;const D0=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10),u={id:id(),nome:'Helena Exemplo',email:'helena@exemplo.com',papel:'cliente',idioma:'pt',senha:'saes-demo'},x={...DS.exemplo('NAT'),sur:'EXEMPLO MOTA',giv:'HELENA'},r={id:id(),dono:u.id,visto:'NAT',dados:x,situacao:'analise',rev:1,em:ag()},L=GUIA.docs('NAT',x).map(d=>d.t==='req'?{...d,s:'ok',em:D0(-40)}:d);
+  b.us.push(u);b.rs.push(r);(b.ac??={})[r.id]={eq:{prazo:'',final:D0(75),obs:'',docs:L,et:{env:{s:'ok',d:D0(-60),em:D0(-60)},rec:{s:'ok',d:D0(-48),em:D0(-48)},bio:{s:'ok',d:D0(-20),em:D0(-20)},ent:{s:'m',d:D0(6),em:ag()}}},env:{},rev:1};(b.fi??={})[r.id]={plano:'p2',nivel:null};guarda()}
  const pub=u=>u&&{id:u.id,email:u.email,nome:u.nome,papel:u.papel,idioma:u.idioma},ac=i=>(b.ac??={})[i]??={eq:null,env:{},rev:0},lin=r=>({...cp(r),acomp:cp(ac(r.id)),cliente:pub(b.us.find(u=>u.id===r.dono))}),ach=i=>b.rs.find(r=>r.id===i);
+ const reg=(i,acao)=>{const u=b.us.find(u=>u.id===b.eu);if(u?.papel!=='equipe')return;const L=b.lg??=[];if(L.some(x=>x.r===i&&x.email===u.email&&x.acao===acao&&Date.now()-new Date(x.em)<6e5))return;L.push({r:i,email:u.email,acao,em:ag()});if(L.length>400)L.splice(0,L.length-400);guarda()};
  return{nuvem:false,async sessao(){return pub(b.us.find(u=>u.id===b.eu))||null},aoRecuperar(){},
   async entrar(e,s){const u=b.us.find(u=>u.email===e.toLowerCase()&&u.senha===s);if(!u)throw erro('login');b.eu=u.id;guarda();return pub(u)},
   async cadastrar(nome,email){if(b.us.some(u=>u.email===email.toLowerCase()))throw erro('existe');const u={id:id(),nome,email:email.toLowerCase(),papel:'cliente',idioma:arguments[3]||'pt',senha:arguments[2]};b.us.push(u);b.eu=u.id;guarda();return pub(u)},
   async sair(){b.eu=null;guarda()},async esqueci(){throw erro('demo')},async novaSenha(){},
   async idioma(i,l){const u=b.us.find(u=>u.id===i);if(u){u.idioma=l;guarda()}},
-  async meus(i){return b.rs.filter(r=>r.dono===i).map(lin)},async todos(){return[...b.rs].sort((x,y)=>y.em.localeCompare(x.em)).map(lin)},async um(i){return lin(ach(i))},
+  async meus(i){return b.rs.filter(r=>r.dono===i).map(lin)},async todos(){return[...b.rs].sort((x,y)=>y.em.localeCompare(x.em)).map(lin)},async um(i){reg(i,'abriu');return lin(ach(i))},
+  async historico(i){return cp((b.lg||[]).filter(x=>x.r===i).reverse().slice(0,60))},
   async criar(dono,visto,dados){const r={id:id(),dono,visto,dados:{...cp(dados),visa:visto},situacao:'editando',rev:1,em:ag()};b.rs.push(r);guarda();return lin(r)},
-  async gravar(i,rev,m){const r=ach(i);if(r.rev!==rev)return null;Object.assign(r,cp(m),{rev:rev+1,em:ag()});guarda();return lin(r)},
-  async acompanhar(i,rev,eq){const x=ac(i);if(x.rev!==rev)return null;x.eq=cp(eq);x.rev++;guarda();return cp(x)},
+  async gravar(i,rev,m){const r=ach(i);if(r.rev!==rev)return null;reg(i,m.situacao&&m.situacao!==r.situacao?'situacao: '+m.situacao:'alterou');Object.assign(r,cp(m),{rev:rev+1,em:ag()});guarda();return lin(r)},
+  async acompanhar(i,rev,eq){const x=ac(i);if(x.rev!==rev)return null;x.eq=cp(eq);x.rev++;reg(i,'documentos e prazos');guarda();return cp(x)},
   async marcarDoc(i,d,st){const x=ac(i);if(st==='ag')delete x.env[d];else x.env[d]={s:st,em:ag()};guarda();return cp(x.env)},
   async modelos(){return cp(b.mo||{})},
   async gravarModelo(v,rev,dados){const m=(b.mo??={})[v]??={visto:v,dados:null,rev:0};if(m.rev!==rev)return null;m.dados=cp(dados);m.rev++;guarda();return cp(m)},

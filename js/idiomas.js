@@ -1332,7 +1332,6 @@ window.ES={
 "Na ordem do formulário oficial, em inglês, maiúsculas e sem acento. Textos livres ficam como o cliente escreveu: traduza antes de copiar.":"En el orden del formulario oficial, en inglés, mayúsculas y sin acentos. Los textos libres quedan como el cliente los escribió: tradúzcalos antes de copiar.",
 "Essa cópia é de outro tipo de pedido.":"Esa copia es de otro tipo de solicitud.",
 "O que você vai pedir?":"¿Qué va a solicitar?",
-"Visto temporário":"Visa temporal",
 "Green card e cidadania":"Green card y ciudadanía",
 "Formulários":"Formularios",
 "Prepare-se para a entrevista":"Prepárese para la entrevista",

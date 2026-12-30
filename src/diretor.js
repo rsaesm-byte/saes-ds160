@@ -7,7 +7,7 @@ const XF=.75,cheia=(DUR,E=0)=>{const T1=4.05+E,T2=9.75+E,TC=T2+DUR,T3=TC+7;retur
 /* Fusão entre a cidade e o aeroporto: as duas cenas correm juntas, com o avião no mesmo ponto da tela.
    A cidade já ficou para trás e só há água à frente; o porto surge aos poucos dentro da névoa. */
 const fusao=()=>{const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{q:{value:null},k:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RUIDO+'varying vec2 v;uniform sampler2D q;uniform float k,a;void main(){float f=fbm(vec2(v.x*a*1.6,v.y*3.2)+vec2(k*.5,2.));gl_FragColor=vec4(texture2D(q,v).rgb,1.-smoothstep(f*.42,f*.42+.58,k));}'}),s=new T.Scene(),o=new T.Mesh(new T.PlaneGeometry(2,2),m);o.frustumCulled=false;s.add(o);return{s,m,x:null}};
-const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=20261230.0142';s.onload=ok;s.onerror=no;document.head.append(s)});
+const traz=(v,f)=>new Promise((ok,no)=>{if(window[v])return ok();const s=document.createElement('script');s.src=(window.BASE||'')+'js/'+f+'.js?v=20261230.0203';s.onload=ok;s.onerror=no;document.head.append(s)});
 // imagens da Terra: pela rede vêm como arquivos e são decodificadas fora da linha principal; em file:// o navegador exige o formato embutido
 const imagem=async p=>{const m=await createImageBitmap(await p,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new T.Texture(m);t.flipY=false;t.needsUpdate=true;return t};
 // em rede lenta o voo começa com a Terra pequena; a grande entra assim que chega
@@ -58,7 +58,7 @@ export const cria=(ROTAS={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},o
  // Preparo: tudo é montado antes do voo começar, para nada travar no meio. Se o aparelho for lento demais,
  // o voo começa com o que já está pronto e espera dentro das nuvens pela cena seguinte.
  const alvoT=new T.WebGLRenderTarget(64,64);alvoT.isXRRenderTarget=true;alvoT.texture.colorSpace=T.SRGBColorSpace;const resp=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
- const compila=c=>{c.S.traverse(o=>{if(o.isLight)o.layers.enable(1)});c.aviao?.traverse(o=>o.layers.enable(1));return c.comp=R.compileAsync(c.S,cam)};
+ const compila=c=>{c.S.traverse(o=>{if(o.isLight)o.layers.enable(1)});c.aviao?.traverse(o=>o.layers.enable(1));if(!vivo)return c.comp=Promise.resolve();const p=c.comp=R.compileAsync(c.S,cam);fazendo.add(p);const f=()=>fazendo.delete(p);p.then(f,f);return p};const fazendo=new Set();
  const aquece=async(c,fs)=>{await(c.comp||compila(c));if(!vivo)return;await resp();const g=jan;jan=null;R.setScissorTest(false);cam.clearViewOffset();let um=0;for(const f of fs){f();/* no primeiro quadro tudo aparece, mesmo fora da vista: malhas e texturas vão para a placa agora, e não no meio do voo */const v=[];if(!um++)c.S.traverse(o=>{if(o!==c.S){v.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false}});R.setRenderTarget(alvoT);R.render(c.S,cam);R.setRenderTarget(null);for(const[o,a,b]of v){o.visible=a;o.frustumCulled=b}await resp()}jan=g};
  let tx=null,pG=null,pN=null,pM=null,okG=false,okN=false,okM=false,roda=false,passa=null;const pulado=new Promise(r=>passa=r);
  // construção: monta a cena e já manda a placa compilar, sem esperar; assim as cenas compilam ao mesmo tempo
@@ -81,4 +81,4 @@ export const cria=(ROTAS={})=>function start(el,{onCaption=()=>{},onEnd=()=>{},o
  addEventListener('resize',tam);
  const api={FIM:MOSTRA,pronto,tudo:()=>curta?pronto:pronto.then(fazN),nitido(){const p=PR.G;if(pr<p){pr=p;am=[];R.setPixelRatio(pr);tam()}},skip(){if(!roda||!G){vivoA=false;passa();if(!fim){fim=true;onEnd()}return}if(t<MOSTRA-.6){const n=t<T3?T4-1.5:t;t=n;t0=performance.now()-n*1000;pula=n+1.5}},
   janela(r){jan=r;mexe=performance.now();if(parado&&G)quadro(T4+6,T4+6)},gira(g){giro=g},get cedo(){return !G},get _d(){return{R,A,G,N,M,cam,cena:(q,a,b,c)=>cenas[q](a,b,c)}},seek(x){manual=true;t=x;passo(x,x)},
-  dispose(){vivo=false;cancelAnimationFrame(raf);removeEventListener('resize',tam);[A,G,N,M].forEach(solta);R.dispose();R.forceContextLoss();R.domElement.remove()}};return api}
+  dispose(){vivo=false;cancelAnimationFrame(raf);removeEventListener('resize',tam);R.domElement.remove();const L=[A,G,N,M],fim=()=>{if(fazendo.size)return setTimeout(fim,120);L.forEach(solta);R.dispose();R.forceContextLoss()};setTimeout(fim,0)}};return api}
