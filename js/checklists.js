@@ -622,7 +622,7 @@ F2:[
 ['es','o','Comprovante de matrícula do estudante F1|Comprobante de matrícula del estudiante F1|The F1 student\'s enrollment verification','',],
 ['an','r','Papéis da recusa ou do cancelamento anterior do visto','A carta entregue no consulado, com o artigo da lei.',D=>sim(D,'ref','vis5')],
 ['an','r','Documentos do tribunal ou da polícia','Com a decisão final.',D=>sim(D,'s2_0')],...DEP,...VEST,TRADV],
-AOS:[...AOS,[...TRAD,,'TRANSLATIONS']],
+AOS:[...AOS,[...TRAD,undefined,'TRANSLATIONS']],
 IV:IVT,
 ROC:ROCT,
 NAT:NATT};

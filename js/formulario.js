@@ -542,7 +542,7 @@ function staffTips(D){
  if(D.lost==='YES')add('Passaporte','Peça o boletim de ocorrência do passaporte perdido ou roubado.','O número antigo entra no formulário, se for conhecido.');
  if(isF(D))add('Redes sociais','Confira a lista de contas dos últimos cinco anos e oriente a deixar os perfis públicos.','É exigência atual para vistos F, M e J.',1);else add('Redes sociais','Confira a lista de contas dos últimos cinco anos, inclusive as que não usa mais.','O DS-160 pede o nome de usuário, nunca a senha.');
  add('Assinatura','Informe a Saes como quem ajudou, na página Sign and Submit. O próprio cliente revisa e clica em Sign Application.','Regra do Departamento de Estado para formulários preenchidos com ajuda de terceiros.',1);
- for(const[k,L]of Object.entries(porDoc(D)))add('Copiar dos documentos',(k==='PASS'||k==='I20'?'Peça uma foto nítida do documento: ':'Peça a cópia do documento: ')+'§'+DOC[k],'O cliente marcou respostas como iguais a esse documento.',1);
+ for(const k of Object.keys(porDoc(D)))add('Copiar dos documentos',(k==='PASS'||k==='I20'?'Peça uma foto nítida do documento: ':'Peça a cópia do documento: ')+'§'+DOC[k],'O cliente marcou respostas como iguais a esse documento.',1);
  const o=D.xdocs||{};VISA[D.visa].docs.forEach((d,i)=>{if(o[i]==='NO')add('Documentos','O cliente marcou que não tem: '+'§'+d,'Combine como conseguir ou o que pode substituir.',1)});
  return a.sort((x,y)=>y.lv-x.lv);
 }

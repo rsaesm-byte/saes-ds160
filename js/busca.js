@@ -1,6 +1,6 @@
 /* Busca rápida (Ctrl + K): o motor de contas, datas e prazos. Não guarda nem envia nada do que é digitado.
    Busca.calc(texto, idioma) devolve [{b: resposta, s: explicação, c: texto para copiar, d: data, q: aviso}].
-   Regras conferidas em 29/12/2026: I-751 e N-400 (uscis.gov), F-1 (studyinthestates.dhs.gov e USCIS Policy Manual). */
+   Regras conferidas em 30/12/2026: I-751 e N-400 (uscis.gov), F-1 (studyinthestates.dhs.gov e USCIS Policy Manual). */
 (()=>{
 'use strict';
 const X=s=>{const[p,e,n]=s.split('|');if(e)ES[p]??=e;if(n)EN[p]??=n;return p};
@@ -41,7 +41,7 @@ function calc(q,lg='pt',agora=new Date()){const w=(p,e,n)=>lg==='es'?e:lg==='en'
   if(m=/(\d)\s*(?:ft|feet|pes|pies|')\s*(\d{1,2})?/.exec(s0)){const c=(+m[1]*12+ +(m[2]||0))*2.54;tx(`${Math.round(c)} cm`,`${m[1]} ft ${m[2]||0} in`)}
   if(m=/(\d+(?:[.,]\d+)?)\s*(kg|quilos?|kilos?)\b/.exec(s0))tx(`${Math.round(+m[1].replace(',','.')*2.20462)} lb`,w('Peso em libras','Peso en libras','Weight in pounds'));if(m=/(\d+(?:[.,]\d+)?)\s*(lbs?|libras?|pounds?)\b/.exec(s0))tx(`${N(+m[1].replace(',','.')/2.20462,1)} kg`,w('Peso em quilos','Peso en kilos','Weight in kilograms'))}
  // horários entre cidades
- {const z=acha(s0),m=/\b(\d{1,2})(?::|h)(\d{2})?\s*(am|pm)?|\b(\d{1,2})\s*(am|pm)\b/.exec(s0);if(z&&(m||/hora|time|horario/.test(s0))){const cs=['America/New_York','America/Sao_Paulo'],mos=(d,k)=>new Intl.DateTimeFormat(LC,{timeZone:k,weekday:'short',hour:'2-digit',minute:'2-digit'}).format(d);let d=agora,ok=true;if(m){let hh=+(m[1]??m[4]);const ap=m[3]||m[5];if(ap)hh=hh%12+(ap==='pm'?12:0);const mm=+(m[2]||0);ok=hh<24&&mm<60;let u=Date.UTC(H.getFullYear(),H.getMonth(),H.getDate(),hh,mm);u-=des(z[0],new Date(u))*6e4;d=new Date(u)}
+ {const z=acha(s0),m=/\b(\d{1,2})(?::|h)(\d{2})?\s*(am|pm)?|\b(\d{1,2})\s*(am|pm)\b/.exec(s0);if(z&&(m||/hora|time|horario/.test(s0))){const mos=(d,k)=>new Intl.DateTimeFormat(LC,{timeZone:k,weekday:'short',hour:'2-digit',minute:'2-digit'}).format(d);let d=agora,ok=true;if(m){let hh=+(m[1]??m[4]);const ap=m[3]||m[5];if(ap)hh=hh%12+(ap==='pm'?12:0);const mm=+(m[2]||0);ok=hh<24&&mm<60;let u=Date.UTC(H.getFullYear(),H.getMonth(),H.getDate(),hh,mm);u-=des(z[0],new Date(u))*6e4;d=new Date(u)}
    if(ok)for(const[k,n]of[z,...[['America/New_York','Boston'],['America/Sao_Paulo','Brasília']].filter(c=>c[0]!==z[0])])tx(`${mos(d,k)}`,m?`${w('Em','En','In')} ${n}`:`${w('Agora em','Ahora en','Now in')} ${n}`)}}
  // datas
  const[L,s]=datas(s0,lg,H),[a,b]=L,tem=r=>r.test(s);

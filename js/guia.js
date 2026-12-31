@@ -1,5 +1,5 @@
 /* Documentos de apoio, orientação e treino da entrevista. Cada texto traz português e espanhol juntos.
-   Regras conferidas em travel.state.gov (visitor, student-visa e visa-denials) em 27/12/2026. */
+   Regras conferidas em travel.state.gov (visitor, student-visa e visa-denials) em 30/12/2026. */
 window.GUIA=(()=>{
 'use strict';
 const P=(p,e)=>{ES[p]=e;return p};

@@ -1,6 +1,6 @@
 /* Resumo do caso para a equipe: janela de aplicação, histórico, corte, divórcio, sponsor e o Tier calculado.
    Lê só as respostas do cliente. Não é avaliação jurídica: a equipe confirma e pode mudar o Tier.
-   Regras conferidas em 29/12/2026: I-751 (90 dias antes do vencimento) e N-400 (90 dias antes de completar 3 ou 5 anos). */
+   Regras conferidas em 30/12/2026: I-751 (90 dias antes do vencimento) e N-400 (90 dias antes de completar 3 ou 5 anos). */
 (()=>{
 'use strict';
 const X=s=>{const[p,e,n]=s.split('|');if(e)ES[p]??=e;if(n)EN[p]??=n;return p};

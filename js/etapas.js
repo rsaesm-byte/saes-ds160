@@ -1,5 +1,5 @@
 /* Andamento do caso depois do rascunho, regras recentes de cada serviço, dicas novas para a equipe e agenda (.ics).
-   Regras conferidas em 29/12/2026 nas páginas ligadas em cada item. Não é aconselhamento jurídico. */
+   Regras conferidas em 30/12/2026 nas páginas ligadas em cada item. Não é aconselhamento jurídico. */
 (()=>{
 'use strict';
 const X=s=>{const[p,e,n]=s.split('|');if(e)ES[p]??=e;if(n)EN[p]??=n;return p};

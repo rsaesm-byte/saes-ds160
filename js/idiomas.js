@@ -649,7 +649,7 @@ window.ES={
 "Aguardando": "Esperando",
 "Nenhum pedido ainda.": "Ningún pedido todavía.",
 "Notas internas": "Notas internas",
-"Só a equipe vê estas notas.": "Solo el equipo ve estas notas.",
+"Só a equipe vê estas notas. Elas são salvas enquanto você digita.": "Solo el equipo ve estas notas. Se guardan mientras escribe.",
 "Salvar notas": "Guardar notas",
 "Todos os clientes": "Todos los clientes",
 "O cliente pode editar.": "El cliente puede editar.",

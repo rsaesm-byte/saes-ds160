@@ -321,7 +321,7 @@ DS.PAGES.forEach(p=>{p.t&&(EN[p.pt]??=cl(p.t));L(p.f)});DS.SEC.forEach(p=>EN[p.p
 "Aguardando":"Waiting",
 "Nenhum pedido ainda.":"No requests yet.",
 "Notas internas":"Internal notes",
-"Só a equipe vê estas notas.":"Only staff can see these notes.",
+"Só a equipe vê estas notas. Elas são salvas enquanto você digita.":"Only staff can see these notes. They save as you type.",
 "Salvar notas":"Save notes",
 "Todos os clientes":"All clients",
 "O cliente pode editar.":"The client can edit.",
