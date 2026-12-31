@@ -159,8 +159,11 @@ declare e jsonb; begin
 end $$;
 -- Checklist de documentos de cada serviço. Não tem dado de cliente. Todos leem; só a equipe grava.
 create table if not exists public.modelos (
-  visto text primary key check (visto in ('B2','F1','F2','IV','AOS','ROC','NAT')), dados jsonb,
+  visto text primary key check (visto in ('B2','F1','F2','IV','AOS','ROC','NAT','OP')), dados jsonb,
   rev integer not null default 0, por uuid references auth.users(id) on delete set null, atualizado_em timestamptz not null default now());
+-- OP guarda os nomes de situações, etapas e grupos que a equipe mudou. O cliente lê, por isso não há dado de ninguém aqui.
+alter table public.modelos drop constraint if exists modelos_visto_check;
+alter table public.modelos add constraint modelos_visto_check check (visto in ('B2','F1','F2','IV','AOS','ROC','NAT','OP'));
 create or replace function public.gravar_modelo(p_visto text, p_rev integer, p_dados jsonb) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare m public.modelos; begin
   if not public.eh_equipe() then raise exception 'somente a equipe' using errcode = '42501'; end if;
@@ -172,15 +175,17 @@ declare m public.modelos; begin
 end $$;
 -- Só a equipe vê e altera: plano contratado e nível do caso (Tier). O cliente não tem acesso a estas tabelas.
 create table if not exists public.fichas (
-  rascunho uuid primary key references public.rascunhos(id) on delete cascade, plano text check (length(plano) <= 40), nivel smallint check (nivel between 1 and 3),
+  rascunho uuid primary key references public.rascunhos(id) on delete cascade, plano text check (length(plano) <= 40), nivel smallint check (nivel between 1 and 9),
   por uuid default auth.uid() references auth.users(id) on delete set null, atualizado_em timestamptz not null default now());
+alter table public.fichas drop constraint if exists fichas_nivel_check;
+alter table public.fichas add constraint fichas_nivel_check check (nivel between 1 and 9);
 create table if not exists public.ajustes (
   chave text primary key check (chave in ('tiers')), dados jsonb, rev integer not null default 0,
   por uuid references auth.users(id) on delete set null, atualizado_em timestamptz not null default now());
 create or replace function public.gravar_ajuste(p_chave text, p_rev integer, p_dados jsonb) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare m public.ajustes; begin
   if not public.eh_equipe() then raise exception 'somente a equipe' using errcode = '42501'; end if;
-  if p_dados is not null and (jsonb_typeof(p_dados) <> 'object' or octet_length(p_dados::text) > 20000) then raise exception 'dados invalidos'; end if;
+  if p_dados is not null and (jsonb_typeof(p_dados) <> 'object' or octet_length(p_dados::text) > 60000) then raise exception 'dados invalidos'; end if;
   insert into public.ajustes (chave) values (p_chave) on conflict do nothing;
   update public.ajustes set dados = p_dados, rev = rev + 1, por = (select auth.uid()), atualizado_em = now() where chave = p_chave and rev = p_rev returning * into m;
   if m.chave is null then return null; end if;

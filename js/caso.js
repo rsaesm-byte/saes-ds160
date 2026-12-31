@@ -157,5 +157,50 @@ Complexidade do caso e plano contratado.|Complejidad del caso y plan contratado.
 Até quando enviar os documentos e quando o pedido pode ser enviado.|Hasta cuándo enviar los documentos y cuándo se puede enviar la solicitud.|Document deadline and when the case can be filed.
 O histórico que muda a estratégia: pedidos, negativa, corte, divórcio e sponsor.|El historial que cambia la estrategia: solicitudes, negativa, corte, divorcio y sponsor.|History that changes the strategy: filings, denials, court, divorce and sponsor.
 Quanto do formulário e dos documentos está pronto.|Cuánto del formulario y de los documentos está listo.|How much of the form and documents is ready.
+Tiers|Tiers|Tiers
+Planos|Planes|Plans
+Situações|Situaciones|Statuses
+Etapas do caso|Etapas del caso|Case stages
+Painel e abas|Panel y pestañas|Dashboard and tabs
+Grupos de documentos|Grupos de documentos|Document groups
+Nome|Nombre|Name
+Cor|Color|Color
+Ocultar|Ocultar|Hide
+Mostrar|Mostrar|Show
+português|portugués|Portuguese
+espanhol|español|Spanish
+inglês|inglés|English
+Nome em português|Nombre en portugués|Name in Portuguese
+Nome em espanhol|Nombre en español|Name in Spanish
+Nome em inglês|Nombre en inglés|Name in English
+Serviço|Servicio|Service
+Tipo de etapa|Tipo de etapa|Stage type
+Marco: só registra que aconteceu|Hito: solo registra que ocurrió|Milestone: only records that it happened
+Compromisso: tem dia marcado|Compromiso: tiene día fijado|Appointment: has a set date
+Resposta com prazo: gera alerta|Respuesta con plazo: genera alerta|Response with a deadline: creates an alert
+Só mostrar ao cliente quando a equipe usar|Mostrar al cliente solo cuando el equipo la use|Show to the client only once the team uses it
+Voltar ao original|Volver al original|Back to original
+Voltar ao padrão|Volver al estándar|Reset to default
+Voltar esta aba ao padrão|Volver esta pestaña al estándar|Reset this tab to default
+Nomes, cores e ordem voltam ao original. O que a equipe criou e já está em uso continua na lista. Só vale depois de salvar.|Nombres, colores y orden vuelven al original. Lo que el equipo creó y ya está en uso sigue en la lista. Solo vale después de guardar.|Names, colors and order go back to the original. Items your team created that are in use stay on the list. It only applies once you save.
+O sistema calcula os três originais pelas respostas. Os que você criar, a equipe escolhe em cada cliente.|El sistema calcula los tres originales según las respuestas. Los que usted cree, el equipo los elige en cada cliente.|The system assigns the three original Tiers from the answers. The ones you create are chosen by the team for each client.
+Adicionar Tier|Agregar Tier|Add Tier
+Novo Tier|Nuevo Tier|New Tier
+Situação do formulário|Situación del formulario|Form status
+O cliente também vê estes nomes. Dá para mudar nome, cor e ordem. Não dá para criar ou apagar, porque cada situação decide se o cliente pode editar.|El cliente también ve estos nombres. Puede cambiar nombre, color y orden. No se pueden crear ni borrar, porque cada situación decide si el cliente puede editar.|Clients see these names too. You can change name, color and order. You cannot add or delete them, because each status decides whether the client can edit.
+O cliente vê estas etapas na linha do tempo do serviço. Etapa que já tem data em um cliente continua aparecendo para ele, mesmo oculta.|El cliente ve estas etapas en la línea de tiempo del servicio. Una etapa ya registrada en un cliente sigue apareciendo para él, aunque esté oculta.|Clients see these stages on the service timeline. A stage already recorded for a client stays visible to them, even if hidden.
+Adicionar etapa|Agregar etapa|Add stage
+Nova etapa|Nueva etapa|New stage
+Adicionar grupo|Agregar grupo|Add group
+Novo grupo|Nuevo grupo|New group
+Números do topo do painel|Números de la parte superior del panel|Numbers at the top of the dashboard
+Mude o nome e a ordem, ou oculte o que a equipe não usa.|Cambie el nombre y el orden, u oculte lo que el equipo no usa.|Change names and order, or hide what the team does not use.
+Abas dentro do cliente|Pestañas dentro del cliente|Tabs inside a client
+A primeira aba da lista fica à esquerda. O Resumo não pode ser oculto.|La primera pestaña de la lista queda a la izquierda. El Resumen no se puede ocultar.|The first tab on the list goes on the left. Summary cannot be hidden.
+Os títulos que separam a lista de documentos. O cliente também vê. Um grupo novo aparece nos Detalhes de cada documento, em Checklists por serviço.|Los títulos que separan la lista de documentos. El cliente también los ve. Un grupo nuevo aparece en los Detalles de cada documento, en Listas por servicio.|The headings that split the document list. Clients see them too. A new group appears under each document's Details, in Service checklists.
+Mude nomes, cores e ordem. Vale para toda a equipe.|Cambie nombres, colores y orden. Vale para todo el equipo.|Change names, colors and order. It applies to the whole team.
+Está em uso em {n} lugar(es). Oculte em vez de apagar, para não perder o que já foi registrado.|Está en uso en {n} lugar(es). Ocúltelo en vez de borrarlo, para no perder lo ya registrado.|It is in use in {n} place(s). Hide it instead of deleting it, so nothing already recorded is lost.
+Este Tier está em uso por {n} cliente(s). Eles voltam para o Tier calculado.|Este Tier está en uso por {n} cliente(s). Vuelven al Tier calculado.|This Tier is in use by {n} client(s). They return to the calculated Tier.
+Dê um nome a cada item.|Póngale nombre a cada elemento.|Give each item a name.
 Modo de exibição|Modo de visualización|View mode`.split('\n').forEach(X);
 })();

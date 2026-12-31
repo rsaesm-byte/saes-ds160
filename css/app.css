@@ -331,3 +331,12 @@ body.sp-on{overflow:hidden}#spl{position:fixed;inset:0;z-index:75;display:grid;j
 @media(max-width:859px){.rv{flex-direction:row;align-items:center;right:14px}.rv button{white-space:nowrap;background:#06151bcc}}
 @media(max-width:400px){.rv{gap:6px}.rv button{font-size:12.5px;padding:4px 10px}.capa .cx{left:14px;right:14px}.capa h2{font-size:16.5px}}
 @media(max-width:859px) and (max-height:520px){.barra .idi b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.barra .idi button{padding:4px 9px}.rv{top:16px;right:auto}.capa .cx{bottom:30px}}
+
+/* configurações: listas que se renomeiam, arrastam e ocultam */
+.st.k1{background:#d9efe7;color:#17573f}.st.k2{background:#fbe9c4;color:#5f3f06}.st.k3{background:#f9dbd4;color:#7c2114}.st.k4{background:#dbe6f3;color:#1d3f63}.st.k5{background:#efe2d3;color:#5d3c17}.st.k6{background:#e8dff2;color:#4a2a6b}
+.cfl{list-style:none;margin:14px 0 18px;padding:0}.cfi{display:grid;grid-template-columns:26px auto minmax(140px,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--fina);background:#fff}.cfi.cem{grid-template-columns:26px auto 52px minmax(140px,1fr) auto}.cfi:first-child{border:0}.cfi>input{width:100%;min-height:46px}.cfi.leva{box-shadow:0 10px 30px -8px #13383866,0 0 0 2px var(--ouro);border-radius:12px;position:relative;z-index:2}.leva .pega{cursor:grabbing;color:var(--verde)}
+.cfi.oc>input{color:var(--cinza);text-decoration:line-through;background:#f3f5f5}.cfb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:2px 10px}.cfd{grid-column:1/-1;background:var(--papel);border-radius:14px;padding:6px 18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:end}.cfd .lg_{grid-column:1/-1}.cfd>button{justify-self:start}.cfv{max-width:340px}.cfv select{display:block;width:100%;margin-top:5px}.cfd select{display:block;width:100%;margin-top:5px}
+@media(max-width:760px){.cfi{grid-template-columns:26px minmax(0,1fr) auto}.cfi.cem{grid-template-columns:26px 52px minmax(0,1fr) auto}.cfi .sobe{grid-column:-2;grid-row:1}.cfi>input{grid-row:1}.cfi.cem>.emo{grid-column:2;grid-row:1}.cfi.cem>input{grid-column:3}.cfi>.pega{grid-row:1}.cfb{grid-column:2/-1;justify-content:flex-start}.cfd{grid-template-columns:1fr}}
+.guias button:focus-visible{outline-offset:-3px}
+@media(max-width:760px){.cfi>input{grid-column:2/-1}.cfi.cem>input{grid-column:3/-1}.cfi .sobe{grid-row:2;align-self:start}.cfb{grid-column:2/-2;grid-row:2}}
+@media(max-width:480px){.cfb .cor{width:26px}}

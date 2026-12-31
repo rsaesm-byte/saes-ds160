@@ -259,7 +259,7 @@ O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a e
 
 ## Manual da equipe
 
-Botão *Manual da equipe*, no painel. São 42 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
+Botão *Manual da equipe*, no painel. São 43 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
 
 - O conteúdo fica em `js/manual.js`, uma linha por item, no formato `português|espanhol|inglês`. O topo do arquivo explica as marcas.
 - `{{Texto}}` é o nome exato de um botão do sistema e sai traduzido sozinho.
@@ -268,3 +268,12 @@ Botão *Manual da equipe*, no painel. São 42 capítulos em 10 partes, em portug
 ## Carregamento da abertura
 
 `js/partida.js` começa o voo assim que os arquivos dele chegam, e o resto do sistema carrega durante o voo. Da segunda visita em diante, os arquivos abrem do próprio aparelho (`sw.js`), até sair uma versão nova. Quem já está conectado não vê a abertura.
+
+## Opções que a equipe edita
+
+*Configurações* tem seis abas: Tiers, Planos, Situações, Etapas do caso (por serviço), Painel e abas, Grupos de documentos. Em todas dá para renomear e mudar a ordem, arrastando ou com as setas. Tiers, planos, etapas e grupos também podem ser criados. *Detalhes* guarda o nome nos outros idiomas.
+
+- Situações não podem ser criadas nem apagadas: cada uma decide se o cliente pode editar o formulário.
+- Etapa ou grupo em uso só pode ser oculto, para não perder o que já foi registrado.
+- Tiers, planos, painel e abas ficam em `ajustes`, que só a equipe lê. Situações, etapas e grupos ficam em `modelos`, na linha `OP`, que o cliente também lê.
+- Já usa o Supabase? Rode `sql/supabase.sql` de novo antes de usar esta versão. Ele não apaga dados.
