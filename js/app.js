@@ -23,7 +23,7 @@ let virou='',deOnde=0;const LGS=['pt','es','en'];
 const chave=(id,nome,n,ops)=>`<div class="idi ${id}${virou===id?' virou':''}" style="--n:${n};--de:${deOnde}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma',{pt:'Idioma',es:'Idioma',en:'Language'}[lg],LGS.indexOf(lg),[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es'],['en',lg==='en','English',BAND.en+'<b>English</b>','en']]);
 // a saída alterna: São Paulo pousa em Boston, Rio de Janeiro pousa em Nova York. Toda visita abre na Light. A Full só toca quando a pessoa pede
-let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20261230.2342';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20261231.0000';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const btFull=()=>`<button class="vfull" data-a="full">${h('Versão full da animação')}</button>`;
 const btUpd=()=>`<button class="updb ${UP.v?'nova':''}" data-a="upd" id="upd">${GIRA}<b>${h(UP.v?'Nova versão':'Atualizar')}</b></button>`,barra=()=>`<div class="barra">${btUpd()}${btIdi()}</div>`;
 const NAS={'Never met in person':'Ainda não nos vimos pessoalmente','Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Present':'Até hoje','D/S':'D/S (sem data)','By birth':'Por nascimento','Do not have I-20 yet':'Ainda não tenho o I-20'};
@@ -51,7 +51,7 @@ const estreita=()=>innerWidth<860;
 const suave=x=>x<.5?16*x**5:1-(-2*x+2)**5/2,mis=(a,b,t)=>a+(b-a)*t;
 // nomes próprios ficam no original; estes têm tradução
 const nomeL=i=>i<4||i>13&&i<17?t(LEG[i]):LEG[i];
-function alvo(p){if(estreita()){const h=Math.round(Math.min(innerHeight*.36,330)),g=Math.sin(Math.PI*p)*16;return{x:g,y:g,w:innerWidth-2*g,h:h-2*g,r:g*2}}
+function alvo(p){if(estreita()){const h=Math.round(Math.max(152,Math.min(innerHeight*.36,330))),g=Math.sin(Math.PI*p)*16;return{x:g,y:g,w:innerWidth-2*g,h:h-2*g,r:g*2}}
  const q=$('.portal')?.getBoundingClientRect();if(!q)return{x:0,y:0,w:innerWidth,h:innerHeight,r:0};const m=q.width/2,e=Math.sin(Math.PI*p)*70;return{x:q.left+10+(1-p)*m-e*(1-p),y:q.top+10,w:m-20+e,h:q.height-20,r:20}}
 function posiciona(){if(tela!=='entrada')return;const a=alvo(pP),k=kP,x=mis(0,a.x,k),y=mis(0,a.y,k),w=mis(innerWidth,a.w,k),q=mis(innerHeight,a.h,k),r=a.r*Math.min(1,k*3);
  cena.style.clipPath=k<=0?'none':`inset(${y}px ${innerWidth-x-w}px ${innerHeight-y-q}px ${x}px round ${r}px)`;ani?.janela(k<=0?null:{x,y,w,h:q,k});ani?.gira(pP);
