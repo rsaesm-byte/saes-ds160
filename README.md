@@ -137,7 +137,7 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 - **I-751, três guias:** passo a passo, entrevista e pedido sem o cônjuge.
 - **Cidadania, quatro guias:** passo a passo, entrevista, prova e boa conduta.
 - **Vistos, quatro guias:** vínculos, dia da entrevista, estratégia do F1 e do F2.
-- **Cartas para green card, nove:** carta pessoal de cada cônjuge (com o que ele respondeu no questionário ao lado), quem conhece o casal, empregador, patrocinador autônomo (projeção de renda calculada e comparada com a tabela), empresa contratante, referência profissional, contato de emergência, dono do imóvel e declaração do tradutor.
+- **Cartas para green card, nove:** carta pessoal de cada cônjuge (com o que ele respondeu no questionário ao lado), quem conhece o casal, empregador, patrocinador autônomo (projeção de renda calculada e comparada com a tabela), empresa contratante, referência profissional, contato de emergência, dono do imóvel e declaração do tradutor (esta última só a equipe vê).
 - **Cartas para cidadania e vistos, dez:** caráter, empregador, carta pessoal, imposto regularizado, convite, férias, quem paga, plano de estudos, banco e licença.
 - **Mudança e extensão de status:** guias e quatro cartas (processo, empregador, endereço e patrocinador). Abertas dentro do cliente, as cartas já trazem dados do questionário e mostram as respostas ao lado de cada campo.
 - **Idioma da carta:** a resposta do cliente costuma estar em português ou espanhol. O sistema marca o trecho que não parece inglês e só diz *Carta completa* depois da conferência. É um aviso: não traduz e não impede de imprimir.

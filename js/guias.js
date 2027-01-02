@@ -522,6 +522,8 @@ C('traducao',[...CS,'NAT','B2','F1','F2','COS','EOS'],'Declaração do tradutor|
  v=>`CERTIFICATION BY TRANSLATOR\n\nI, ${v.n}, certify that I am competent to translate from ${v.idi} into English, and that the attached translation of the document below is complete and accurate to the best of my knowledge and ability.\n\nDocument: ${v.doc}\n\n\n______________________________\n${v.n}\n${v.end}\n${v.tel}\n\nDate: ____________________`)];
 GUIA.GUIAS.push(...GUIA.ST.guias(G,S));GUIA.CARTAS.push(...GUIA.ST.cartas(C,c,{SIM,PER,FI,FE,AT,ASS}));
 GUIA.guiasDe=v=>GUIA.GUIAS.filter(g=>g.para.includes(v));GUIA.cartasDe=v=>GUIA.CARTAS.filter(g=>g.para.includes(v));
+/* a declaração do tradutor é feita pela Saes: o cliente não vê este modelo */
+GUIA.CARTAS.find(c=>c.id==='traducao').eq=1;
 
 `Quanto dura o curso e quando começa?||How long is the program, and when does it start?
 As datas do I-20 e uma duração que combina com o dinheiro.||The I-20 dates and a length that fits your money.
