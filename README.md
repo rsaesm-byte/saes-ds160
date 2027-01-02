@@ -83,7 +83,7 @@ Depois do login, o cliente vê uma aba por serviço. As dele vêm primeiro, em n
 - **Prazos:** *Enviar documentos até* e *Previsão de conclusão*. O quadro fica amarelo a sete dias do prazo e vermelho depois dele.
 - **Documentos:** o checklist do serviço, separado em *Pendentes*, *Aprovados*, *Cancelados* e *Opcionais e adicionais*. Em cada item o cliente marca *Não tenho*, *Aguardando* ou *Enviado*. *Aguardando revisão* e *Aprovado* só a equipe marca.
 
-A equipe controla tudo no painel, em *Serviço e documentos*: define as datas, escreve um recado, marca o documento conferido (vai para Aprovados), cancela com ou sem motivo, restaura e adiciona documentos. A lista começa pronta, vinda do checklist do serviço e das respostas. O sistema continua sem receber arquivos: os documentos chegam por WhatsApp ou e-mail.
+A equipe controla tudo no cliente, nas abas *Documentos* e *Prazos*: define as datas, escreve um recado, marca o documento conferido (vai para Aprovados), cancela com ou sem motivo, restaura e adiciona documentos. A lista começa pronta, vinda do checklist do serviço e das respostas. O sistema continua sem receber arquivos: os documentos chegam por WhatsApp ou e-mail.
 
 #### Checklists por serviço
 
@@ -104,7 +104,8 @@ Quando a equipe aprova ou recusa um documento, o cliente vê um cartão na tela 
 ### Feedback e orçamento de tradução
 
 - **Feedback:** em cada documento, a equipe escolhe *Está bom*, *Precisa corrigir* ou *Dica da equipe* e escreve. O cliente lê e responde ao lado do item. Em *Precisa corrigir*, a opção *Pedir o documento de novo* já vem marcada se ele enviou: o documento volta para Pendentes com esse texto. Desmarque se for só um comentário.
-- **Orçamento de tradução:** a equipe marca os documentos, as páginas e o preço por página. O cliente aprova ou manda uma dúvida. Se o orçamento mudar, ele aprova de novo.
+- **Invoice de tradução, uma por cliente:** a equipe escolhe os documentos, o idioma, as páginas e o preço, e o total sai sozinho. O cliente recebe o número da invoice, as datas da solicitação e da entrega, os documentos com as páginas, o total e os dados de pagamento (Zelle, Venmo e transferência). Ele aprova, paga e marca *Já paguei*. A Saes é avisada em cada passo, confirma o pagamento e marca a entrega. Se a invoice mudar, ele aprova de novo.
+- **Tradutor:** nome, telefone e e-mail ficam só no painel da equipe, em uma área separada e criptografada. Para o cliente, a tradução é sempre da Saes.
 
 ### Documentos no lugar das respostas
 
@@ -160,12 +161,12 @@ Há dois Tiers, e só a equipe vê os dois:
 
 Nome, emoji, cor e ordem mudam em *Configurações*. O sistema calcula só os três Tiers originais; os criados pela equipe são escolhidos à mão. As regras do cálculo ficam em `js/caso.js`. Não é avaliação jurídica: casos com alerta vão para um advogado de imigração.
 
-No painel, a busca aceita mais de uma palavra e ignora acentos. *Notas internas* são salvas enquanto a pessoa digita. Sair do checklist ou das Configurações com mudanças não salvas pede confirmação, inclusive no botão Voltar do navegador.
+No painel, a busca aceita mais de uma palavra e ignora acentos. As *Notas* são salvas enquanto a pessoa digita. Sair do checklist ou das Configurações com mudanças não salvas pede confirmação, inclusive no botão Voltar do navegador.
 
 ### Andamento do caso, fila do dia e regras de 2026
 
 - **Para fazer hoje** abre o painel com um item por cliente, do mais urgente ao menos urgente. Clicar leva direto à aba certa.
-- **Andamento do caso** fica em Serviço e documentos. A equipe marca cada etapa (enviado, recebimento, biometria, pedido de provas, entrevista, decisão) com a data. O cliente vê a linha do tempo e recebe um aviso. Pedido de provas exige data final.
+- **Andamento do caso** fica na aba *Prazos* do cliente. A equipe marca cada etapa (enviado, recebimento, biometria, pedido de provas, entrevista, decisão) com a data. O cliente vê a linha do tempo e recebe um aviso. Pedido de provas exige data final.
 - Não há campo para número de recibo. Não escreva números de documento no recado.
 - **Próximo passo** mostra ao cliente uma coisa de cada vez.
 - **Calendário:** o botão baixa um arquivo .ics com as datas. O arquivo da equipe leva o nome do cliente e pode ser lido por quem o abrir.
@@ -203,6 +204,19 @@ Botão *Manual da equipe*, no painel. São 47 capítulos em 10 partes, em portug
 - O conteúdo fica em `js/manual.js`, uma linha por item, no formato `português|espanhol|inglês`. O topo do arquivo explica as marcas.
 - `{{Texto}}` é o nome exato de um botão do sistema e sai traduzido sozinho.
 - Mudou uma tela? Mude o capítulo dela.
+
+### Abas: um assunto por vez
+
+- **Cliente, para a equipe:** Resumo, Documentos, Traduções, Prazos, Respostas, Pendências, Notas e Histórico.
+- **Página do cliente:** Meu pedido, Documentos, Traduções, Prazos e Ajuda. No topo aparecem só os serviços que ele começou. Os outros ficam em *Começar outro formulário*.
+- **Documentos:** uma aba por grupo, com o número do que falta. Grupo grande vira duas abas.
+- **Painel:** *Para fazer hoje* e *Clientes*. Em Clientes, uma aba por serviço e poucos clientes por página.
+
+### Página Traduções
+
+No painel, *Traduções* mostra todas as invoices por situação, o total em aberto e recebido, o total por tradutor e a planilha para baixar. Em *Dados de pagamento*, preencha uma vez Zelle, Venmo, transferência e o preço por página: eles entram sozinhos nas invoices novas.
+
+Os dados de pagamento ficam criptografados no banco, e cada mudança fica registrada com o nome de quem mudou. Para usar com o Supabase, rode de novo o `sql/supabase.sql`.
 
 ## 5. Serviços
 

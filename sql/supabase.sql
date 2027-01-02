@@ -225,6 +225,33 @@ grant execute on function public.gravar_ajuste(text, integer, jsonb) to authenti
 revoke execute on function public.acompanhar(uuid, integer, jsonb), public.marcar_doc(uuid, text, text), public.responder_doc(uuid, text, text), public.gravar_modelo(text, integer, jsonb) from public, anon;
 grant execute on function public.acompanhar(uuid, integer, jsonb), public.marcar_doc(uuid, text, text), public.responder_doc(uuid, text, text), public.gravar_modelo(text, integer, jsonb) to authenticated;
 
+-- Só da equipe e criptografado: dados de pagamento da Saes (chave 'pagamento') e o tradutor de cada invoice (chave = número do rascunho).
+-- Ninguém lê a tabela direto. O cliente recebe só a cópia dos dados de pagamento que a equipe envia na invoice dele.
+create table if not exists public.reservado (
+  chave text primary key check (chave = 'pagamento' or rascunho is not null), rascunho uuid references public.rascunhos(id) on delete cascade,
+  cifra bytea, rev integer not null default 0, por uuid references auth.users(id) on delete set null, atualizado_em timestamptz not null default now());
+alter table public.reservado enable row level security;
+revoke all on public.reservado from anon, authenticated;
+create or replace function public.ler_reservado() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.eh_equipe() then raise exception 'somente a equipe' using errcode = '42501'; end if;
+  return (select coalesce(jsonb_object_agg(x.chave, jsonb_build_object('d', privado.abre(coalesce(x.rascunho, '00000000-0000-0000-0000-000000000000'), x.cifra), 'rev', x.rev)), '{}'::jsonb) from public.reservado x where x.cifra is not null);
+end $$;
+create or replace function public.gravar_reservado(p_chave text, p_rev integer, p_dados jsonb) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare m public.reservado; u uuid; begin
+  if not public.eh_equipe() then raise exception 'somente a equipe' using errcode = '42501'; end if;
+  if p_chave is null or p_rev is null or p_dados is null or jsonb_typeof(p_dados) <> 'object' or octet_length(p_dados::text) > 20000 then raise exception 'dados invalidos'; end if;
+  if p_chave <> 'pagamento' then u := p_chave::uuid; p_chave := u::text; end if;
+  insert into public.reservado (chave, rascunho) values (p_chave, u) on conflict do nothing;
+  update public.reservado set cifra = privado.fecha(coalesce(u, '00000000-0000-0000-0000-000000000000'), p_dados), rev = rev + 1, por = (select auth.uid()), atualizado_em = now()
+    where chave = p_chave and rev = p_rev returning * into m;
+  if m.chave is null then return null; end if;                    -- outro colaborador salvou antes
+  perform privado.registra(coalesce(u, '00000000-0000-0000-0000-000000000000'), case when u is null then 'dados de pagamento' else 'tradutor da invoice' end);
+  return jsonb_build_object('d', p_dados, 'rev', m.rev);
+end $$;
+revoke execute on function public.ler_reservado(), public.gravar_reservado(text, integer, jsonb) from public, anon;
+grant execute on function public.ler_reservado(), public.gravar_reservado(text, integer, jsonb) to authenticated;
+
 -- Leitura: as regras de acesso (RLS) escolhem as linhas; só então o conteúdo é aberto.
 create or replace function public.ler_rascunhos(p_id uuid default null, p_meus boolean default false) returns jsonb language plpgsql volatile security invoker set search_path = '' as $$
 declare j jsonb; begin
