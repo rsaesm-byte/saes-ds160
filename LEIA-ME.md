@@ -199,7 +199,7 @@ Em inglês, as datas são lidas como mês/dia. Dias úteis descontam os feriados
 
 ### Manual da equipe
 
-Botão *Manual da equipe*, no painel. São 47 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
+Botão *Manual da equipe*, no painel. São 48 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
 
 - O conteúdo fica em `js/manual.js`, uma linha por item, no formato `português|espanhol|inglês`. O topo do arquivo explica as marcas.
 - `{{Texto}}` é o nome exato de um botão do sistema e sai traduzido sozinho.
