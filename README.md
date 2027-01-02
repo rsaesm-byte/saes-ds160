@@ -78,10 +78,10 @@ O JSON tem dados pessoais e não tem senha. Não deixe em computador compartilha
 
 ### Página de cada serviço
 
-Depois do login, o cliente vê uma aba por serviço. As dele vêm primeiro, em negrito. Cada página tem a explicação, para quem é, as etapas, os cuidados, o andamento do formulário e:
+Depois do login, o cliente vê só o serviço que escolheu. A página é dividida em abas: *Meu pedido*, *Documentos*, *Traduções*, *Prazos* e *Ajuda*.
 
 - **Prazos:** *Enviar documentos até* e *Previsão de conclusão*. O quadro fica amarelo a sete dias do prazo e vermelho depois dele.
-- **Documentos:** o checklist do serviço, separado em *Pendentes*, *Aprovados*, *Cancelados* e *Opcionais e adicionais*. Em cada item o cliente marca *Não tenho*, *Aguardando* ou *Enviado*. *Aguardando revisão* e *Aprovado* só a equipe marca.
+- **Documentos:** o checklist do serviço, uma aba por grupo. Em cada grupo, primeiro o que está pendente. Em cada item o cliente marca *Não tenho*, *Aguardando* ou *Enviado*. *Aguardando revisão* e *Aprovado* só a equipe marca.
 
 A equipe controla tudo no cliente, nas abas *Documentos* e *Prazos*: define as datas, escreve um recado, marca o documento conferido (vai para Aprovados), cancela com ou sem motivo, restaura e adiciona documentos. A lista começa pronta, vinda do checklist do serviço e das respostas. O sistema continua sem receber arquivos: os documentos chegam por WhatsApp ou e-mail.
 
