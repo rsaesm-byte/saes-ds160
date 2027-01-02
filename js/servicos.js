@@ -26,7 +26,8 @@ ROC:['Troca do green card de dois anos, dado a casamentos recentes, pelo definit
 NAT:['Pedido para deixar de ser residente e virar cidadão americano, com direito a votar e a ter passaporte dos EUA.|Solicitud para dejar de ser residente y convertirse en ciudadano estadounidense, con derecho a votar y a tener pasaporte de EE. UU.|The application to go from resident to U.S. citizen, with the right to vote and hold a U.S. passport.',
  'Residentes há cinco anos, ou há três se casados e morando com cidadão americano, que cumprem os requisitos.|Residentes desde hace cinco años, o tres si están casados y viven con un ciudadano estadounidense, que cumplen los requisitos.|Residents for five years, or three if married to and living with a U.S. citizen, who meet the requirements.',
  'Depois da entrevista e da prova, você faz o juramento e recebe o certificado de cidadania.|Después de la entrevista y el examen, hace el juramento y recibe el certificado de ciudadanía.|After the interview and test, you take the oath and receive your certificate of citizenship.']};
-GUIA.CURTO={B2:X('Visto de turismo'),F1:X('Visto de estudante'),F2:X('Dependente de estudante|Dependiente de estudiante|Student\'s dependent'),AOS:X('Green card nos EUA|Green card en EE. UU.|Green card inside the U.S.'),IV:X('Green card pelo consulado|Green card por el consulado|Green card through the consulate'),ROC:X('Remoção de condições'),NAT:X('Cidadania|Ciudadanía|Citizenship')};
+Object.assign(GUIA.SOBRE,GUIA.ST.sobre);
+GUIA.CURTO={...GUIA.ST.curto,B2:X('Visto de turismo'),F1:X('Visto de estudante'),F2:X('Dependente de estudante|Dependiente de estudiante|Student\'s dependent'),AOS:X('Green card nos EUA|Green card en EE. UU.|Green card inside the U.S.'),IV:X('Green card pelo consulado|Green card por el consulado|Green card through the consulate'),ROC:X('Remoção de condições'),NAT:X('Cidadania|Ciudadanía|Citizenship')};
 for(const k in GUIA.SOBRE)GUIA.SOBRE[k]=GUIA.SOBRE[k].map(X);
 const visto=(extra)=>par([
  ['Você responde o rascunho|Usted responde el borrador|You fill in the draft','Com calma e em um só lugar. Tudo é salvo sozinho.|Con calma y en un solo lugar. Todo se guarda solo.|At your own pace and in one place. Everything saves itself.'],
@@ -36,17 +37,23 @@ const visto=(extra)=>par([
  ['Entrevista no consulado|Entrevista en el consulado|Consular interview','Leve os originais. Use o treino para chegar tranquilo.|Lleve los originales. Use la práctica para llegar tranquilo.|Bring the originals. Use the practice tool to arrive calm.'],
  ['Passaporte de volta|Pasaporte de vuelta|Passport returned','Se o visto for aprovado, o passaporte volta com ele. Confira nome e datas.|Si la visa es aprobada, el pasaporte vuelve con ella. Revise nombre y fechas.|If approved, your passport comes back with the visa. Check the name and dates.']]);
 const I20=['I-20 e taxa SEVIS|I-20 y tasa SEVIS|I-20 and SEVIS fee','A escola emite o I-20. Assine e pague a taxa SEVIS antes da entrevista.|La escuela emite el I-20. Fírmelo y pague la tasa SEVIS antes de la entrevista.|The school issues Form I-20. Sign it and pay the SEVIS fee before the interview.'],I20b=['I-20 do dependente|I-20 del dependiente|Dependent\'s I-20','A escola do estudante emite um I-20 para cada pessoa da família.|La escuela del estudiante emite un I-20 para cada persona de la familia.|The student\'s school issues an I-20 for each family member.'];
-GUIA.ETAPAS={B2:visto([]),F1:visto([I20]),F2:visto([I20b]),...Object.fromEntries(['AOS','IV','ROC','NAT'].map(k=>[k,GUIA.SERV[k].passos]))};
+GUIA.ETAPAS={B2:visto([]),F1:visto([I20]),F2:visto([I20b]),...Object.fromEntries(['AOS','IV','ROC','NAT','COS','EOS'].map(k=>[k,GUIA.SERV[k].passos]))};
 /* lista inicial de documentos, montada pelas respostas. A equipe pode mudar tudo depois. */
 const cods=new Map,cod=n=>{const c=cods.get(n);if(c)return c;const x=cod0(n);cods.set(n,x);return x},cod0=n=>{let k=5381;for(let i=0;i<n.length;i++)k=(k*33^n.charCodeAt(i))>>>0;return'd'+k.toString(36)};
-const padrao=(v,D={})=>{const L=GUIA.CHECK[v].filter(d=>d.w(D)).map(d=>({n:d.n,o:d.o,g:d.g,t:d.t})),tem=new Set(L.map(d=>d.n));
- if(!DS.LISTA[v])for(const x of GUIA.itens({...D,visa:v}))if(!tem.has(x.n)){tem.add(x.n);L.push({n:x.n,g:'vi',t:'opt'})}
+const padrao=(v,D={})=>{const L=GUIA.CHECK[v].filter(d=>d.w(D)).map(d=>({n:d.n,o:d.of&&D.cos==='F1'?d.of:d.o,g:d.g,t:d.t})),tem=new Set(L.map(d=>d.n));
+ if(!DS.LISTA[v])for(const x of GUIA.itens(D.visa===v?D:{...D,visa:v}))if(!tem.has(x.n)){tem.add(x.n);L.push({n:x.n,g:'vi',t:'opt'})}
  return L.map(x=>({s:'pend',...x,id:cod(x.n)}))};
 /* checklist de cada serviço, editado pela equipe em Checklists por serviço. Sem edição, vale a lista padrão.
    resp: soma os documentos que dependem das respostas do cliente e tira os que não se aplicam a ele */
+/* itens respondidos no próprio questionário (páginas) e itens com foto de exemplo */
+GUIA.LIGA={};GUIA.EXEMPLO={};for(const v of['COS','EOS']){GUIA.LIGA[v]={};GUIA.EXEMPLO[v]={};for(const d of GUIA.CHECK[v]){if(d.liga)GUIA.LIGA[v][cod(d.n)]=d.liga;if(d.ex)GUIA.EXEMPLO[v][cod(d.n)]='img/exemplo-passaporte.webp'}}
+/* só as respostas visíveis contam nas dicas, na coerência, nos documentos e no treino (DS.vivas, em formulario.js) */
+for(const[o,k]of[[DS,'staffTips'],[DS,'coherence'],[GUIA,'itens'],[GUIA,'treino']]){const f=o[k];o[k]=D=>f(DS.vivas(D))}
 GUIA.MOD={};GUIA.padrao=padrao;const bases={};
 GUIA.modelo=v=>GUIA.MOD[v]?.dados||{docs:padrao(v).map(({s,...d})=>d),resp:true};
-GUIA.docs=(v,D)=>{const m=GUIA.MOD[v]?.dados;if(!m)return padrao(v,D||{});let L=m.docs.map(d=>({...d,s:'pend'}));if(D&&m.resp){const base=new Set((bases[v]??=padrao(v)).map(d=>d.id)),dele=padrao(v,D),tem=new Set(dele.map(d=>d.id)),ja=new Set(L.map(d=>d.id));L=[...L.filter(d=>!base.has(d.id)||tem.has(d.id)),...dele.filter(d=>!base.has(d.id)&&!ja.has(d.id))]}return L};
+/* a lista de cada rascunho fica guardada enquanto as respostas, o modelo da equipe e o dia não mudam; quem chama recebe uma cópia */
+const JA=new WeakMap;GUIA.docs=(v,D)=>{if(!D)return monta(v);D=DS.vivas(D,v);const q=GUIA.MOD[v]?.dados,h=DS.today(),m=JA.get(D);if(m&&m.v===v&&m.q===q&&m.h===h)return m.L.map(d=>({...d}));const L=monta(v,D);JA.set(D,{v,q,h,L:L.map(d=>({...d}))});return L};
+const monta=(v,D)=>{const m=GUIA.MOD[v]?.dados;if(!m)return padrao(v,D||{});let L=m.docs.map(d=>({...d,s:'pend'}));if(D&&m.resp){const base=new Set((bases[v]??=padrao(v)).map(d=>d.id)),dele=padrao(v,D),tem=new Set(dele.map(d=>d.id)),ja=new Set(L.map(d=>d.id));L=[...L.filter(d=>!base.has(d.id)||tem.has(d.id)),...dele.filter(d=>!base.has(d.id)&&!ja.has(d.id))]}return L};
 X('Foto 5 x 5 cm, fundo branco, tirada há menos de seis meses|Foto 5 x 5 cm, fondo blanco, tomada hace menos de seis meses|2 x 2 inch photo, white background, taken within the last six months');
 /* textos das telas */
 `Checklists por serviço|Listas por servicio|Checklists by service

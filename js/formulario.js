@@ -13,7 +13,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ºª�
 const PAIS='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF MM BI CV KH CM CA CF TD CL CN CO KM CD CG CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ NA NR NP NL NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK KN LC VC SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
 const EN={US:'UNITED STATES OF AMERICA',KP:'KOREA, DEMOCRATIC REPUBLIC OF (NORTH)',KR:'KOREA, REPUBLIC OF (SOUTH)',CD:'CONGO, DEMOCRATIC REPUBLIC OF THE',CG:'CONGO, REPUBLIC OF THE',MM:'BURMA',CZ:'CZECH REPUBLIC',TR:'TURKEY',CI:"COTE D'IVOIRE"};
 const nomeEN=new Intl.DisplayNames(['en'],{type:'region'});
-const paisEN=c=>EN[c]||plain(nomeEN.of(c)||c).toUpperCase();
+const paisEN=c=>{if(EN[c])return EN[c];let n=c;try{n=nomeEN.of(c)||c}catch{/* código fora do padrão, gravado por fora da tela */}return plain(String(n)).toUpperCase()};
 const STATE=('ALABAMA|ALASKA|ARIZONA|ARKANSAS|CALIFORNIA|COLORADO|CONNECTICUT|DELAWARE|DISTRICT OF COLUMBIA|FLORIDA|GEORGIA|HAWAII|IDAHO|ILLINOIS|INDIANA|IOWA|KANSAS|KENTUCKY|LOUISIANA|MAINE|MARYLAND|MASSACHUSETTS|MICHIGAN|MINNESOTA|MISSISSIPPI|MISSOURI|MONTANA|NEBRASKA|NEVADA|NEW HAMPSHIRE|NEW JERSEY|NEW MEXICO|NEW YORK|NORTH CAROLINA|NORTH DAKOTA|OHIO|OKLAHOMA|OREGON|PENNSYLVANIA|PUERTO RICO|RHODE ISLAND|SOUTH CAROLINA|SOUTH DAKOTA|TENNESSEE|TEXAS|UTAH|VERMONT|VIRGINIA|WASHINGTON|WEST VIRGINIA|WISCONSIN|WYOMING').split('|');
 // opções no formato "INGLÊS=tradução"
 const L=s=>s.split('|');
@@ -347,6 +347,16 @@ const shown=(f,r,D)=>!f.w||f.w(r,D);
 /* cada tipo de pedido tem as suas páginas; os vistos temporários usam as do DS-160 */
 const MOD={},LISTA={},CALC={},COER=[],DICAS=[],TEMP=['B2','F1','F2'],todas=D=>MOD[D.visa]||PAGES,imig=D=>VISA[D.visa]?.g==='im';
 const pages=D=>todas(D).filter(p=>!p.w||p.w(D));
+/* cópia só com as respostas visíveis: o que ficou escondido continua no rascunho, mas não conta em alertas, documentos e Tier.
+   Guarda o último resultado de cada rascunho, para o painel não refazer a conta */
+const VIV=new WeakMap,vivas=(D,v)=>{if(!D)return D;const m=VIV.get(D);if(m&&(m.n===D||m.fx))return m.n;const s=(D.visa||v)+JSON.stringify(D);if(m&&m.s===s)return m.n;
+ const N={...D,visa:D.visa||v};for(let i=0;i<8;i++){const L=pages(N),vis=new Set;let mudou=0;for(const p of L)for(const f of p.f)if(f.k&&shown(f,N,N))vis.add(f.k);
+  for(const p of todas(N))for(const f of p.f)if(f.k&&f.k in N&&!vis.has(f.k)){delete N[f.k];delete N[f.k+'_na'];mudou=1}
+  for(const p of L)for(const f of p.f)if(f.t==='rep'&&Array.isArray(N[f.k]))N[f.k]=N[f.k].map(r=>{if(!r||typeof r!=='object')return r;let c=r;for(const g of f.fields)if(g.k&&g.k in c&&!shown(g,c,N)){if(c===r)c={...r};delete c[g.k];delete c[g.k+'_na'];mudou=1}return c});
+  if(!mudou)break}
+ VIV.set(D,{s,n:N});VIV.set(N,{s:'',n:N});return N},
+ /* promessa de quem chama: estas respostas não mudam mais no lugar (lista do painel). Dispensa a comparação a cada uso */
+ fixa=(D,v)=>{vivas(D,v);VIV.get(D).fx=1};
 const digits=v=>String(v).replace(/\D/g,'');
 function rows(r,f){if(!Array.isArray(r[f.k]))r[f.k]=[];while(r[f.k].length<(f.min||1))r[f.k].push(f.ini?f.ini(r[f.k].length):{});return r[f.k]}
 /* documentos de uma pergunta: os do visto ou os de apoio, escolhidos pelas respostas */
@@ -547,5 +557,5 @@ function staffTips(D){
  return a.sort((x,y)=>y.lv-x.lv);
 }
 
-return{MOD,LISTA,CALC,COER,DICAS,imig,k:{L,addr,SEC,JOB,NAME,PHONE,MAIL,past,yes,no,when,DNA,DNK,EXPL,SOCIAL},DOCX,papeis,cobre,promete,viagem,prep,DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
+return{MOD,LISTA,CALC,COER,DICAS,imig,k:{L,addr,SEC,JOB,NAME,PHONE,MAIL,past,yes,no,when,DNA,DNK,EXPL,SOCIAL},DOCX,papeis,cobre,promete,viagem,prep,DOC,doDoc,porDoc,docl,VISA,PAGES,PAIS,UNIT,STATE,SEC,pages,shown,vivas,fixa,age,rows,check,walk,errors,stats,official,coherence,staffTips,sample,family,paisEN,usDate,today,plus,digits,isF,isF2};
 })();

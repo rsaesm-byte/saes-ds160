@@ -1,6 +1,6 @@
 # Rascunho DS-160 | Saes Professional Services
 
-Sistema para o cliente preencher um rascunho e a equipe da Saes acompanhar: DS-160 (B2, F1 e F2), DS-260, green card por casamento nos EUA, remoção de condições (I-751) e cidadania (N-400). Em português, espanhol e inglês. Não é o formulário oficial.
+Sistema para o cliente preencher um rascunho e a equipe da Saes acompanhar: DS-160 (B2, F1 e F2), DS-260, green card por casamento nos EUA, remoção de condições (I-751), cidadania (N-400), mudança de status e extensão de status de turista (I-539). Em português, espanhol e inglês. Não é o formulário oficial.
 
 **Neste guia:** 1. Começar · 2. Segurança · 3. O que o cliente usa · 4. O que a equipe usa · 5. Serviços · 6. Parte técnica
 
@@ -50,14 +50,15 @@ Quando sai uma versão, quem está com o sistema aberto, inclusive na tela de en
 | Sessão | Equipe sai sozinha após 15 minutos sem uso. Cliente, após 30, se não marcou para continuar conectado |
 | Prazos e documentos | Só a equipe altera. O cliente lê os dele e só marca *Não tenho*, *Aguardando* ou *Enviado*; o banco recusa aprovação e mudança de checklist |
 | Tier e plano | Só a equipe lê e altera. O cliente não tem acesso |
-| Registro | A tabela `acessos` guarda quem da equipe abriu, alterou ou excluiu cada rascunho, e quando |
+| Registro | A tabela `acessos` guarda quem da equipe abriu, alterou ou excluiu cada rascunho, quem abriu o painel (que carrega as respostas de todos) e quando um cliente excluiu o próprio pedido |
+| Limites | Até 12 rascunhos por cliente. O cliente não exclui um pedido em que a equipe já trabalhou |
 
 Faça uma vez, ao ligar o Supabase:
 1. Copie a chave de criptografia (o comando está no fim de `sql/supabase.sql`) para o cofre de senhas da empresa. Sem ela, um backup restaurado em outro projeto não abre.
 2. Ligue o segundo fator também nas contas do **Supabase** e do **GitHub** da empresa. Quem administra o projeto consegue abrir tudo.
 3. Contrate um plano do Supabase com backup diário antes do primeiro cliente real.
 
-O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a equipe escreve ao cliente. Não escreva número de documento nos pedidos. PDF e JSON baixados saem legíveis: guarde em lugar protegido e apague depois de usar. Se alguém trocar de celular, remova o fator em Authentication > Users.
+O que **não** é cifrado por nós: nome e e-mail da conta, e os pedidos que a equipe escreve ao cliente. Não escreva número de documento em pedidos, feedback ou recados. PDF e JSON baixados saem legíveis: guarde em lugar protegido e apague depois de usar. Se alguém trocar de celular, remova o fator em Authentication > Users.
 
 ### Cuidados com os dados
 
@@ -100,6 +101,11 @@ As listas padrão seguem as páginas do USCIS (I-485, I-130, I-864, I-751 e N-40
 
 Quando a equipe aprova ou recusa um documento, o cliente vê um cartão na tela e ouve um som próprio, com menos de um segundo: carimbo com brilho para aprovado, duas batidas que descem para recusado. Com o sistema fechado, ele vê e ouve na próxima vez que entrar.
 
+### Feedback e orçamento de tradução
+
+- **Feedback:** em cada documento, a equipe escolhe *Está bom*, *Precisa corrigir* ou *Dica da equipe* e escreve. O cliente lê e responde ao lado do item. Em *Precisa corrigir*, a opção *Pedir o documento de novo* já vem marcada se ele enviou: o documento volta para Pendentes com esse texto. Desmarque se for só um comentário.
+- **Orçamento de tradução:** a equipe marca os documentos, as páginas e o preço por página. O cliente aprova ou manda uma dúvida. Se o orçamento mudar, ele aprova de novo.
+
 ### Documentos no lugar das respostas
 
 A segunda página, *Documentos que vou enviar*, lista o que pode substituir respostas: passaporte, comprovante de endereço, certidões de casamento, divórcio, óbito e nascimento, carta do empregador, diploma, I-20, reserva e outros. A lista muda conforme as respostas. Ao marcar um documento, as perguntas ligadas a ele ficam resolvidas em todas as páginas e recolhidas em uma linha. O que o cliente já digitou continua valendo, e ele pode responder qualquer uma se quiser.
@@ -133,7 +139,9 @@ Na tela inicial, o cliente encontra *Documentos e preparação* (por que levar, 
 - **Vistos, quatro guias:** vínculos, dia da entrevista, estratégia do F1 e do F2.
 - **Cartas para green card, nove:** carta pessoal de cada cônjuge (com o que ele respondeu no questionário ao lado), quem conhece o casal, empregador, patrocinador autônomo (projeção de renda calculada e comparada com a tabela), empresa contratante, referência profissional, contato de emergência, dono do imóvel e declaração do tradutor.
 - **Cartas para cidadania e vistos, dez:** caráter, empregador, carta pessoal, imposto regularizado, convite, férias, quem paga, plano de estudos, banco e licença.
-- Cada guia tem PDF e links oficiais, conferidos em 30/12/2026. A carta sai em inglês, para imprimir, copiar ou abrir no Word. O que se escreve nela não é salvo nem enviado, e ela não leva o logo da Saes, porque quem assina é outra pessoa ou empresa.
+- **Mudança e extensão de status:** guias e quatro cartas (processo, empregador, endereço e patrocinador). Abertas dentro do cliente, as cartas já trazem dados do questionário e mostram as respostas ao lado de cada campo.
+- **Idioma da carta:** a resposta do cliente costuma estar em português ou espanhol. O sistema marca o trecho que não parece inglês e só diz *Carta completa* depois da conferência. É um aviso: não traduz e não impede de imprimir.
+- Cada guia tem PDF e links oficiais, conferidos em 30/12/2026 (I-539: 01/01/2027). A carta sai em inglês, para imprimir, copiar ou abrir no Word. O que se escreve nela não é salvo nem enviado, e ela não leva o logo da Saes, porque quem assina é outra pessoa ou empresa.
 - **Taxas** (`GUIA.GUIAS`, item `taxas`) e **tabela de renda** (`GUIA.min864`) ficam em `js/guias.js`. A tabela muda todo ano, em geral em março: atualize os dois valores. O questionário compara a renda do patrocinador com ela e avisa a equipe quando falta.
 
 ### PDF
@@ -190,7 +198,7 @@ Em inglês, as datas são lidas como mês/dia. Dias úteis descontam os feriados
 
 ### Manual da equipe
 
-Botão *Manual da equipe*, no painel. São 43 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
+Botão *Manual da equipe*, no painel. São 47 capítulos em 10 partes, em português, espanhol e inglês, com busca, progresso de leitura e mensagens prontas. Só a equipe vê. No cliente, *Como usar esta aba* abre o capítulo certo.
 
 - O conteúdo fica em `js/manual.js`, uma linha por item, no formato `português|espanhol|inglês`. O topo do arquivo explica as marcas.
 - `{{Texto}}` é o nome exato de um botão do sistema e sai traduzido sozinho.
@@ -220,6 +228,19 @@ No I-751, quem assina como *petitioner* é o **residente condicional**, e o côn
 Uma resposta "Sim" nas perguntas de elegibilidade gera alerta para encaminhar a um advogado de imigração. O sistema não dá orientação jurídica.
 
 Na tela inicial, os cartões mostram primeiro o objetivo (turismo, estudante, green card dentro ou fora dos EUA, remoção, cidadania) e depois o código. *Documentos e preparação* e *Treino para a entrevista* têm um seletor de serviço. Os textos de cada serviço ficam em `GUIA.SERV` e `GUIA.PEDE`, em `js/imigracao.js`.
+
+### Mudança e extensão de status (I-539)
+
+| Pedido | Para quem | Código |
+|---|---|---|
+| Mudança de status | quem está nos EUA e quer passar para B-2, F-1 ou F-2 | COS |
+| Extensão de status | turista (B-2) que precisa de mais tempo | EOS |
+
+- O cliente responde contatos, perguntas de segurança, sustento, vínculos e as perguntas da carta. A página do serviço mostra o caminho do pedido em seis paradas.
+- **Prazo:** vale a data do I-94. Com D/S, vale o término do programa (I-20 ou DS-2019). O sistema mostra a data ideal, 45 dias antes.
+- Não há treino de entrevista: em geral, o pedido é analisado por escrito.
+- **Regras da Saes:** tradução juramentada/certificada; I-134 obrigatório na mudança de status quando o patrocinador é cidadão ou residente; extratos de três meses, com seis separados; termos de serviço dentro do contrato.
+- Edição usada: I-539 de 28/08/2024, conferida em 01/01/2027. Fontes: uscis.gov/i-539, uscis.gov/i-134, uscis.gov/g-1055 (taxas), i94.cbp.dhs.gov e studyinthestates.dhs.gov. Confira de novo antes de cada envio. Tudo fica em `js/status.js`.
 
 ### O que cada checklist tem
 
@@ -264,6 +285,7 @@ Enquanto carrega, `js/espera.js` mostra a janela do avião com a rota da cidade 
 | Arquivo | Para quê |
 |---|---|
 | `js/imigracao.js` | DS-260, I-485, I-751 e N-400 |
+| `js/status.js` | mudança e extensão de status (I-539): perguntas, documentos, guias, cartas e alertas |
 | `js/ingles.js` | textos em inglês |
 | `js/busca.js` | busca rápida: contas, datas e prazos de imigração |
 | `js/cristo.js` | escultura do Cristo, gerada por `src/cristo.py` |

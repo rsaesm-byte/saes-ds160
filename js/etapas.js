@@ -35,6 +35,7 @@ ROC:[F('env','m','I-751 enviado|I-751 enviado|I-751 filed','Continue guardando p
 NAT:[F('env','m','N-400 enviado|N-400 enviado|N-400 filed','Avise a nossa equipe se viajar, mudar de endereço ou receber multa.|Avise a nuestro equipo si viaja, cambia de dirección o recibe una multa.|Tell our team if you travel, move or get a citation.'),REC,BIO,RFE,
   F('ent','c','Entrevista e prova','Leve green card, passaportes e a carta de convocação. Revise as 128 perguntas.|Lleve la green card, los pasaportes y la carta de cita. Repase las 128 preguntas.|Bring your green card, passports and appointment letter. Review the 128 questions.'),DEC,
   F('jur','c','Juramento','Responda o formulário N-445 e devolva o green card na cerimônia.|Responda el formulario N-445 y devuelva la green card en la ceremonia.|Complete Form N-445 and return your green card at the ceremony.')]};
+Object.assign(GUIA.FASES,GUIA.ST.fases(F,{REC,BIO,RFE,DEC}));
 /* fases de um cliente, já com situação e data */
 GUIA.fases=r=>{const e=r.acomp?.eq?.et||{};return GUIA.FASES[r.visto].map(f=>({...f,...(e[f.id]||{s:'',d:''})}))};
 
@@ -53,6 +54,7 @@ IV:[N('Fim da pausa para 75 países|Fin de la pausa para 75 países|Pause for 75
 ROC:[PAG],
 NAT:[N('Visita e consulta a vizinhos|Visita y consulta a vecinos|Neighborhood checks','Desde agosto de 2026, o USCIS pode conversar com vizinhos e colegas de trabalho sobre os últimos cinco anos. Cartas de quem conhece você ajudam.|Desde agosto de 2026, el USCIS puede hablar con vecinos y compañeros de trabajo sobre los últimos cinco años. Las cartas de quienes lo conocen ayudan.|Since August 2026, USCIS may talk to neighbors and coworkers about your last five years. Letters from people who know you help.',U+'sites/default/files/document/policy-manual-updates/20260825-InvestigationsForNatzEligibility.pdf'),
   N('Formulário novo em janeiro|Formulario nuevo en enero|New form in January','A partir de 19/01/2027, o USCIS só aceita o N-400 com data de 30/01/2026.|Desde el 19/01/2027, el USCIS solo acepta el N-400 con fecha 30/01/2026.|From January 19, 2027, USCIS only accepts the N-400 dated 01/30/26.',U+'n-400'),PAG]};
+Object.assign(GUIA.NOVO,GUIA.ST.novo(N,PAG));
 for(const v of['AOS','ROC','NAT'])GUIA.FONTES[v].push([X('Taxas (G-1055)|Tarifas (G-1055)|Fees (G-1055)'),U+'g-1055']);
 
 /* ── dicas novas para a equipe ── */

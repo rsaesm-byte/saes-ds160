@@ -751,7 +751,7 @@ window.ES={
 "Este não é o DS-160 oficial. É o lugar onde você reúne as suas informações, organizadas, para a nossa equipe passar para o formulário oficial sem erros, rasuras ou dados faltando.": "Este no es el DS-160 oficial. Es el lugar donde usted reúne su información, organizada, para que nuestro equipo la pase al formulario oficial sin errores, tachaduras ni datos faltantes.",
 "O que vamos perguntar": "Qué vamos a preguntar",
 "Como funciona": "Cómo funciona",
-"Responda sempre a verdade, igual aos seus documentos. Não sabe ou ficou em dúvida? Marque Tenho dúvida e siga em frente.": "Responda siempre la verdad, igual que en sus documentos. ¿No sabe o tiene dudas? Marque Tengo dudas y siga adelante.",
+"Responda sempre a verdade, igual aos seus documentos. Não sabe ou ficou em dúvida? Marque Tenho dúvida e siga em frente.": "Responda siempre la verdad, igual que en sus documentos. ¿No sabe o tiene dudas? Marque Tengo una duda y siga adelante.",
 "Ver como tirar a foto": "Ver cómo tomar la foto",
 "Cada viajante precisa do próprio formulário, inclusive crianças.": "Cada viajero necesita su propio formulario, incluso los niños.",
 "Filhos e casamentos anteriores": "Hijos y matrimonios anteriores",
