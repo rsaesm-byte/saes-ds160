@@ -1,6 +1,6 @@
 // A página vem da rede primeiro: sempre pega a versão nova. Arquivos com o número desta versão não mudam e abrem direto do aparelho.
 // Sem internet, abre a última cópia. Nunca guarda dados de clientes.
-const V='saes-ds160-20270102.1249';
+const V='saes-ds160-20270102.1301';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('saes-ds160')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.endsWith('versao.json')||u.origin!==location.origin)return;
