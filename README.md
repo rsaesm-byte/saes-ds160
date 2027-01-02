@@ -104,7 +104,7 @@ Quando a equipe aprova ou recusa um documento, o cliente vê um cartão na tela 
 ### Feedback e orçamento de tradução
 
 - **Feedback:** em cada documento, a equipe escolhe *Está bom*, *Precisa corrigir* ou *Dica da equipe* e escreve. O cliente lê e responde ao lado do item. Em *Precisa corrigir*, a opção *Pedir o documento de novo* já vem marcada se ele enviou: o documento volta para Pendentes com esse texto. Desmarque se for só um comentário.
-- **Invoice de tradução, uma por cliente:** a equipe escolhe os documentos, o idioma, as páginas e o preço, e o total sai sozinho. O cliente recebe o número da invoice, as datas da solicitação e da entrega, os documentos com as páginas, o total e os dados de pagamento (Zelle, Venmo e transferência). Ele aprova, paga e marca *Já paguei*. A Saes é avisada em cada passo, confirma o pagamento e marca a entrega. Se a invoice mudar, ele aprova de novo.
+- **Invoice de tradução, uma por cliente:** a equipe escolhe os documentos, o idioma, as páginas e o preço (US$ 35 em 3 a 4 dias ou US$ 45 em 1 a 2 dias). O total e a data de entrega saem sozinhos. *Duplicar* repete um documento, para dois diplomas ou vários extratos. Preços e prazos ficam em `PRC`, em `js/app.js`. O cliente recebe o número da invoice, as datas da solicitação e da entrega, os documentos com as páginas, o total e os dados de pagamento (Zelle, Venmo e transferência). Ele aprova, paga e marca *Já paguei*. A Saes é avisada em cada passo, confirma o pagamento e marca a entrega. Se a invoice mudar, ele aprova de novo.
 - **Tradutor:** nome, telefone e e-mail ficam só no painel da equipe, em uma área separada e criptografada. Para o cliente, a tradução é sempre da Saes.
 
 ### Documentos no lugar das respostas
@@ -215,7 +215,7 @@ Botão *Manual da equipe*, no painel. São 48 capítulos em 10 partes, em portug
 
 ### Página Traduções
 
-No painel, *Traduções* mostra todas as invoices por situação, o total em aberto e recebido, o total por tradutor e a planilha para baixar. Em *Dados de pagamento*, preencha uma vez Zelle, Venmo, transferência e o preço por página: eles entram sozinhos nas invoices novas.
+No painel, *Traduções* mostra todas as invoices por situação, o total em aberto e recebido, o total por tradutor e a planilha para baixar. Em *Dados de pagamento*, preencha uma vez Zelle, Venmo, transferência e a observação padrão: eles entram sozinhos nas invoices novas.
 
 Os dados de pagamento ficam criptografados no banco, e cada mudança fica registrada com o nome de quem mudou. Para usar com o Supabase, rode de novo o `sql/supabase.sql`.
 
