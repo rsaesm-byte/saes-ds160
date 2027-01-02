@@ -346,7 +346,7 @@ let virou='',deOnde=0;const LGS=['pt','es','en'];
 const chave=(id,nome,n,ops)=>`<div class="idi ${id}${virou===id?' virou':''}" style="--n:${n};--de:${deOnde}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma',{pt:'Idioma',es:'Idioma',en:'Language'}[lg],LGS.indexOf(lg),[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es'],['en',lg==='en','English',BAND.en+'<b>English</b>','en']]);
 // a saída alterna: São Paulo pousa em Boston, Rio de Janeiro pousa em Nova York. Toda visita abre na Light. A Full só toca quando a pessoa pede
-let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20270102.1220';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20270102.1227';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const btFull=()=>`<button class="vfull" data-a="full">${h('Versão full da animação')}</button>`;
 const btUpd=()=>`<button class="updb ${UP.v?'nova':''}" data-a="upd" id="upd">${GIRA}<b>${h(UP.v?'Nova versão':'Atualizar')}</b></button>`,barra=()=>`<div class="barra">${btUpd()}${btIdi()}</div>`;
 const NAS={'Never met in person':'Ainda não nos vimos pessoalmente','Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Present':'Até hoje','D/S':'D/S (sem data)','By birth':'Por nascimento','Do not have I-20 yet':'Ainda não tenho o I-20'};
@@ -429,6 +429,23 @@ const SUB={},subs=(k,L,{lat=0,rot='',pad=''}={})=>{L=L.filter(a=>a&&a.x);if(!L.l
  subAbre=e=>{for(let p=e?.closest('[role=tabpanel][hidden]');p;p=p.parentElement.closest('[role=tabpanel][hidden]'))subVai(p.closest('.sab'),p.dataset.v);return e},
  subTopo=c=>{const y=c.getBoundingClientRect().top-($('.topo')?.offsetHeight||0)-12;if(y<0)scrollBy(0,y)};
 addEventListener('keydown',e=>{const b=e.target.closest?.('[role=tablist]>[role=tab]');if(!b||e.altKey||e.ctrlKey||e.metaKey)return;const L=[...b.parentNode.children],i=L.indexOf(b),n={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:L.length-1}[e.key];if(n===undefined)return;e.preventDefault();const x=L[(n+L.length)%L.length];if(x.dataset.a==='sub'){subVai(x.closest('.sab'),x.dataset.v);x.focus({preventScroll:true})}else x.focus()});
+/* roda do mouse ou dois dedos no trackpad, com o cursor em cima das abas: passa de uma para a outra.
+   Na ponta, a roda volta a rolar a página. O embalo do trackpad depois do gesto não conta. */
+const BARRA='.sabn,.guias,.mn-abas';let rodaT=0;const RD={ac:0,pico:0,ant:0,ev:0,sinal:0,fez:false};
+history.pushState=function(...a){const H=History.prototype;return(performance.now()-rodaT<900&&history.state?.v?H.replaceState:H.pushState).apply(history,a)};
+addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;const B=e.target.closest?.(BARRA);if(!B)return;
+ const at='[aria-selected=true],[aria-current]',L=[...B.querySelectorAll('button,a')].filter(b=>!b.disabled&&b.getClientRects().length),i=L.findIndex(b=>b.matches(at)),hz=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=(hz?e.deltaX:e.deltaY)*(e.deltaMode===1?33:e.deltaMode===2?300:1),n=performance.now(),m=Math.abs(d),sg_=Math.sign(d),x=L[i+sg_];if(!d||i<0||L.length<2)return;
+ const roda=e.deltaMode>0||!hz&&!e.deltaX&&m>=60&&Math.abs(e.wheelDeltaY||0)%120===0;
+ if(!x){if(hz||n-rodaT<450){e.preventDefault();RD.ev=n}return}
+ e.preventDefault();
+ if(n-RD.ev>160||sg_!==RD.sinal||RD.fez&&m>RD.ant*1.6&&m>12)Object.assign(RD,{ac:0,pico:0,fez:false});
+ RD.ev=n;RD.sinal=sg_;RD.ant=m;RD.pico=Math.max(RD.pico,m);if(!roda&&RD.fez&&m<RD.pico*.6)return;RD.ac+=d;
+ if(Math.abs(RD.ac)<(roda?40:RD.fez?160:45)||n-rodaT<(roda?110:240))return;
+ RD.ac=0;RD.fez=true;rodaT=n;const sel=[...document.querySelectorAll(BARRA)].indexOf(B),y0=B.getBoundingClientRect().top;
+ /* a aba nova pode ser mais curta: a barra fica parada embaixo do cursor */
+ document.body.style.minHeight=document.documentElement.scrollHeight+'px';x.click();
+ setTimeout(()=>{const N=B.isConnected?B:document.querySelectorAll(BARRA)[sel],b=N?.querySelector(at);if(!b)return;scrollBy({top:N.getBoundingClientRect().top-y0,behavior:'instant'});const r=b.getBoundingClientRect(),q=N.getBoundingClientRect();if(N.scrollWidth>N.clientWidth)N.scrollLeft+=r.left-q.left-(q.width-r.width)/2;if(N.scrollHeight>N.clientHeight+2)N.scrollTop+=r.top-q.top-(q.height-r.height)/2},30)},{passive:false});
+addEventListener('pointerdown',()=>{document.body.style.minHeight=''},true);
 const mostra=html=>{if(tela!=='treino')trParar();raiz.innerHTML=topo()+html;document.querySelectorAll('.sab').forEach(subRola);subNs();pintaSinc();pintaSino()};
 const carregando=()=>mostra(`<p class="car">${h('Carregando')}</p>`);
 

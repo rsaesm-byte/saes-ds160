@@ -210,6 +210,7 @@ Botão *Manual da equipe*, no painel. São 48 capítulos em 10 partes, em portug
 - **Cliente, para a equipe:** Resumo, Documentos, Traduções, Prazos, Respostas, Pendências, Notas e Histórico.
 - **Página do cliente:** Meu pedido, Documentos, Traduções, Prazos e Ajuda. No topo aparecem só os serviços que ele começou. Os outros ficam em *Começar outro formulário*.
 - **Documentos:** uma aba por grupo, com o número do que falta. Grupo grande vira duas abas.
+- **Roda do mouse e trackpad:** com o cursor em cima das abas, gire a roda ou deslize dois dedos para o lado. Na última aba, a roda volta a rolar a página.
 - **Painel:** *Para fazer hoje* e *Clientes*. Em Clientes, uma aba por serviço e poucos clientes por página.
 
 ### Página Traduções

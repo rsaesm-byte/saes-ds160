@@ -58,6 +58,7 @@ C('abas','ini','🗂️','As abas do cliente|Las pestañas del cliente|The clien
 = {{Pendências}}~O que falta, o que pedir e os pedidos já feitos.|{{Pendências}}~Lo que falta, qué pedir y los pedidos ya hechos.|{{Pendências}}~What is missing, what to ask for and requests already sent.
 = {{Notas}}~O que a equipe combinou. O cliente não vê.|{{Notas}}~Lo que el equipo acordó. El cliente no lo ve.|{{Notas}}~What the team agreed. The client does not see it.
 = {{Histórico}}~Quem abriu ou mudou o caso.|{{Histórico}}~Quién abrió o cambió el caso.|{{Histórico}}~Who opened or changed the case.
+* Deixe o cursor em cima das abas e gire a roda do mouse, ou deslize dois dedos no trackpad, para passar de uma para outra.|Deje el cursor sobre las pestañas y gire la rueda del ratón, o deslice dos dedos en el trackpad, para pasar de una a otra.|Keep the cursor over the tabs and turn the mouse wheel, or swipe two fingers on the trackpad, to move between them.
 - O número ao lado do nome diz quantos itens pedem atenção. O ponto laranja avisa que há texto não salvo.|El número al lado del nombre indica cuántos puntos piden atención. El punto naranja avisa que hay texto sin guardar.|The number next to the name shows how many items need attention. The orange dot means there is unsaved text.`);
 
 /* ═══ O dia a dia ═══ */
