@@ -346,7 +346,7 @@ let virou='',deOnde=0;const LGS=['pt','es','en'];
 const chave=(id,nome,n,ops)=>`<div class="idi ${id}${virou===id?' virou':''}" style="--n:${n};--de:${deOnde}" role="group" aria-label="${nome}"><i aria-hidden="true"></i>${ops.map(([v,on,tit,html,l])=>`<button data-a="${id}" data-v="${v}"${l?` lang="${l}"`:''} title="${tit}" aria-pressed="${on}">${html}</button>`).join('')}</div>`;
 const btIdi=()=>chave('idioma',{pt:'Idioma',es:'Idioma',en:'Language'}[lg],LGS.indexOf(lg),[['pt',lg==='pt','Português',BAND.pt+'<b>Português</b>','pt-BR'],['es',lg==='es','Español',BAND.es+'<b>Español</b>','es'],['en',lg==='en','English',BAND.en+'<b>English</b>','en']]);
 // a saída alterna: São Paulo pousa em Boston, Rio de Janeiro pousa em Nova York. Toda visita abre na Light. A Full só toca quando a pessoa pede
-let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20270102.1227';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+let light=true;const traz=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=20270102.1231';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const btFull=()=>`<button class="vfull" data-a="full">${h('Versão full da animação')}</button>`;
 const btUpd=()=>`<button class="updb ${UP.v?'nova':''}" data-a="upd" id="upd">${GIRA}<b>${h(UP.v?'Nova versão':'Atualizar')}</b></button>`,barra=()=>`<div class="barra">${btUpd()}${btIdi()}</div>`;
 const NAS={'Never met in person':'Ainda não nos vimos pessoalmente','Does Not Apply':'Não se aplica','Do Not Know':'Não sei','No Expiration':'Sem validade','Present':'Até hoje','D/S':'D/S (sem data)','By birth':'Por nascimento','Do not have I-20 yet':'Ainda não tenho o I-20'};
@@ -431,7 +431,7 @@ const SUB={},subs=(k,L,{lat=0,rot='',pad=''}={})=>{L=L.filter(a=>a&&a.x);if(!L.l
 addEventListener('keydown',e=>{const b=e.target.closest?.('[role=tablist]>[role=tab]');if(!b||e.altKey||e.ctrlKey||e.metaKey)return;const L=[...b.parentNode.children],i=L.indexOf(b),n={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:L.length-1}[e.key];if(n===undefined)return;e.preventDefault();const x=L[(n+L.length)%L.length];if(x.dataset.a==='sub'){subVai(x.closest('.sab'),x.dataset.v);x.focus({preventScroll:true})}else x.focus()});
 /* roda do mouse ou dois dedos no trackpad, com o cursor em cima das abas: passa de uma para a outra.
    Na ponta, a roda volta a rolar a página. O embalo do trackpad depois do gesto não conta. */
-const BARRA='.sabn,.guias,.mn-abas';let rodaT=0;const RD={ac:0,pico:0,ant:0,ev:0,sinal:0,fez:false};
+const BARRA='.sabn,.guias,.mn-abas';let rodaT=-1e4;const RD={ac:0,pico:0,ant:0,ev:0,sinal:0,fez:false};
 history.pushState=function(...a){const H=History.prototype;return(performance.now()-rodaT<900&&history.state?.v?H.replaceState:H.pushState).apply(history,a)};
 addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;const B=e.target.closest?.(BARRA);if(!B)return;
  const at='[aria-selected=true],[aria-current]',L=[...B.querySelectorAll('button,a')].filter(b=>!b.disabled&&b.getClientRects().length),i=L.findIndex(b=>b.matches(at)),hz=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=(hz?e.deltaX:e.deltaY)*(e.deltaMode===1?33:e.deltaMode===2?300:1),n=performance.now(),m=Math.abs(d),sg_=Math.sign(d),x=L[i+sg_];if(!d||i<0||L.length<2)return;
