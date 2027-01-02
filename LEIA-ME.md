@@ -18,7 +18,7 @@ Pense em um prédio: o **GitHub** é a fachada (as telas, públicas). O **Supaba
 1. **Criar o cofre.** Em supabase.com, crie um projeto. Anote a senha do banco.
 2. **Criar as regras.** SQL Editor > New query > cole `sql/supabase.sql` inteiro > Run.
 3. **Pegar a chave única.** Copie a *Project URL* e a chave *publishable*. Cole as duas em `js/config.js`. Nunca use a chave *secret*.
-4. **Configurar o e-mail.** O envio padrão do Supabase só chega a endereços da própria equipe do projeto. Em Authentication > SMTP Settings, ligue um provedor (Resend, Brevo, SendGrid ou outro). Sem isso, clientes não recebem a confirmação da conta.
+4. **Configurar o e-mail.** O envio padrão do Supabase só chega a endereços da própria equipe do projeto. Crie uma conta no Resend (ou Brevo), confirme o domínio `saesprofessional.com` lá e preencha Authentication > SMTP no Supabase. Em Authentication > Email Templates, cole `email/confirmar.html` em *Confirm signup* e `email/senha.html` em *Reset password*. Os dois saem no idioma do cliente. A chave do serviço de e-mail fica só no Supabase, nunca no GitHub.
 5. **Publicar.** Crie um repositório no GitHub, suba todos os arquivos e ligue Settings > Pages.
 6. **Informar o endereço.** No Supabase, em Authentication > URL Configuration, coloque o endereço do GitHub Pages em *Site URL* e em *Redirect URLs*.
 7. **Endurecer as senhas.** Em Authentication, deixe a confirmação de e-mail ligada e a senha mínima em 10 caracteres.

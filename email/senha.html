@@ -1,0 +1,26 @@
+{{ $i := printf "%v" .Data.idioma }}<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f7"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;border-top:6px solid #e0ab52">
+<tr><td style="padding:28px 30px 6px"><img src="https://saesprofessional.com/wp-content/uploads/2023/10/SAES_16-Horiz.-Original-Logo-500h.png" alt="Saes Professional Services" height="52" style="display:block;height:52px;border:0;font-size:20px;font-weight:bold;color:#205b5b"></td></tr>
+<tr><td style="padding:18px 30px 30px">
+{{ if eq $i "es" }}<h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;color:#123b3b">Cree una nueva contraseña</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#26302f">¡Hola{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! Recibimos un pedido para cambiar la contraseña de su cuenta en Saes. Haga clic en el botón para crear una nueva.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#205b5b;border-radius:28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none">Crear nueva contraseña</a></td></tr></table>
+<p style="margin:24px 0 0;font-size:15px;line-height:1.6;color:#26302f">¿Usted no lo pidió? Ignore este correo. Su contraseña actual sigue valiendo.</p>
+<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6665">Nunca pedimos su contraseña por correo, teléfono o WhatsApp. Si el botón no abre, copie esta dirección en el navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#205b5b;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #dfe6e5;font-size:14px;color:#5b6665">¿Dudas? Escríbanos por WhatsApp: <a href="https://wa.me/17815209935" style="color:#205b5b">+1 781 520 9935</a></p>
+{{ else if eq $i "en" }}<h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;color:#123b3b">Create a new password</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#26302f">Hello{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! We received a request to change your Saes account password. Click the button to create a new one.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#205b5b;border-radius:28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none">Create new password</a></td></tr></table>
+<p style="margin:24px 0 0;font-size:15px;line-height:1.6;color:#26302f">Did you not ask for this? Ignore this email. Your current password still works.</p>
+<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6665">We never ask for your password by email, phone or WhatsApp. If the button does not open, copy this address into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#205b5b;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #dfe6e5;font-size:14px;color:#5b6665">Questions? Message us on WhatsApp: <a href="https://wa.me/17815209935" style="color:#205b5b">+1 781 520 9935</a></p>
+{{ else }}<h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;color:#123b3b">Crie uma nova senha</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#26302f">Olá{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! Recebemos um pedido para trocar a senha da sua conta na Saes. Clique no botão para criar uma nova.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#205b5b;border-radius:28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none">Criar nova senha</a></td></tr></table>
+<p style="margin:24px 0 0;font-size:15px;line-height:1.6;color:#26302f">Você não pediu isso? Ignore este e-mail. A sua senha atual continua valendo.</p>
+<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6665">Nunca pedimos a sua senha por e-mail, telefone ou WhatsApp. Se o botão não abrir, copie este endereço no navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#205b5b;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #dfe6e5;font-size:14px;color:#5b6665">Dúvidas? Fale com a gente no WhatsApp: <a href="https://wa.me/17815209935" style="color:#205b5b">+1 781 520 9935</a></p>
+{{ end }}</td></tr></table>
+</td></tr></table></body></html>
